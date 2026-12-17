@@ -193,9 +193,14 @@ body:has(#foot:not([hidden])) main{padding-bottom:96px}
 @media(min-width:900px){
  [data-style=deep] .gcard,[data-style=deep] .board,[data-style=deep] .race,[data-style=deep] .lrow,[data-style=deep] .champ,[data-style=deep] .stats div{-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
  html[data-style=deep] main{background:none!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
- #veil{position:fixed;top:0;bottom:0;left:50%;width:min(980px,100%);transform:translateX(-50%);z-index:0;pointer-events:none;
-  -webkit-backdrop-filter:blur(14px) saturate(.9);backdrop-filter:blur(14px) saturate(.9);background:linear-gradient(90deg,rgba(11,10,28,0),rgba(11,10,28,.72) 22%,rgba(11,10,28,.72) 78%,rgba(11,10,28,0));
-  -webkit-mask-image:linear-gradient(90deg,transparent,#000 20%,#000 80%,transparent);mask-image:linear-gradient(90deg,transparent,#000 20%,#000 80%,transparent)}
+ [data-style=deep] .gcard,[data-style=deep] .board,[data-style=deep] .race,[data-style=deep] .lrow,[data-style=deep] .stats div,[data-style=deep] .post,[data-style=deep] .optrow,[data-style=deep] .streakcard,[data-style=deep] .empty,[data-style=deep] .days7 div{background:rgba(13,11,32,.78)}
+ [data-style=deep] .champ{background:linear-gradient(135deg,rgba(60,45,20,.8),rgba(40,30,80,.8))}
+ [data-style=deep] main h1,[data-style=deep] main h2,[data-style=deep] .lhead .meta,[data-style=deep] #hi .small,[data-style=deep] .sechead,[data-style=deep] .pips span,[data-style=deep] .score2,[data-style=deep] .tabs a,[data-style=deep] main .lead,[data-style=deep] main>section>.small,[data-style=deep] .center{text-shadow:0 1px 2px rgba(0,0,0,.55),0 2px 14px rgba(0,0,0,.45)}
+ [data-style=deep] .tabs{border-color:rgba(255,255,255,.14)}
+ [data-style=deep] #hi .small,[data-style=deep] .pips span,[data-style=deep] .sechead .small,[data-style=deep] .lhead .meta,[data-style=deep] .score2 span,[data-style=deep] .tabs a:not([aria-current]),[data-style=deep] main .lead,[data-style=deep] .center,[data-style=deep] .rail h3{color:rgba(255,255,255,.88)}
+ [data-style=deep] .sechead b:not(#hd-lg b){color:#fff}
+ [data-style=deep] main .btn.ghost{background:rgba(13,11,32,.78)}
+ [data-style=deep] .pips i:not(.on){background:rgba(13,11,32,.7)}
 }
 .optrow input{width:22px;height:22px;margin-left:auto;accent-color:#ffcc4d}.optrow .small{display:block}
 :root[data-style=deep]{color-scheme:dark;--bg:#0c0a1f;--ink:#efeaff;--mut:#9d95c9;--line:#2a2552;--card:#15122e;--acc:#ffcc4d;--ok:#8ff0c0;--bad:#ff8f8f}
@@ -258,7 +263,7 @@ section[hidden],[hidden]{display:none!important}
 </style>
 </head>
 <body>
-<canvas id="sky" aria-hidden="true"></canvas><div id="veil" aria-hidden="true"></div>
+<canvas id="sky" aria-hidden="true"></canvas>
 <div class="bar"><div class="col">
   <a class="mark" href="#home">DAILIES</a>
   <div class="who" id="who"></div>
