@@ -160,3 +160,8 @@ create policy "lock season" on public.seasons for insert to authenticated
   with check (saved_by = auth.uid() and exists (select 1 from public.members m where m.league = seasons.league and m.player = auth.uid()));
 grant select, insert on public.seasons to authenticated;
 do $$ begin alter publication supabase_realtime add table public.seasons; exception when duplicate_object then null; end $$;
+
+-- Games each player picked for their own Today screen (besides their leagues' games)
+alter table public.profiles add column if not exists games text[] not null default '{}';
+alter table public.profiles drop constraint if exists profiles_games_size;
+alter table public.profiles add constraint profiles_games_size check (cardinality(games) <= 30);
