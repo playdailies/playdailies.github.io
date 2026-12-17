@@ -1212,17 +1212,20 @@ async function removeMine(id) {
   const {error} = await sb.from('profiles').update({custom:cur}).eq('id', myId); if (error) { setStatus(writeErr(error)); return; }
   await load();
 }
-async function addToLeague(l) {
-  const msg = $('lamsg'), pick = $('lapick').value;
+async function addToLeague(l, given) {
+  const msg = $('lamsg') || {set textContent(v) { if (v) setStatus(v); }}, pick = given || $('lapick')?.value;
   let id = pick, c = null;
+  const dsc = DISCOVER.find(d => discId(d.k) === pick); if (dsc) c = {name:dsc.name, url:dsc.url, max:dsc.max, lower:dsc.lower};
   if (pick === 'custom') { const f = customForm('la'); if (f.err) { msg.textContent = f.err; return; } id = 'c-' + genCode().toLowerCase(); c = f.c; }
   if (!id) { msg.textContent = 'Pick a game to add.'; return; }
   if (l.games.length >= 12) { msg.textContent = 'A league can have up to 12 games.'; return; }
-  $('laadd').disabled = true;
+  if (l.games.includes(id)) return;
+  if ($('laadd')) $('laadd').disabled = true;
   const {error} = await sb.from('leagues').update({games:[...l.games, id], custom:c ? {...l.custom, [id]:c} : l.custom, added:{...(l.added || {}), [id]:today}, mult:{...l.mult, [id]:1}}).eq('code', l.code);
-  $('laadd').disabled = false;
+  if ($('laadd')) $('laadd').disabled = false;
   if (error) { msg.textContent = writeErr(error); return; }
   await load();
+  popToast({icon:'rocket', big:true, title:`${voteName(l, id)} added to ${l.name}`, sub:'It counts from today. Have fun!'});
 }
 function renderOptions() {
   const p = players[myId]; if (!p) return;
@@ -1331,12 +1334,13 @@ function renderLeagueToday(l, td) {
       <span class="who"><b>${esc(r.id === myId ? nm(r.id) + ' (you)' : nm(r.id))}</b><span class="dots">${dots}<em>${status}</em></span></span>
       <span class="pt"><span data-cnt="lb:${esc(l.code)}:${esc(r.id)}" data-v="${r.tot}">${r.tot || '—'}</span><small>${r.tot ? 'pts' : ''}</small></span></button>${detail}</div>`;
   };
-  const html = `<div class="race"><div><span class="small">Today's race</span><b>Winner in <span class="cd">${untilMidnight()}</span></b></div>${yw ? `<div class="yest"><span class="small">Yesterday</span><b>🏆 ${names(yw.ids)}</b></div>` : ''}</div>
+  let html = `<div class="race"><div><span class="small">Today's race</span><b>Winner in <span class="cd">${untilMidnight()}</span></b></div>${yw ? `<div class="yest"><span class="small">Yesterday</span><b>🏆 ${names(yw.ids)}</b></div>` : ''}</div>
     <div class="board" data-lg="${esc(l.code)}">${rows.map(line).join('')}</div>
     <div class="acts2">${n < l.games.length ? `<a class="btn full" href="#home">Play your games · ${n} of ${l.games.length} done</a>` : `<button class="btn full" data-share="1">Share today's results</button>`}
       ${others.length ? `<button class="btn ghost full" data-nudge="1">Nudge ${others.length === 1 ? esc(nm(others[0].id)) : others.length + ' players'}</button>` : ''}
       ${mem.length < 8 ? `<button class="btn ghost full" data-copy="${esc(l.code)}">+ Invite friends to ${esc(l.name)}</button>` : ''}</div>
     <p class="small center">Tap a player to see their games. Grids stay hidden until you've played that game.</p>`;
+  if (l.owner === myId && l.games.length < 12) html += `<a class="addbox" href="#members" data-lgadd="1" style="margin-top:12px"><span class="plus">+</span><span><b>Add a game to ${esc(l.name)}</b><span>Any day. It counts from today</span></span></a>`;
   if ($('lgtoday').dataset.h !== html) { $('lgtoday').innerHTML = html; $('lgtoday').dataset.h = html; }
 }
 function renderWait(l) {
@@ -1405,9 +1409,9 @@ function renderMembers(l) {
   $('t-members').innerHTML = `<h2 style="margin-top:0">Invite friends</h2><div class="code">${esc(l.code)}</div>
     <div class="stack" style="margin-top:12px"><button class="btn full" data-copy="${esc(l.code)}">Copy invite message</button></div>
     <h2>Games in this league</h2><div class="stack">${gamesOf(l).map(g => `<div class="gtop">${icon(g.id, l)}<div class="nm">${esc(g.name)}</div><div class="score">${l.owner === myId ? `<select data-smu="${g.id}" aria-label="${esc(g.name)} points worth">${MULTS.map(x => `<option value="${x}"${multOf(l, g.id) == x ? ' selected' : ''}>${x}×</option>`).join('')}</select>` : `<b>${multOf(l, g.id)}×</b>`}</div></div>`).join('')}</div>
-    ${l.owner === myId ? `<p class="small">As commissioner you can change how much each game is worth, and add games. Added games count from the day you add them. Games can't be removed, and finished weeks stay locked in.</p>
+    ${l.owner === myId ? `<p class="small">As commissioner you can change how much each game is worth, and add games. You can add a game any day, and it counts from that day. Games can't be removed, and finished weeks stay locked in.</p>
     <details class="addg"><summary>+ Add a game to this league</summary><div class="stack" style="margin-top:12px">
-      <select id="lapick" aria-label="Game to add"><option value="">Pick a game…</option>${GAMES.filter(g => !l.games.includes(g.id)).map(g => `<option value="${g.id}">${esc(g.name)}</option>`).join('')}<option value="custom">Another game (type it in)</option></select>
+      <select id="lapick" aria-label="Game to add"><option value="">Pick a game…</option>${GAMES.filter(g => !l.games.includes(g.id)).map(g => `<option value="${g.id}">${esc(g.name)}</option>`).join('')}${DISCOVER.filter(d => !l.games.includes(discId(d.k))).map(d => `<option value="${discId(d.k)}">${esc(d.name)} · ${esc(d.tag)}</option>`).join('')}<option value="custom">Another game (type it in)</option></select>
       <div id="lacustom" class="stack" hidden><input type="text" id="laname" maxlength="24" placeholder="Game name"><input type="text" id="laurl" placeholder="Link to the game (https://…)">
       <div class="row"><input type="text" id="lamax" inputmode="numeric" placeholder="Best possible score"><select id="lalower" aria-label="Which way is better"><option value="1">Fewer is better</option><option value="0">Higher is better</option></select></div></div>
       <button class="btn" id="laadd">Add to league</button><p class="msg" id="lamsg"></p></div></details>` : `<p class="small">The commissioner can add games to this league. Added games count from the day they're added.</p>`}
@@ -1709,8 +1713,8 @@ function renderVote(l) {
   const el = $('lgvote'), tally = voteTally(l, week), mine = votes.find(v => v.league === l.code && v.week === week && v.player === myId)?.game;
   const full = l.games.length >= 12, choices = voteChoices(l), max = Math.max(1, ...tally.map(t => t.vs.length));
   const owner = nm(l.owner) || 'the commissioner';
-  const html = full ? '' : `<div class="votebox gcard"><h3>🗳️ Pick next season's new game</h3><div class="sub">Everyone gets one vote. The top game joins the league on Monday${l.owner === myId ? ' when you open Dailies' : ` when ${esc(owner)} opens Dailies`}.</div>
-    ${tally.length ? `<div class="vopts">${tally.map(t => `<button class="vopt" data-vote="${esc(t.game)}" aria-pressed="${t.game === mine}"><span class="vn"><b>${esc(voteName(l, t.game))}</b><span>${t.game === mine ? 'Your vote' : 'Tap to vote for this'}</span><div class="vbar" style="width:${Math.round(t.vs.length / max * 100)}%"></div></span><span class="vc">${t.vs.slice(0, 4).map(v => av(v.player, 22)).join('')}</span><span class="cnt">${t.vs.length}</span></button>`).join('')}</div>` : '<p class="small" style="margin:0">No votes yet this week.</p>'}
+  const html = full ? '' : `<div class="votebox gcard"><h3>🗳️ Pick next season's new game</h3><div class="sub">Everyone gets one vote. The top game joins the league on Monday${l.owner === myId ? '. As commissioner you can also add any of them right now' : ` when ${esc(owner)} opens Dailies`}.</div>
+    ${tally.length ? `<div class="vopts">${tally.map(t => `<button class="vopt" data-vote="${esc(t.game)}" aria-pressed="${t.game === mine}"><span class="vn"><b>${esc(voteName(l, t.game))}</b><span>${t.game === mine ? 'Your vote' : 'Tap to vote for this'}</span><div class="vbar" style="width:${Math.round(t.vs.length / max * 100)}%"></div></span><span class="vc">${t.vs.slice(0, 4).map(v => av(v.player, 22)).join('')}</span><span class="cnt">${t.vs.length}</span></button>${l.owner === myId ? `<button class="btn sm ghost" data-addnow="${esc(t.game)}" style="justify-self:end;margin:-2px 0 4px">Add ${esc(voteName(l, t.game))} now</button>` : ''}`).join('')}</div>` : '<p class="small" style="margin:0">No votes yet this week.</p>'}
     <select id="votepick" aria-label="Suggest a game"><option value="">${mine ? 'Change your vote…' : 'Suggest a game…'}</option>${choices.filter(c => !tally.some(t => t.game === c.id)).map(c => `<option value="${esc(c.id)}">${esc(c.name)} · ${esc(c.tag)}</option>`).join('')}</select></div>`;
   if (el.dataset.h !== html && document.activeElement?.id !== 'votepick') { el.innerHTML = html; el.dataset.h = html; }
 }
@@ -2157,6 +2161,7 @@ document.addEventListener('keydown', e => {
 document.addEventListener('click', async e => {
   const a = e.target.closest('[data-lg]'); if (a) setCur(a.dataset.lg);
   const pf = e.target.closest('[data-prof]'); if (pf) { profId = pf.dataset.prof; render(); }
+  if (e.target.closest('[data-lgadd]')) { setTimeout(() => { const d = $('t-members')?.querySelector('details.addg'); if (d) { d.open = true; d.scrollIntoView({behavior:calm ? 'auto' : 'smooth', block:'center'}); } }, 120); }
   if (e.target.closest('[data-addgame]')) { setTimeout(() => { const d = $('addmine'); if (d) { d.open = true; d.scrollIntoView({behavior:'smooth', block:'center'}); setTimeout(() => $('pname')?.focus({preventScroll:true}), 400); } }, 120); }
   const nx = e.target.closest('[data-next]'); if (nx) { open[nx.dataset.next] = true; setTimeout(render, 50); return; }
   if (e.target.closest('#gift')) { openGiftSheet(); return; }
@@ -2168,6 +2173,7 @@ document.addEventListener('click', async e => {
   if (b.id === 'bugsend') { sendBug(b); return; }
   if (b.dataset.chat) { sendChat(b.dataset.chat, b); return; }
   if (b.dataset.vote) { castVote(b.dataset.vote); return; }
+  if (b.dataset.addnow) { const l = curLeague(); if (l && l.owner === myId) { b.disabled = true; addToLeague(l, b.dataset.addnow); } return; }
   if (b.dataset.wear !== undefined && !b.disabled) { wearHat(b.dataset.wear); return; }
   if (b.dataset.lb) { const l = curLeague(); if (l) { const k = l.code + b.dataset.lb; lbOpen[k] = !lbOpen[k]; renderLeague(); } return; }
   if (b.id === 'padd') { addMine(); return; }
