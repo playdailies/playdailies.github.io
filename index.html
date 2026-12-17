@@ -455,6 +455,7 @@ section[hidden],[hidden]{display:none!important}
 .lgchip .ln{flex:1;min-width:0}.lgchip .ln b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lgchip .ln span{font-size:12px;color:var(--mut);white-space:nowrap}
 .lgchip .go{font-size:24px;color:#ffcc4d;line-height:1}.lgchip:hover{border-color:rgba(255,204,77,.5)}.lgmore{font-size:13px;color:var(--mut);justify-self:end;text-decoration:none}
 #foot .quick a{padding:10px 6px}
+.firsttip{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;margin:0 0 12px;border-color:rgba(255,204,77,.45)}.firsttip span{font-size:14px;line-height:1.45;color:#d9dcef}.firsttip span>b:first-child{display:block;color:#fff;font-size:15px;margin-bottom:2px}.firsttip .pix{flex:none;margin-top:2px}
 </style>
 </head>
 <body>
@@ -1047,9 +1048,10 @@ function renderHome() {
     <div class="wk">${wk.map(k => `<div>${'MTWTFSS'[wk.indexOf(k)]}<i class="${Object.keys(days[myId]?.[k]?.results || {}).length ? 'on' : ''}${k === today ? ' now' : ''}"></i></div>`).join('')}</div></div>${lifeHTML()}</div>
     <div class="smsg">${!lit && frozen(p) ? `You missed yesterday, but a streak freeze 🧊 is holding your ${st}-day streak. Play today to keep it.` : lit && st > 1 && st % FREEZE_EVERY === 0 && p.freezes ? `Day ${st}! You earned a streak freeze 🧊 for a day you miss.` : lit ? (st > 1 ? `Streak kept. See you tomorrow for day ${st + 1}.` : 'Streak started. Come back tomorrow to keep it going.') : st ? `Play any game today to keep your ${st}-day streak.` : 'Play any game today to start a streak.'}</div>`;
   if ($('streakbox').dataset.h !== sb) { $('streakbox').innerHTML = sb; $('streakbox').dataset.h = sb; }
-  $('todaybar').innerHTML = gs.length ? `<div class="pips">${lg.map(g => `<i class="${mine[g.id] ? 'on' : ''}"></i>`).join('')}${solo.map(g => `<i class="${lg.length ? 'x' : ''}${mine[g.id] ? ' on' : ''}"></i>`).join('')}<span>${prog}</span></div>` +
+  const first = gs.length && !Object.values(days[myId] || {}).some(d => Object.keys(d.results || {}).length);
+  $('todaybar').innerHTML = (first ? `<div class="firsttip gcard">${pix('star', 26)}<span><b>Your first game</b>Tap <b>Play</b> to open it. When you finish, tap the game's <b>Share</b> button to copy your result, then come back here and tap <b>Paste</b>.</span></div>` : '') + (gs.length ? `<div class="pips">${lg.map(g => `<i class="${mine[g.id] ? 'on' : ''}"></i>`).join('')}${solo.map(g => `<i class="${lg.length ? 'x' : ''}${mine[g.id] ? ' on' : ''}"></i>`).join('')}<span>${prog}</span></div>` +
     (next ? `<a class="btn full big${lg.length && ln === lg.length ? ' ghost' : ''}" href="${esc(safeUrl(next.url))}" target="_blank" rel="noopener" data-next="${esc(next.id)}">Play ${esc(next.name)} ↗${lg.length && ln === lg.length ? ' · extra' : ''}</a>`
-          : `<button class="btn full big" data-myshare="1">Share my day</button>`) : '';
+          : `<button class="btn full big" data-myshare="1">Share my day</button>`) : '');
   const sec = (id, html) => { if ($(id).innerHTML !== html) $(id).innerHTML = html; };
   sec('hd-lg', lg.length ? `<b>For your leagues</b><span class="small">${ln === lg.length ? "Done. You're in today's race" : 'Play these to finish your day'}</span>` : '');
   sec('hd-solo', lg.length && solo.length ? `<b>Just for you</b><span class="small">Optional · your stats only</span>` : '');
@@ -1147,7 +1149,7 @@ function renderZoo(el, cur) { const html = ANIMAL_IDS.map(a => `<button data-zoo
 async function saveAvatar(a) { const {error} = await sb.from('profiles').update({avatar:a}).eq('id', myId); if (error) { setStatus(writeErr(error)); return false; } await load(); return true; }
 function renderInvite() {
   const ls = myLeagues(), small = ls.filter(l => membersOf(l.code).length < 5).sort((a, b) => membersOf(a.code).length - membersOf(b.code).length)[0];
-  const html = !ls.length ? `<div class="invite">${pix('rocket', 34)}<div><b>Daily games are better with friends</b><span>Start a league, send the link to your group chat, and see who wins today.</span></div><a class="btn sm" href="#new">Start one</a></div>`
+  const html = !ls.length ? '' : false ? `<div class="invite">${pix('rocket', 34)}<div><b>Daily games are better with friends</b><span>Start a league, send the link to your group chat, and see who wins today.</span></div><a class="btn sm" href="#new">Start one</a></div>`
     : small ? `<div class="invite">${pix('rocket', 34)}<div><b>Bring more friends into ${esc(small.name)}</b><span>Know someone who plays Wordle or Connections every day? Leagues get better with 4 or more.</span></div><button class="btn sm" data-copy="${esc(small.code)}">Copy invite</button></div>` : '';
   if ($('invitebox').dataset.h !== html) { $('invitebox').innerHTML = html; $('invitebox').dataset.h = html; }
 }
