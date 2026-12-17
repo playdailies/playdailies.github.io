@@ -133,6 +133,12 @@ a.pl:hover{text-decoration:underline}
 #foot{position:fixed;left:0;right:0;bottom:0;z-index:6;border-top:1px solid var(--line);background:#0c0a1fee;backdrop-filter:blur(10px);padding:4px 0 calc(4px + env(safe-area-inset-bottom))}
 #foot .quick{justify-content:space-around}#foot .quick a{flex:1;text-align:center}
 body:has(#foot:not([hidden])) main{padding-bottom:96px}
+.sechead{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:18px 0 8px}.sechead:empty{display:none}
+.sechead b{font-size:15px;letter-spacing:.02em}.sechead .small{font-size:12.5px}
+#hd-lg b{color:var(--acc)}#hd-lg{margin-top:4px}
+.pips i.x{background:transparent;box-shadow:inset 0 0 0 1.5px #4a4380}.pips i.x.on{background:#b9a8ff;box-shadow:none}
+.lgtag{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;color:var(--mut)}.lgtag::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--acc)}
+#cards-lg .gcard:not(.done){box-shadow:inset 3px 0 0 var(--acc)}
 .optrow input{width:22px;height:22px;margin-left:auto;accent-color:#ffcc4d}.optrow .small{display:block}
 :root[data-style=deep]{color-scheme:dark;--bg:#0c0a1f;--ink:#efeaff;--mut:#9d95c9;--line:#2a2552;--card:#15122e;--acc:#ffcc4d;--ok:#8ff0c0;--bad:#ff8f8f}
 [data-style=deep] body{font-family:'Space Grotesk',system-ui,sans-serif;background:#0c0a1f}
@@ -232,7 +238,7 @@ section[hidden],[hidden]{display:none!important}
   <section id="v-home" hidden>
     <div id="hi"></div>
     <div id="todaybar"></div>
-    <div id="mycards" class="stack"></div>
+    <div id="mycards"><div class="sechead" id="hd-lg"></div><div id="cards-lg" class="stack"></div><div class="sechead" id="hd-solo"></div><div id="cards-solo" class="stack"></div></div>
     <h2 class="sect">Your leagues</h2>
     <div class="stack" id="lglist"></div>
     <div class="duo"><a class="btn ghost" href="#new">Start a league</a><a class="btn ghost" href="#join">Join with a code</a></div>
@@ -700,14 +706,21 @@ function renderWho() {
 
 function renderHome() {
   const p = players[myId]; if (!p) return;
-  const gs = myGames(), mine = days[myId]?.[today]?.results || {};
+  const all = myGames(), mine = days[myId]?.[today]?.results || {};
+  const lg = all.filter(g => leaguesWith(g.id).length), solo = all.filter(g => !leaguesWith(g.id).length), gs = [...lg, ...solo];
   const n = gs.filter(g => mine[g.id]).length, next = gs.find(g => !mine[g.id]);
-  const title = !gs.length ? "Today's games" : n === gs.length ? 'All done today' : n ? 'Keep going' : "Today's games";
+  const ln = lg.filter(g => mine[g.id]).length, sn = solo.filter(g => mine[g.id]).length;
+  const title = !gs.length ? "Today's games" : n === gs.length ? 'All done today' : lg.length && ln === lg.length ? 'League games done' : n ? 'Keep going' : "Today's games";
+  const prog = lg.length ? `${ln} of ${lg.length} league ${lg.length === 1 ? 'game' : 'games'}${solo.length ? ` · ${sn} of ${solo.length} extra` : ''}` : `${n} of ${gs.length} played`;
   $('hi').innerHTML = `<div class="small">${esc(dayName(today))}</div><h1>${title}</h1>`;
-  $('todaybar').innerHTML = gs.length ? `<div class="pips">${gs.map(g => `<i class="${mine[g.id] ? 'on' : ''}"></i>`).join('')}<span>${n} of ${gs.length} played</span></div>` +
-    (next ? `<a class="btn full big" href="${esc(next.url)}" target="_blank" rel="noopener" data-next="${esc(next.id)}">Play ${esc(next.name)} ↗</a>`
+  $('todaybar').innerHTML = gs.length ? `<div class="pips">${lg.map(g => `<i class="${mine[g.id] ? 'on' : ''}"></i>`).join('')}${solo.map(g => `<i class="${lg.length ? 'x' : ''}${mine[g.id] ? ' on' : ''}"></i>`).join('')}<span>${prog}</span></div>` +
+    (next ? `<a class="btn full big${lg.length && ln === lg.length ? ' ghost' : ''}" href="${esc(next.url)}" target="_blank" rel="noopener" data-next="${esc(next.id)}">Play ${esc(next.name)} ↗${lg.length && ln === lg.length ? ' · extra' : ''}</a>`
           : `<button class="btn full big" data-myshare="1">Share my day</button>`) : '';
-  renderCards(gs, mine);
+  const sec = (id, html) => { if ($(id).innerHTML !== html) $(id).innerHTML = html; };
+  sec('hd-lg', lg.length ? `<b>For your leagues</b><span class="small">${ln === lg.length ? "Done. You're in today's race" : 'Play these to finish your day'}</span>` : '');
+  sec('hd-solo', lg.length && solo.length ? `<b>Just for you</b><span class="small">Optional · your stats only</span>` : '');
+  renderCards($('cards-lg'), lg, mine, gs);
+  renderCards($('cards-solo'), solo, mine, gs);
   const ls = myLeagues();
   $('lglist').innerHTML = ls.map(l => {
     const td = tally(l, [today]), mem = membersOf(l.code), me = td.find(r => r.id === myId);
@@ -727,9 +740,8 @@ function renderHome() {
 
 // A league is quiet when nobody but you has scored its games in the last week.
 const quiet = l => { const since = addDays(today, -7); return !membersOf(l.code).some(id => id !== myId && Object.entries(days[id] || {}).some(([k, d]) => k >= since && l.games.some(g => d.results?.[g]))); };
-function renderCards(gs, mine) {
-  const el = $('mycards');
-  for (const g of gs) {
+function renderCards(el, list, mine, gs) {
+  for (const g of list) {
     let c = el.querySelector(`[data-g="${g.id}"]`);
     if (!c) {
       c = document.createElement('div'); c.className = 'gcard'; c.dataset.g = g.id;
@@ -751,7 +763,8 @@ function renderCards(gs, mine) {
       : `<div class="acts"><a class="btn sm ghost" href="${esc(g.url)}" target="_blank" rel="noopener" data-next="${esc(g.id)}" aria-label="Play ${esc(g.name)}"><span class="pt">Play </span>↗</a><button class="btn sm" data-paste="${g.id}">${open[g.id] ? 'Close' : 'Paste'}</button></div>`;
     if (slot.innerHTML !== want) slot.innerHTML = want;
     const lw = leaguesWith(g.id), cn = c.querySelector('.counted');
-    cn.hidden = !r; cn.textContent = r ? (lw.length ? 'Counted in ' + lw.map(l => l.name).join(', ') : 'Saved to your stats') : '';
+    const txt = r ? (lw.length ? 'Counted in ' + lw.map(l => l.name).join(', ') : 'Saved to your stats') : lw.length ? 'For ' + lw.map(l => l.name).join(', ') : '';
+    cn.hidden = !txt; cn.className = r || !lw.length ? 'counted' : 'counted lgtag'; cn.textContent = txt;
     const box = c.querySelector('.pastebox');
     box.hidden = !!r || !open[g.id];
     const p = pend[g.id], out = c.querySelector('.out');
@@ -761,7 +774,7 @@ function renderCards(gs, mine) {
     else if (p) html = `<div class="res"><span><span class="big">${esc(p.label)}</span> · checking and locking in…</span></div>`;
     if (out.innerHTML !== html) out.innerHTML = html;
   }
-  for (const c of [...el.children]) if (!gs.some(g => g.id === c.dataset.g)) c.remove();
+  for (const c of [...el.children]) if (!list.some(g => g.id === c.dataset.g)) c.remove();
 }
 
 let obPick = null;
