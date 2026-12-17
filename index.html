@@ -450,6 +450,7 @@ section[hidden],[hidden]{display:none!important}
 .bugform{width:100%;display:grid;gap:10px;text-align:left}.bugform textarea{min-height:110px}
 .bugkinds{display:flex;flex-wrap:wrap;gap:6px}.bugkinds button{border-radius:999px;padding:7px 12px;font:600 13px 'Space Grotesk',sans-serif;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.16);color:#fff;cursor:pointer}
 .bugkinds button[aria-pressed=true]{background:rgba(255,204,77,.16);border-color:#ffcc4d}
+.typed{display:grid;gap:6px;margin-top:10px}.typed .row{display:flex;gap:8px}.typed input{flex:1;min-width:0;background:#0c0a1f;color:#fff;border:1px solid #3a3470;border-radius:12px;padding:10px 12px;font:500 16px 'Space Grotesk',sans-serif;-moz-appearance:textfield}.typed input::-webkit-inner-spin-button{-webkit-appearance:none}.typed .small{font-family:'Space Grotesk',sans-serif}
 </style>
 </head>
 <body>
@@ -749,6 +750,8 @@ function parseKrillion(t, today) {
   return {...base, ok:true, solved:true, num, grid:row.join(''), depth:pts * 10, pts:Math.round(pts / 7), label:pts + ' / 700', rank:-pts};
 }
 
+// Games whose share button doesn't copy text on some phones: let people type the score instead.
+const TYPED = {plot:{max:5000, hint:'Share button opens email instead? Type your score:', ph:'Score out of 5,000', text:v => `Draw the Plot ${v} / 5,000`}};
 function parseDrawPlot(t, today) {
   if (!/draw\s*the\s*plot|drawtheplot/i.test(t)) return null;
   const base = {game:'plot'};
@@ -1145,7 +1148,7 @@ function renderCards(el, list, mine, gs) {
       c = document.createElement('div'); c.className = 'gcard'; c.dataset.g = g.id;
       c.innerHTML = `<div class="gtop">${icon(g.id, g.league ? allLeagues()[g.league] : {custom:{[g.id]:g}})}<div><div class="nm">${esc(g.name)}</div><div class="st"></div></div><div class="slot"></div></div>
         <div class="counted" hidden></div>
-        <div class="pastebox" hidden><textarea id="ta-${g.id}" placeholder="Paste your ${esc(g.name)} share here"></textarea><div class="out"></div></div>`;
+        <div class="pastebox" hidden><textarea id="ta-${g.id}" placeholder="Paste your ${esc(g.name)} share here"></textarea>${TYPED[g.id] ? `<div class="typed"><span class="small">${esc(TYPED[g.id].hint)}</span><div class="row"><input type="number" inputmode="numeric" min="0" max="${TYPED[g.id].max}" id="ty-${g.id}" placeholder="${esc(TYPED[g.id].ph)}"><button class="btn sm" data-typed="${g.id}">Lock in</button></div></div>` : ''}<div class="out"></div></div>`;
       c.querySelector('textarea').addEventListener('input', e => {
         const t = e.target.value.trim(), info = infoOf(g.id);
         pend[g.id] = !t ? null : info?.custom ? parseCustom(t, info) : parseShare(t, today);
@@ -1768,6 +1771,14 @@ async function sendBug(b) {
   bugSentAt = Date.now(); openBugSheet(true);
 }
 
+function typedScore(gid) {
+  const t = TYPED[gid], el = $('ty-' + gid); if (!t || !el) return;
+  const v = Math.round(+el.value);
+  if (el.value === '' || !(v >= 0 && v <= t.max)) { pend[gid] = {game:gid, ok:false, error:`Type a number from 0 to ${t.max.toLocaleString()}.`}; renderHome(); return; }
+  pend[gid] = parseShare(t.text(v), today);
+  if (pend[gid]?.ok && pend[gid].game === gid) lockIn(gid); else renderHome();
+}
+
 // ---- hats: presents you unlock one at a time, each a bit harder than the last
 const HATS = [
   {k:'party', name:'Party hat', v:'played', need:1, goal:'Play your first game', p:{P:'#ff5f9e', Y:'#ffcc4d', W:'#ffffff'}, r:['.....YY.....', '.....PP.....', '....PWWP....', '....PPPP....', '...PWPPWP...', '...PPPPPP...']},
@@ -2151,6 +2162,7 @@ document.addEventListener('pointermove', e => {
   const on = !e.target.closest(POKE_SKIP) && !!window.DL_POKE(e.clientX, e.clientY, true);
   document.documentElement.style.cursor = on ? 'pointer' : '';
 }, {passive:true});
+document.addEventListener('input', e => { const ty = e.target.id?.startsWith('ty-') && e.target.id.slice(3); if (ty && pend[ty] && !pend[ty].ok) { pend[ty] = null; renderHome(); } });
 document.addEventListener('input', e => { if (e.target.id === 'bugtext' && $('bugmsg')) $('bugmsg').textContent = ''; });
 document.addEventListener('change', e => { if (e.target.id === 'votepick' && e.target.value) { const v = e.target.value; e.target.blur(); castVote(v); } });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('gmodal').hidden) { $('gmodal').hidden = true; giftStage = null; } });
@@ -2171,6 +2183,7 @@ document.addEventListener('click', async e => {
   if (b.id === 'giftopen') { openGift(b); return; }
   if (b.dataset.bugkind) { bugKind = b.dataset.bugkind; for (const x of document.querySelectorAll('[data-bugkind]')) x.setAttribute('aria-pressed', x === b); return; }
   if (b.id === 'bugsend') { sendBug(b); return; }
+  if (b.dataset.typed) { typedScore(b.dataset.typed); return; }
   if (b.dataset.chat) { sendChat(b.dataset.chat, b); return; }
   if (b.dataset.vote) { castVote(b.dataset.vote); return; }
   if (b.dataset.addnow) { const l = curLeague(); if (l && l.owner === myId) { b.disabled = true; addToLeague(l, b.dataset.addnow); } return; }
