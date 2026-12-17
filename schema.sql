@@ -211,3 +211,17 @@ drop policy if exists "read comments" on public.comments;
 create policy "read comments" on public.comments for select to authenticated using (target = any (coalesce((select public.my_mates()), '{}')));
 drop policy if exists "read seasons" on public.seasons;
 create policy "read seasons" on public.seasons for select to authenticated using (league = any (coalesce((select public.my_leagues()), '{}')));
+-- Players can add their own daily games; leagues can add games later (never remove).
+alter table public.profiles add column if not exists custom jsonb not null default '{}';
+alter table public.leagues add column if not exists added jsonb not null default '{}';
+
+-- A league's games can grow but never shrink, so past days and locked seasons stay fair.
+-- "added" records the day each later game was added; it only counts from that day on.
+create or replace function public.lock_league_games() returns trigger language plpgsql as $$
+begin
+  if not (new.games @> old.games) or not (new.custom @> old.custom) or not (new.added @> old.added)
+     or new.code <> old.code or new.owner <> old.owner then
+    raise exception 'A league can add games, but never remove them';
+  end if;
+  return new;
+end $$;

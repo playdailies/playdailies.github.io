@@ -159,6 +159,44 @@ body:has(#foot:not([hidden])) main{padding-bottom:96px}
  #foot{background:#0c0a1fcc}
  [data-style=deep] .bar.solid{background:#0c0a1fb0}
 }
+/* glass and softer surfaces */
+:root[data-style=deep]{--bg:#0b0a1c;--card:rgba(255,255,255,.045);--line:rgba(255,255,255,.09);--mut:#a39dc8}
+[data-style=deep] body{background:#0b0a1c}
+[data-style=deep] .kpi,[data-style=deep] .gcard,[data-style=deep] .post,[data-style=deep] .wait,[data-style=deep] .stats div,[data-style=deep] .days7 div,[data-style=deep] .lcard,[data-style=deep] .lrow,[data-style=deep] .champ,[data-style=deep] .donecard,[data-style=deep] .streakcard,[data-style=deep] .optrow,[data-style=deep] .board,[data-style=deep] .race,[data-style=deep] .empty{background:var(--card);border:1px solid var(--line);border-radius:14px}
+[data-style=deep] .champ{background:linear-gradient(135deg,rgba(255,204,77,.12),rgba(122,99,214,.10));border-color:rgba(255,204,77,.28)}
+[data-style=deep] .gcard.done{border-color:rgba(143,240,192,.35)}
+[data-style=deep] .btn{border-radius:12px}
+[data-style=deep] .btn.ghost{box-shadow:inset 0 0 0 1px rgba(255,255,255,.14);background:rgba(255,255,255,.03)}
+.addg summary{cursor:pointer;font-weight:600;padding:12px 14px;border:1px dashed var(--line);border-radius:12px;list-style:none}.addg summary::-webkit-details-marker{display:none}
+.addg[open] summary{border-style:solid}
+.hirow{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+.score2{text-align:right}.score2 b{display:block;font:700 30px/1 'Space Mono',monospace;color:var(--acc)}.score2 span{font-size:12px;color:var(--mut)}
+.race{display:flex;justify-content:space-between;gap:12px;padding:14px 16px;margin-bottom:12px}.race b{display:block;font-size:17px;margin-top:2px}.race .yest{text-align:right}
+.board{padding:6px;margin-bottom:14px}
+.lb{border-radius:10px}.lb+.lb{margin-top:2px}.lb.open{background:rgba(255,255,255,.035)}
+.lbrow{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:12px;width:100%;padding:12px 10px;cursor:pointer;border-radius:10px}
+.lbrow:hover{background:rgba(255,255,255,.04)}.lbrow:focus-visible{outline:2px solid #4c8dff}
+.lb .rk{width:22px;text-align:center;font:700 16px 'Space Mono',monospace;color:var(--mut)}.lb.top .rk{color:var(--acc)}.crown{font-size:18px}
+.lb .av{width:38px;height:38px;flex:none;border-radius:50%;display:grid;place-items:center;font-weight:700;background:rgba(185,168,255,.16);color:#d9d0ff}
+.lb.top .av{background:rgba(255,204,77,.18);color:#ffcc4d;box-shadow:0 0 0 1.5px rgba(255,204,77,.5)}
+.lb .who{flex:1;min-width:0;display:grid;gap:4px}.lb .who b{font-size:16.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lb.me .who b{color:var(--acc)}
+.lb .dots{display:flex;align-items:center;gap:4px}.lb .dots i{width:14px;height:5px;border-radius:3px;background:rgba(255,255,255,.12)}.lb .dots i.on{background:#8ff0c0}
+.lb .dots em{font-style:normal;font-size:12.5px;color:var(--mut);margin-left:6px}
+.lb .pt{font:700 24px/1 'Space Mono',monospace;text-align:right}.lb .pt small{display:block;font:500 11px 'Space Grotesk';color:var(--mut);margin-top:3px}
+.lb.top .pt{color:var(--acc)}
+.lbx{padding:0 10px 14px 72px;display:grid;gap:8px}
+.lbg{display:flex;align-items:center;gap:10px}.lbg .ico{width:28px;height:28px}.lbg .ico svg{width:18px;height:18px}.lbg .nm{flex:1;font-weight:600}.lbg .lab{color:var(--mut);font-size:14px}.lbg b{min-width:34px;text-align:right}
+.grid.sm{font-size:14px;line-height:1.1;margin:0 0 4px 38px}
+.acts2{display:grid;gap:10px}.center{text-align:center}
+@media(max-width:420px){.lbx{padding-left:10px}.grid.sm{margin-left:0}}
+@media(min-width:900px){
+ [data-style=deep] .gcard,[data-style=deep] .board,[data-style=deep] .race,[data-style=deep] .lrow,[data-style=deep] .champ,[data-style=deep] .stats div{-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+ html[data-style=deep] main{background:none!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+ #veil{position:fixed;top:0;bottom:0;left:50%;width:min(980px,100%);transform:translateX(-50%);z-index:0;pointer-events:none;
+  -webkit-backdrop-filter:blur(14px) saturate(.9);backdrop-filter:blur(14px) saturate(.9);background:linear-gradient(90deg,rgba(11,10,28,0),rgba(11,10,28,.72) 22%,rgba(11,10,28,.72) 78%,rgba(11,10,28,0));
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 20%,#000 80%,transparent);mask-image:linear-gradient(90deg,transparent,#000 20%,#000 80%,transparent)}
+}
 .optrow input{width:22px;height:22px;margin-left:auto;accent-color:#ffcc4d}.optrow .small{display:block}
 :root[data-style=deep]{color-scheme:dark;--bg:#0c0a1f;--ink:#efeaff;--mut:#9d95c9;--line:#2a2552;--card:#15122e;--acc:#ffcc4d;--ok:#8ff0c0;--bad:#ff8f8f}
 [data-style=deep] body{font-family:'Space Grotesk',system-ui,sans-serif;background:#0c0a1f}
@@ -220,7 +258,7 @@ section[hidden],[hidden]{display:none!important}
 </style>
 </head>
 <body>
-<canvas id="sky" aria-hidden="true"></canvas>
+<canvas id="sky" aria-hidden="true"></canvas><div id="veil" aria-hidden="true"></div>
 <div class="bar"><div class="col">
   <a class="mark" href="#home">DAILIES</a>
   <div class="who" id="who"></div>
@@ -279,6 +317,15 @@ section[hidden],[hidden]{display:none!important}
     <h2>Your games</h2>
     <p class="small" style="margin-top:-4px">These show on your Today screen. Games your leagues use are always on.</p>
     <div class="stack" id="optgames"></div>
+    <div id="mycustom" class="stack" style="margin-top:10px"></div>
+    <details class="addg" id="addmine"><summary>+ Add another daily game</summary>
+      <div class="stack" style="margin-top:12px">
+        <input type="text" id="pname" maxlength="24" placeholder="Game name, e.g. Costcodle">
+        <input type="text" id="purl" placeholder="Link to the game (https://…)">
+        <div class="row"><input type="text" id="pmax" inputmode="numeric" placeholder="Best possible score, e.g. 6"><select id="plower" aria-label="Which way is better"><option value="1">Fewer is better (like guesses)</option><option value="0">Higher is better (like points)</option></select></div>
+        <p class="small">We read the score from its share text. For games we don't know, it's on the honor system.</p>
+        <button class="btn" id="padd">Add game</button><p class="msg" id="pmsg"></p>
+      </div></details>
     <h2>Your name</h2>
     <div class="row"><input type="text" id="rn" maxlength="24"><button class="btn sm ghost" id="rename">Save</button></div><p class="msg" id="rnmsg"></p>
     <h2>Account</h2>
@@ -342,7 +389,7 @@ section[hidden],[hidden]{display:none!important}
     <nav class="tabs" id="tabs">
       <a href="#play">Today</a><a href="#standings">Standings</a><a href="#feed">Feed</a><a href="#members">League</a>
     </nav>
-    <div id="t-play"><div id="waitbox"></div><div id="lgnote"></div><div id="t-scoreboard" class="stack"></div></div>
+    <div id="t-play"><div id="lgtoday"></div></div>
     <div id="t-feed" class="stack"></div>
     <div id="t-standings"></div>
     <div id="t-members"></div>
@@ -351,7 +398,7 @@ section[hidden],[hidden]{display:none!important}
 
   <section id="v-about" hidden>
     <h1>How it works</h1>
-    <p>Dailies is a home base for daily web games. We don't host or copy any game. Your Today screen lists your games: each Play button opens the real game on its own site. When you finish, tap Share in the game, come back, and paste it on that game's card. One paste counts in every league you're in that uses that game.</p>
+    <p>Dailies is a home base for daily web games. We don't host or copy any game. Your Today screen lists your games: each Play button opens the real game on its own site. When you finish, tap Share in the game, come back, and paste it on that game's card. One paste counts in every league you're in that uses that game. You can add any other daily game in Options, and a league's commissioner can add games to the league (they count from the day they're added).</p>
     <h2>Points</h2>
     <p>Every game is out of 100. A league can make a game worth 0.5× to 2×.</p>
     <ul>
@@ -634,7 +681,7 @@ function statsOf(l, id) {
   let played = 0, total = 0, bestDay = null, perfect = 0, wins = 0;
   for (const [k, d] of Object.entries(dd)) {
     if (k > today) continue;
-    const r = d.results || {}, gs = l.games.filter(g => r[g]); if (!gs.length) continue;
+    const r = d.results || {}, gs = l.games.filter(g => r[g] && counts(l, g, k)); if (!gs.length) continue;
     played++;
     let t = 0;
     for (const g of gs) { const v = lp(l, g, r[g]); t += v; const s = (per[g] = per[g] || {n:0, sum:0, best:0}); s.n++; s.sum += v; s.best = Math.max(s.best, v); }
@@ -667,10 +714,11 @@ const gamesOf = l => (l?.games || []).map(id => gameInfo(l, id)).filter(Boolean)
 const weekKeys = w => Array.from({length:7}, (_, i) => addDays(w, i));
 const setCur = c => { cur = c; try { localStorage.setItem('dl-league', c); } catch {} };
 
+const counts = (l, g, k) => !(l.added?.[g] && k < l.added[g]);
 function tally(l, keys) {
   return membersOf(l.code).map(id => {
     let tot = 0; const per = {};
-    for (const k of keys) { const r = days[id]?.[k]?.results || {}; for (const g of l.games) if (r[g]) { (per[g] = per[g] || []).push(r[g]); tot += lp(l, g, r[g]); } }
+    for (const k of keys) { const r = days[id]?.[k]?.results || {}; for (const g of l.games) if (r[g] && counts(l, g, k)) { (per[g] = per[g] || []).push(r[g]); tot += lp(l, g, r[g]); } }
     return {id, tot, per};
   }).sort((a, b) => b.tot - a.tot || nm(a.id).localeCompare(nm(b.id)));
 }
@@ -679,7 +727,7 @@ const ord = n => typeof n !== 'number' ? n : n + (['th', 'st', 'nd', 'rd'][(n % 
 
 const LEAGUE_TABS = ['play', 'feed', 'standings', 'members', 'player'];
 const customInfo = id => { for (const l of myLeagues()) if (l.custom?.[id]) return {id, custom:true, league:l.code, ...l.custom[id]}; return null; };
-const infoOf = id => GAME[id] || customInfo(id);
+const infoOf = id => GAME[id] || customInfo(id) || (players[myId]?.custom?.[id] ? {id, custom:true, mine:true, ...players[myId].custom[id]} : null);
 const leaguesWith = id => myLeagues().filter(l => l.games.includes(id));
 function myGames() {
   const p = players[myId]; if (!p) return [];
@@ -687,6 +735,7 @@ function myGames() {
   for (const l of ls) for (const g of l.games) want.add(g);
   const out = GAMES.filter(g => want.has(g.id));
   for (const l of ls) for (const g of l.games) if (!GAME[g] && l.custom?.[g] && !out.some(x => x.id === g)) out.push({id:g, custom:true, league:l.code, ...l.custom[g]});
+  for (const [g, c] of Object.entries(p.custom || {})) if (!out.some(x => x.id === g)) out.push({id:g, custom:true, mine:true, ...c});
   return out;
 }
 let joinCode = null;
@@ -736,7 +785,9 @@ function renderHome() {
   const ln = lg.filter(g => mine[g.id]).length, sn = solo.filter(g => mine[g.id]).length;
   const title = !gs.length ? "Today's games" : n === gs.length ? 'All done today' : lg.length && ln === lg.length ? 'League games done' : n ? 'Keep going' : "Today's games";
   const prog = lg.length ? `${ln} of ${lg.length} league ${lg.length === 1 ? 'game' : 'games'}${solo.length ? ` · ${sn} of ${solo.length} extra` : ''}` : `${n} of ${gs.length} played`;
-  $('hi').innerHTML = `<div class="small">${esc(dayName(today))}</div><h1>${title}</h1>`;
+  const score = gs.reduce((s, g) => s + (mine[g.id]?.pts || 0), 0);
+  $('hi').innerHTML = `<div class="hirow"><div><div class="small">${esc(dayName(today))}</div><h1>${title}</h1></div>${n ? `<div class="score2"><b>${score}</b><span>today's score</span></div>` : ''}</div>
+    <div class="small">${n === gs.length && gs.length ? 'See you tomorrow. ' : ''}New puzzles in <span class="cd">${untilMidnight()}</span></div>`;
   $('todaybar').innerHTML = gs.length ? `<div class="pips">${lg.map(g => `<i class="${mine[g.id] ? 'on' : ''}"></i>`).join('')}${solo.map(g => `<i class="${lg.length ? 'x' : ''}${mine[g.id] ? ' on' : ''}"></i>`).join('')}<span>${prog}</span></div>` +
     (next ? `<a class="btn full big${lg.length && ln === lg.length ? ' ghost' : ''}" href="${esc(next.url)}" target="_blank" rel="noopener" data-next="${esc(next.id)}">Play ${esc(next.name)} ↗${lg.length && ln === lg.length ? ' · extra' : ''}</a>`
           : `<button class="btn full big" data-myshare="1">Share my day</button>`) : '';
@@ -769,7 +820,7 @@ function renderCards(el, list, mine, gs) {
     let c = el.querySelector(`[data-g="${g.id}"]`);
     if (!c) {
       c = document.createElement('div'); c.className = 'gcard'; c.dataset.g = g.id;
-      c.innerHTML = `<div class="gtop">${icon(g.id, g.league ? allLeagues()[g.league] : null)}<div><div class="nm">${esc(g.name)}</div><div class="st"></div></div><div class="slot"></div></div>
+      c.innerHTML = `<div class="gtop">${icon(g.id, g.league ? allLeagues()[g.league] : {custom:{[g.id]:g}})}<div><div class="nm">${esc(g.name)}</div><div class="st"></div></div><div class="slot"></div></div>
         <div class="counted" hidden></div>
         <div class="pastebox" hidden><textarea id="ta-${g.id}" placeholder="Paste your ${esc(g.name)} share here"></textarea><div class="out"></div></div>`;
       c.querySelector('textarea').addEventListener('input', e => {
@@ -813,12 +864,49 @@ async function savePicks(list, msgEl) {
   await load(); return true;
 }
 
+function customForm(pre) {
+  const name = $(pre + 'name').value.trim().slice(0, 24), url = $(pre + 'url').value.trim(), max = Math.round(+$(pre + 'max').value);
+  if (!name) return {err:"Type the game's name."};
+  if (!/^https:\/\/[^\s]+\.[^\s]+/.test(url)) return {err:'Paste the link to the game (starting with https://).'};
+  if (!(max >= 1 && max <= 1e6)) return {err:'Type the best possible score, like 6 or 1000.'};
+  return {c:{name, url, max, lower:$(pre + 'lower').value === '1'}};
+}
+async function addMine() {
+  const f = customForm('p'), msg = $('pmsg'); if (f.err) { msg.textContent = f.err; return; }
+  const id = 'p-' + genCode().toLowerCase(), cur = players[myId]?.custom || {};
+  if (Object.keys(cur).length >= 12) { msg.textContent = 'You can add up to 12 of your own games.'; return; }
+  $('padd').disabled = true;
+  const {error} = await sb.from('profiles').update({custom:{...cur, [id]:f.c}}).eq('id', myId);
+  $('padd').disabled = false;
+  if (error) { msg.textContent = writeErr(error); return; }
+  for (const k of ['pname', 'purl', 'pmax']) $(k).value = '';
+  msg.textContent = 'Added. It is on your Today screen now.'; $('addmine').open = false; await load();
+}
+async function removeMine(id) {
+  const cur = {...(players[myId]?.custom || {})}; delete cur[id];
+  const {error} = await sb.from('profiles').update({custom:cur}).eq('id', myId); if (error) { setStatus(writeErr(error)); return; }
+  await load();
+}
+async function addToLeague(l) {
+  const msg = $('lamsg'), pick = $('lapick').value;
+  let id = pick, c = null;
+  if (pick === 'custom') { const f = customForm('la'); if (f.err) { msg.textContent = f.err; return; } id = 'c-' + genCode().toLowerCase(); c = f.c; }
+  if (!id) { msg.textContent = 'Pick a game to add.'; return; }
+  if (l.games.length >= 12) { msg.textContent = 'A league can have up to 12 games.'; return; }
+  $('laadd').disabled = true;
+  const {error} = await sb.from('leagues').update({games:[...l.games, id], custom:c ? {...l.custom, [id]:c} : l.custom, added:{...(l.added || {}), [id]:today}, mult:{...l.mult, [id]:1}}).eq('code', l.code);
+  $('laadd').disabled = false;
+  if (error) { msg.textContent = writeErr(error); return; }
+  await load();
+}
 function renderOptions() {
   const p = players[myId]; if (!p) return;
   const picks = new Set(p.picks || []);
   const html = GAMES.map(g => { const lw = leaguesWith(g.id); return `<label class="optrow">${icon(g.id)}<span><b>${esc(g.name)}</b>${lw.length ? `<span class="small">In ${esc(lw.map(l => l.name).join(', '))}</span>` : ''}</span>
     <input type="checkbox" data-mypick="${g.id}"${picks.has(g.id) || lw.length ? ' checked' : ''}${lw.length ? ' disabled' : ''}></label>`; }).join('');
   if ($('optgames').dataset.h !== html) { $('optgames').innerHTML = html; $('optgames').dataset.h = html; }
+  const mine = Object.entries(p.custom || {}).map(([id, c]) => `<div class="optrow">${icon(id, {custom:{[id]:c}})}<span><b>${esc(c.name)}</b><span class="small">Your game · honor system</span></span><button class="btn sm ghost" data-rmmine="${esc(id)}" style="margin-left:auto">Remove</button></div>`).join('');
+  if ($('mycustom').dataset.h !== mine) { $('mycustom').innerHTML = mine; $('mycustom').dataset.h = mine; }
   if (document.activeElement?.id !== 'rn') $('rn').value = p.name || '';
 }
 
@@ -871,17 +959,36 @@ function renderLeague() {
   $('lname').textContent = l.name;
   $('lmeta').textContent = `Season · week of ${shortD(week)} · ${me?.tot ? `you're ${ord(rankOf(td, myId))} today` : "you haven't scored today"} · ${wkWins} ${wkWins === 1 ? 'day' : 'days'} won`;
   renderLeagueToday(l, td); if (!document.activeElement?.dataset?.cm) renderFeed(l); renderStandings(l, td); $('t-standings').insertAdjacentHTML('beforeend', recordsHTML(l));
-  if (!document.activeElement?.dataset?.smu) renderMembers(l);
+  if (!document.activeElement?.dataset?.smu && !$('t-members').contains(document.activeElement) && !$('t-members').querySelector('details[open]')) renderMembers(l);
   renderProfile(l);
 }
 
+const untilMidnight = () => { const d = new Date(), m = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1), s = Math.max(0, (m - d) / 1000); return `${Math.floor(s / 3600)}h ${Math.floor(s % 3600 / 60)}m`; };
+let lbOpen = {};
 function renderLeagueToday(l, td) {
-  renderWait(l);
-  const mine = days[myId]?.[today]?.results || {}, n = l.games.filter(g => mine[g]).length, me = td.find(r => r.id === myId);
-  const html = n < l.games.length ? `<a class="btn full" href="#home" style="margin-bottom:14px">Play your games · ${n} of ${l.games.length} done</a>`
-    : `<div class="donecard"><div class="big">${me?.tot || 0} points · ${ord(rankOf(td, myId))} today</div><button class="btn full" data-share="1" style="margin-top:12px">Share today's results</button></div>`;
-  if ($('lgnote').dataset.h !== html) { $('lgnote').innerHTML = html; $('lgnote').dataset.h = html; }
-  renderScoreboard(l, td);
+  const mem = membersOf(l.code), mine = days[myId]?.[today]?.results || {}, n = l.games.filter(g => mine[g]).length;
+  const yw = histOf(l).won[addDays(today, -1)];
+  const rows = mem.map(id => { const r = days[id]?.[today]?.results || {}; return {id, tot:td.find(x => x.id === id)?.tot || 0, done:l.games.filter(g => r[g]).length}; })
+    .sort((a, b) => b.tot - a.tot || b.done - a.done || nm(a.id).localeCompare(nm(b.id)));
+  const rank = r => r.tot > 0 ? rows.findIndex(x => x.tot === r.tot) + 1 : '–';
+  const left = rows.filter(r => r.done < l.games.length), others = left.filter(r => r.id !== myId);
+  const line = r => {
+    const res = days[r.id]?.[today]?.results || {}, rk = rank(r), open = lbOpen[l.code + r.id];
+    const dots = l.games.map(g => `<i class="${res[g] ? 'on' : ''}"></i>`).join('');
+    const status = r.done === l.games.length ? 'Done' : r.done ? `${r.done} of ${l.games.length} played` : 'Not played yet';
+    const detail = open ? `<div class="lbx">${gamesOf(l).map(g => { const x = res[g.id]; return `<div class="lbg">${icon(g.id, l)}<span class="nm">${esc(g.name)}</span>${x ? `<span class="lab">${esc(x.label)}</span><b>${lp(l, g.id, x)}</b>` : '<span class="small" style="margin-left:auto">Not yet</span>'}</div>${x && x.grid ? (iPlayed(g.id, today) ? `<pre class="grid sm">${esc(x.grid)}</pre>` : `<div class="hid">Play ${esc(g.name)} to see their grid</div>`) : ''}`; }).join('')}
+      <a class="small" href="#player" data-prof="${esc(r.id)}">See ${r.id === myId ? 'your' : esc(nm(r.id)) + "'s"} league stats →</a></div>` : '';
+    return `<div class="lb${r.id === myId ? ' me' : ''}${rk === 1 ? ' top' : ''}${open ? ' open' : ''}"><button class="lbrow" data-lb="${esc(r.id)}" aria-expanded="${!!open}">
+      <span class="rk">${rk === 1 ? '<span class="crown">♛</span>' : rk}</span><span class="av">${esc(nm(r.id)[0].toUpperCase())}</span>
+      <span class="who"><b>${esc(r.id === myId ? nm(r.id) + ' (you)' : nm(r.id))}</b><span class="dots">${dots}<em>${status}</em></span></span>
+      <span class="pt">${r.tot || '—'}<small>${r.tot ? 'pts' : ''}</small></span></button>${detail}</div>`;
+  };
+  const html = `<div class="race"><div><span class="small">Today's race</span><b>Winner in <span class="cd">${untilMidnight()}</span></b></div>${yw ? `<div class="yest"><span class="small">Yesterday</span><b>🏆 ${names(yw.ids)}</b></div>` : ''}</div>
+    <div class="board">${rows.map(line).join('')}</div>
+    <div class="acts2">${n < l.games.length ? `<a class="btn full" href="#home">Play your games · ${n} of ${l.games.length} done</a>` : `<button class="btn full" data-share="1">Share today's results</button>`}
+      ${others.length ? `<button class="btn ghost full" data-nudge="1">Nudge ${others.length === 1 ? esc(nm(others[0].id)) : others.length + ' players'}</button>` : ''}</div>
+    <p class="small center">Tap a player to see their games. Grids stay hidden until you've played that game.</p>`;
+  if ($('lgtoday').dataset.h !== html) { $('lgtoday').innerHTML = html; $('lgtoday').dataset.h = html; }
 }
 function renderWait(l) {
   const mem = membersOf(l.code), left = mem.filter(id => !l.games.every(g => days[id]?.[today]?.results?.[g]));
@@ -949,7 +1056,12 @@ function renderMembers(l) {
   $('t-members').innerHTML = `<h2 style="margin-top:0">Invite friends</h2><div class="code">${esc(l.code)}</div>
     <div class="stack" style="margin-top:12px"><button class="btn full" data-copy="${esc(l.code)}">Copy invite message</button></div>
     <h2>Games in this league</h2><div class="stack">${gamesOf(l).map(g => `<div class="gtop">${icon(g.id, l)}<div class="nm">${esc(g.name)}</div><div class="score">${l.owner === myId ? `<select data-smu="${g.id}" aria-label="${esc(g.name)} points worth">${MULTS.map(x => `<option value="${x}"${multOf(l, g.id) == x ? ' selected' : ''}>${x}×</option>`).join('')}</select>` : `<b>${multOf(l, g.id)}×</b>`}</div></div>`).join('')}</div>
-    ${l.owner === myId ? '<p class="small">As commissioner you can change how much each game is worth. Changes count from the current week on. Finished weeks are locked in and never change.</p>' : ''}
+    ${l.owner === myId ? `<p class="small">As commissioner you can change how much each game is worth, and add games. Added games count from the day you add them. Games can't be removed, and finished weeks stay locked in.</p>
+    <details class="addg"><summary>+ Add a game to this league</summary><div class="stack" style="margin-top:12px">
+      <select id="lapick" aria-label="Game to add"><option value="">Pick a game…</option>${GAMES.filter(g => !l.games.includes(g.id)).map(g => `<option value="${g.id}">${esc(g.name)}</option>`).join('')}<option value="custom">Another game (type it in)</option></select>
+      <div id="lacustom" class="stack" hidden><input type="text" id="laname" maxlength="24" placeholder="Game name"><input type="text" id="laurl" placeholder="Link to the game (https://…)">
+      <div class="row"><input type="text" id="lamax" inputmode="numeric" placeholder="Best possible score"><select id="lalower" aria-label="Which way is better"><option value="1">Fewer is better</option><option value="0">Higher is better</option></select></div></div>
+      <button class="btn" id="laadd">Add to league</button><p class="msg" id="lamsg"></p></div></details>` : `<p class="small">The commissioner can add games to this league. Added games count from the day they're added.</p>`}
     <h2>Winners</h2><p>Every day the top score wins the day. Every week (Monday to Sunday) is a season: most days won takes it, and season wins stay on your profile.</p>
     <h2>Players</h2><ul class="plain">${membersOf(l.code).map(id => `<li><span>${pl(id)}${id === l.owner ? ' <span class="small">· commissioner</span>' : ''}</span><span class="small">${streakOf(players[id])} day streak</span></li>`).join('')}</ul>
     <div style="margin-top:28px"><button class="btn ghost full" data-leave="${esc(l.code)}">Leave this league</button></div>`;
@@ -1119,13 +1231,18 @@ function toastNews(items) {
   const n = items.find(x => !seen.includes(x.key) && x.icon !== 'hourglass'); if (!n) return;
   seen = [...seen.filter(k => k.includes(today) || k.includes(addDays(today, -1)) || k.includes(lastWeek)), n.key].slice(-60);
   try { localStorage.setItem('dl-seen', JSON.stringify(seen)); } catch {}
-  toastBusy = true; toastCount++;
+  toastCount++; popToast(n);
+}
+function popToast(n) {
+  toastBusy = true;
   const t = $('toast'); t.innerHTML = newsCard(n) + '<button class="tx" aria-label="Dismiss">×</button>'; t.hidden = false;
   requestAnimationFrame(() => t.classList.add('in'));
-  const done = () => { t.classList.remove('in'); setTimeout(() => { t.hidden = true; toastBusy = false; renderNews(); }, 350); };
+  let gone = false;
+  const done = () => { if (gone) return; gone = true; t.classList.remove('in'); setTimeout(() => { t.hidden = true; toastBusy = false; renderNews(); }, 350); };
   t.querySelector('.tx').onclick = done; t.querySelector('.news').addEventListener('click', done);
   setTimeout(done, 6000);
 }
+setInterval(() => { for (const e of document.querySelectorAll('.cd')) e.textContent = untilMidnight(); }, 30000);
 
 function render() {
   $('signout').hidden = !myId;
@@ -1159,8 +1276,8 @@ async function load() {
     const err = q.find(x => x.error); if (err) throw err.error;
     const [pr, lg, mb, rs, rx, cm, ss] = q.map(x => x.data);
     const P = {};
-    for (const p of pr) P[p.id] = {picks:p.games || [], name:p.name, tz:p.tz, streak:p.streak, best:p.best, lastDate:p.last_date || '', joined:p.joined, leagues:[], owned:{}};
-    const LG = {}; for (const l of lg) LG[l.code] = {code:l.code, owner:l.owner, name:l.name, games:l.games, mult:l.mult || {}, custom:l.custom || {}, period:l.period, created:l.created};
+    for (const p of pr) P[p.id] = {picks:p.games || [], custom:p.custom || {}, name:p.name, tz:p.tz, streak:p.streak, best:p.best, lastDate:p.last_date || '', joined:p.joined, leagues:[], owned:{}};
+    const LG = {}; for (const l of lg) LG[l.code] = {code:l.code, owner:l.owner, name:l.name, games:l.games, mult:l.mult || {}, custom:l.custom || {}, added:l.added || {}, period:l.period, created:l.created};
     for (const x of mb) P[x.player]?.leagues.push(x.league);
     const D = {};
     for (const r of rs) { const d = ((D[r.player] = D[r.player] || {})[r.date] = D[r.player][r.date] || {date:r.date, results:{}}); d.results[r.game] = {label:r.label, pts:r.pts, rank:+r.rank, num:r.num, grid:r.grid, solved:r.solved, at:Date.parse(r.at)}; }
@@ -1244,6 +1361,8 @@ async function lockIn(gid) {
   try {
     const {error} = await sb.from('results').insert({player:myId, date:today, game:gid, label:r.label, pts:r.pts, rank:r.rank, num:r.num == null ? null : String(r.num), grid:r.grid || '', solved:!!r.solved});
     if (error) throw error.code === '23505' ? {code:'dup'} : error;
+    const prevBest = Math.max(-1, ...Object.entries(days[myId] || {}).filter(([k]) => k < today).map(([, d]) => d.results?.[gid]?.pts ?? -1));
+    if (prevBest >= 0 && r.pts > prevBest) setTimeout(() => popToast({icon:'star', big:true, title:'New personal best!', sub:`${infoOf(gid)?.name || 'This game'} · ${r.pts} pts (was ${prevBest})`}), 600);
     const p = players[myId];
     if (p.lastDate !== today) { const streak = p.lastDate === addDays(today, -1) ? (p.streak || 0) + 1 : 1; await sb.from('profiles').update({streak, best:Math.max(p.best || 0, streak), last_date:today}).eq('id', myId); }
     await load();
@@ -1279,6 +1398,7 @@ document.addEventListener('visibilitychange', rollover);
 
 document.addEventListener('change', async e => {
   const t = e.target;
+  if (t.id === 'lapick') { $('lacustom').hidden = t.value !== 'custom'; return; }
   if (t.dataset.pk) { build.on[t.dataset.pk] = t.checked; renderPicker(); }
   else if (t.dataset.ob) { if (!obPick) obPick = new Set(); t.checked ? obPick.add(t.dataset.ob) : obPick.delete(t.dataset.ob); }
   else if (t.dataset.mypick) { const s = new Set(players[myId]?.picks || []); t.checked ? s.add(t.dataset.mypick) : s.delete(t.dataset.mypick); t.disabled = true; await savePicks([...s]); t.disabled = false; }
@@ -1294,6 +1414,10 @@ document.addEventListener('click', async e => {
   const pf = e.target.closest('[data-prof]'); if (pf) { profId = pf.dataset.prof; render(); }
   const nx = e.target.closest('[data-next]'); if (nx) { open[nx.dataset.next] = true; setTimeout(render, 50); return; }
   const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.lb) { const l = curLeague(); if (l) { const k = l.code + b.dataset.lb; lbOpen[k] = !lbOpen[k]; renderLeague(); } return; }
+  if (b.id === 'padd') { addMine(); return; }
+  if (b.dataset.rmmine) { removeMine(b.dataset.rmmine); return; }
+  if (b.id === 'laadd') { const l = curLeague(); if (l) addToLeague(l); return; }
   if (b.dataset.myshare) { shareMyDay(b); return; }
   if (b.id === 'obgo') { const list = [...(obPick || [])]; if (!list.length) { $('obmsg').textContent = 'Pick at least one game.'; return; } b.disabled = true; if (await savePicks(list, $('obmsg'))) location.hash = '#home'; b.disabled = false; return; }
   if (b.dataset.rx) { react(b.dataset.rx, b.dataset.e); return; }
@@ -1399,87 +1523,126 @@ $('resetgo').addEventListener('click', async () => {
 
 </script>
 <script>
-// Pixel sky: follows the viewer's local time of day (dawn, day, dusk, night).
+// Pixel sky: follows the viewer's local time of day (dawn, day, dusk, night). Fine pixels, layered hills.
 (() => {
 const cv = document.getElementById('sky'); if (!cv || !cv.getContext) return;
-const cx = cv.getContext('2d');
-const BG = [12, 10, 31];
+let cx = cv.getContext('2d');
+const BG = [11, 10, 28];
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const qh = parseFloat(new URLSearchParams(location.search).get('hour'));
 const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
 const mix = (a, b, t) => a.map((v, i) => Math.round(v + (b[i] - v) * t));
 const rgb = (c, a = 1) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
-// sky top and bottom colour through the day (hour, top, horizon)
-const KEYS = [[0, '#0b0a24', '#1c1640'], [4.5, '#0f0d2e', '#2a1f4e'], [5.75, '#2b2a6a', '#c0607a'], [6.75, '#3d64b8', '#f7a65c'],
-  [8, '#4a8ae0', '#a9d6ff'], [12, '#3d84e6', '#9ed2ff'], [16.5, '#4a82d4', '#b9dcff'], [18, '#3b4a9e', '#ff9a58'],
-  [19.25, '#2a2266', '#c4567c'], [20.5, '#120f34', '#2e2154'], [24, '#0b0a24', '#1c1640']].map(([h, a, b]) => [h, hex(a), hex(b)]);
+// softer, less saturated sky through the day (hour, top, horizon)
+const KEYS = [[0, '#0a0a22', '#1a1638'], [4.5, '#0e0d2a', '#272043'], [5.75, '#2a2a5c', '#b0627a'], [6.75, '#3a5a9e', '#e7a36e'],
+  [8, '#4a7fc4', '#a9cbe8'], [12, '#4479c4', '#a3c9ea'], [16.5, '#4c79b8', '#b8d2e6'], [18, '#3d4a8c', '#e59468'],
+  [19.25, '#2a2560', '#b25a7c'], [20.5, '#121033', '#2b2150'], [24, '#0a0a22', '#1a1638']].map(([h, a, b]) => [h, hex(a), hex(b)]);
 const skyAt = h => { for (let i = 0; i < KEYS.length - 1; i++) { const [h0, a0, b0] = KEYS[i], [h1, a1, b1] = KEYS[i + 1]; if (h >= h0 && h <= h1) { const t = (h - h0) / (h1 - h0); return [mix(a0, a1, t), mix(b0, b1, t)]; } } return [KEYS[0][1], KEYS[0][2]]; };
 const nightOf = h => h < 5 || h >= 20.5 ? 1 : h < 7 ? 1 - (h - 5) / 2 : h >= 18.5 ? (h - 18.5) / 2 : 0;
 const hourNow = () => { if (qh >= 0 && qh < 24) return qh; const d = new Date(); return d.getHours() + d.getMinutes() / 60 + d.getSeconds() / 3600; };
+const BAYER = [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]];
 
-let W = 0, H = 0, TOP = 0, BOT = 0, stars = [], clouds = [], far = [], near = [], trees = [], tower = 0, shoot = null, seed = 7;
+let W = 0, H = 0, TOP = 0, BOT = 0, K = 1, stars = [], clouds = [], layers = [], trees = [], tower = 0, shoot = null, seed = 7;
 const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-const SUN = ['..###..', '.#####.', '#######', '#######', '#######', '.#####.', '..###..'];
-const MOON = ['..###..', '.##....', '##.....', '##.....', '##.....', '.##....', '..###..'];
+const noise = (x, f) => f.reduce((s, [a, p, o]) => s + a * Math.sin(x / p + o), 0);
 
 function setup() {
   const w = cv.clientWidth, h = cv.clientHeight; if (!w || !h) return false;
-  const s = Math.max(2, Math.round(w / (w >= 900 ? 300 : 210)));
-  W = Math.ceil(w / s); H = Math.ceil(h / s); cv.width = W; cv.height = H; TOP = Math.ceil(((document.querySelector('.bar')?.offsetHeight || 60) + 6) / s); BOT = w >= 900 ? Math.ceil(66 / s) : 0;
+  const s = w >= 900 ? 3 : 2;
+  W = Math.ceil(w / s); H = Math.ceil(h / s); cv.width = W; cv.height = H;
+  K = Math.max(1, Math.round(W / 210));
+  TOP = Math.ceil(((document.querySelector('.bar')?.offsetHeight || 60) + 6) / s); BOT = w >= 900 ? Math.ceil(66 / s) : 0;
   seed = 7;
-  stars = Array.from({length:Math.round(W * H / (BOT ? 140 : 55))}, () => ({x:rnd() * W | 0, y:(rnd() < .2 ? rnd() * TOP : TOP + rnd() * (H - 22 - TOP)) | 0, p:rnd() * 6.3, s:.6 + rnd() * 1.6, b:rnd() < (BOT ? .05 : .12)}));
-  clouds = Array.from({length:Math.max(4, W / 34 | 0)}, (_, i) => ({x:rnd() * W, y:TOP - 6 + rnd() * (H * .38) | 0, w:10 + rnd() * 16 | 0, v:.5 + rnd() * .9}));
-  far = Array.from({length:W}, (_, x) => H - BOT - 17 - (BOT ? Math.round(6 * Math.sin(x / 31) + 4) : 0) - Math.round(4 * Math.sin(x / 13) + 3 * Math.sin(x / 5.3 + 1) + 2 * Math.sin(x / 2.7)));
-  near = Array.from({length:W}, (_, x) => H - BOT - 8 - Math.round(2.5 * Math.sin(x / 9 + 2) + 1.5 * Math.sin(x / 4.1)));
-  trees = []; for (let x = 3; x < W - 3; x += 5 + (rnd() * 9 | 0)) trees.push({x, h:3 + (rnd() * 4 | 0)});
+  const g = H - BOT;
+  stars = Array.from({length:Math.round(W * H / (BOT ? 260 : 120))}, () => ({x:rnd() * W | 0, y:rnd() * (g - 20) | 0, p:rnd() * 6.3, s:.5 + rnd() * 1.5, b:rnd() < .035, d:rnd() < .5}));
+  clouds = Array.from({length:Math.max(5, W / 45 | 0)}, () => ({x:rnd() * W, y:TOP + rnd() * (g - TOP) * .45 | 0, w:(18 + rnd() * 40) * K | 0, v:(.4 + rnd() * .8) * K, t:1 + (rnd() * 2 | 0)}));
+  // three ranges: far mountains, mid hills, near forest floor
+  const sc = BOT ? 1.6 : 1;
+  layers = [
+    {y:x => g - 26 * sc * K / (BOT ? 1.4 : 1) + noise(x / K, [[8 * sc, 37, 0], [4 * sc, 13, 1], [2, 5, 2]]) * K * .9, t:.72},
+    {y:x => g - 15 * sc * K / (BOT ? 1.4 : 1) + noise(x / K, [[5 * sc, 23, 3], [2.5, 9, 4], [1.2, 3.1, 5]]) * K * .8, t:.86},
+    {y:x => g - 7 * K + noise(x / K, [[2.5, 17, 6], [1.2, 6, 7]]) * K, t:1}
+  ].map(L => ({t:L.t, ys:Array.from({length:W}, (_, x) => Math.round(L.y(x)))}));
+  trees = []; for (let x = 2; x < W - 2; x += 2 + (rnd() * 5 | 0)) trees.push({x, h:(3 + rnd() * 6) * K | 0, far:rnd() < .45});
   tower = Math.round(W * .8);
   return true;
 }
 const px = (x, y, w = 1, h = 1) => cx.fillRect(x | 0, y | 0, w, h);
-function sprite(rows, x, y) { rows.forEach((r, j) => { for (let i = 0; i < r.length; i++) if (r[i] === '#') px(x + i, y + j); }); }
+// a small pine: a stepped triangle on a short trunk
+function pine(x, base, hgt) { const top = base - hgt; for (let i = 0; i < hgt - 1; i++) { const w = Math.floor(i * .42 + (i % 3 === 2 ? -.4 : 0)); px(x - w, top + i, w * 2 + 1, 1); } px(x, base - 1, 1, 1); }
+function disc(cxp, cyp, r, col, a = 1) { cx.fillStyle = rgb(col, a); for (let y = -r; y <= r; y++) { const w = Math.floor(Math.sqrt(r * r - y * y + r * .6)); px(cxp - w, cyp + y, w * 2 + 1, 1); } }
+
+let skyC = null, fgC = null, cacheKey = '';
+function layer() { const c = document.createElement('canvas'); c.width = W; c.height = H; return c; }
+function buildCache(h) {
+  const [top, bot] = skyAt(h), n = nightOf(h), g = H - BOT, main = cx;
+  skyC = layer(); fgC = layer();
+  cx = skyC.getContext('2d');
+  // smooth sky with ordered dithering between 16 bands
+  const bands = 16;
+  for (let y = 0; y < H; y++) {
+    const f = Math.min(1, y / g) * (bands - 1), b0 = Math.floor(f), fr = f - b0;
+    const c0 = rgb(mix(top, bot, b0 / (bands - 1))), c1 = rgb(mix(top, bot, Math.min(bands - 1, b0 + 1) / (bands - 1)));
+    cx.fillStyle = c0; px(0, y, W, 1);
+    if (fr > .05) { cx.fillStyle = c1; const row = BAYER[y & 3]; for (let x = 0; x < W; x++) if (row[x & 3] / 16 < fr) px(x, y); }
+  }
+  cx = fgC.getContext('2d');
+  // three layers of hills, fading into the page colour
+  layers.forEach((L, i) => { cx.fillStyle = rgb(mix(bot, BG, L.t - (1 - L.t) * n * .3 + (i === 2 ? 0 : n * .08)));
+    for (let x = 0; x < W; x++) px(x, L.ys[x], 1, H - L.ys[x]);
+    if (i === 1) for (const tr of trees) if (tr.far) pine(tr.x, L.ys[tr.x] + 1, Math.round(tr.h * .7));
+  });
+  cx.fillStyle = rgb(BG);
+  const ny = layers[2].ys;
+  for (const tr of trees) if (!tr.far) pine(tr.x, ny[tr.x] + 1, tr.h);
+  const gy = ny[tower], th = 22 * K;
+  px(tower, gy - th, K, th); px(tower + 4 * K, gy - th, K, th); for (let y = gy - th; y < gy; y += 3 * K) px(tower, y, 5 * K, Math.max(1, K >> 1) || 1);
+  px(tower - K, gy - th - K, 7 * K, K); px(tower + 7 * K, gy - 14 * K, 3 * K, 14 * K); px(tower + 8 * K, gy - 17 * K, K, 3 * K);
+  px(tower + 6 * K, gy - 4 * K, K, 4 * K); px(tower + 10 * K, gy - 4 * K, K, 4 * K);
+  cx.fillStyle = rgb(BG); px(0, g - 2, W, H - g + 2);
+  cx = main;
+}
 
 function draw(t) {
-  const h = hourNow(), [top, bot] = skyAt(h), n = nightOf(h);
-  // banded sky, like old games
-  const bands = 9;
-  for (let b = 0; b < bands; b++) { cx.fillStyle = rgb(mix(top, bot, b / (bands - 1))); px(0, Math.floor(b * H / bands), W, Math.ceil(H / bands) + 1); }
-  // stars
-  if (n > 0) for (const s of stars) { const a = n * (.35 + .65 * (.5 + .5 * Math.sin(t / 1000 * s.s + s.p))); cx.fillStyle = `rgba(255,255,255,${a.toFixed(2)})`; px(s.x, s.y); if (s.b && a > .7 * n) { px(s.x - 1, s.y); px(s.x + 1, s.y); px(s.x, s.y - 1); px(s.x, s.y + 1); } }
-  // ringed planet at night (a nod to Mission Control)
-  if (n > .05) { const x = Math.round(W * .2), y = TOP + 3; cx.globalAlpha = n; cx.fillStyle = '#7a63d6'; px(x - 2, y - 3, 5, 7); px(x - 3, y - 2, 7, 5); cx.fillStyle = '#b9a8ff'; px(x - 2, y - 2, 2, 2); cx.fillStyle = '#ffcc4d'; px(x - 6, y + 1, 4, 1); px(x + 3, y - 1, 4, 1); px(x - 3, y, 7, 1); cx.globalAlpha = 1; }
-  // sun: crosses the sky from 6:15 to 19:00, drifting and flickering a little
+  const h = hourNow(), [top, bot] = skyAt(h), n = nightOf(h), g = H - BOT;
+  const key = W + 'x' + H + ':' + Math.floor(h * 60);
+  if (key !== cacheKey) { buildCache(h); cacheKey = key; }
+  cx.drawImage(skyC, 0, 0);
+  // stars, small, a few brighter ones
+  if (n > 0) for (const s of stars) { const a = n * (.25 + .75 * (.5 + .5 * Math.sin(t / 1100 * s.s + s.p))) * (s.d ? .55 : 1);
+    cx.fillStyle = `rgba(255,255,255,${a.toFixed(2)})`; px(s.x, s.y);
+    if (s.b && a > .75 * n) { cx.fillStyle = `rgba(255,255,255,${(a * .45).toFixed(2)})`; px(s.x - 1, s.y); px(s.x + 1, s.y); px(s.x, s.y - 1); px(s.x, s.y + 1); } }
+  // ringed planet at night
+  if (n > .05) { const r = 3 * K, x = Math.round(W * (BOT ? .9 : .2)), y = TOP + r + 2 + (BOT ? 6 * K : 0); cx.globalAlpha = n;
+    disc(x, y, r, [110, 90, 200]); disc(x - Math.round(r / 3), y - Math.round(r / 3), Math.round(r / 2.2), [170, 150, 245], .7);
+    cx.fillStyle = 'rgba(255,204,77,.85)'; for (let i = -r * 2; i <= r * 2; i++) { const yy = y + Math.round(i * -.18); if (Math.abs(i) > r - 1 || yy > y) px(x + i, yy); }
+    cx.globalAlpha = 1; }
+  const arcY = k => Math.round(g - 18 * K - Math.sin(Math.PI * Math.min(1, Math.max(0, k))) * (g - 22 * K - TOP));
+  // sun: soft glow, slow drift and shimmer
   if (h > 6 && h < 19.25) {
-    const k = (h - 6.25) / (19 - 6.25), x = Math.round(-4 + k * (W + 8)) - 3, arc = Math.sin(Math.PI * Math.min(1, Math.max(0, k)));
-    const y = Math.round(H - BOT - 20 - arc * (H - BOT - 24 - TOP) + Math.sin(t / 900) * .9) - 3;
-    const col = mix([255, 140, 70], [255, 228, 110], Math.min(1, arc * 1.6));
-    cx.fillStyle = rgb(col, .25); px(x - 2, y + 1, 11, 5); px(x + 1, y - 2, 5, 11);
-    cx.fillStyle = rgb(col); sprite(SUN, x, y);
-    cx.fillStyle = rgb([255, 255, 220], .9); px(x + 2, y + 1, 2, 1); px(x + 1, y + 2);
-    const on = Math.floor(t / 450) % 2; cx.fillStyle = rgb(col, .8);
-    if (on) { px(x + 3, y - 3); px(x + 3, y + 9); px(x - 3, y + 3); px(x + 9, y + 3); } else { px(x - 2, y - 2); px(x + 8, y - 2); px(x - 2, y + 8); px(x + 8, y + 8); }
+    const k = (h - 6.25) / (19 - 6.25), x = Math.round(-6 * K + k * (W + 12 * K)), arc = Math.sin(Math.PI * Math.min(1, Math.max(0, k)));
+    const y = arcY(k) + Math.round(Math.sin(t / 1300) * K * .6), r = 4 * K;
+    const col = mix([255, 150, 90], [255, 232, 160], Math.min(1, arc * 1.6));
+    for (const [rr, a] of [[r * 3.2, .06], [r * 2.2, .1], [r * 1.5, .18]]) disc(x, y, Math.round(rr), col, a * (1 + .15 * Math.sin(t / 700)));
+    disc(x, y, r, col); disc(x - Math.round(r / 3), y - Math.round(r / 3), Math.round(r / 2.5), [255, 250, 225], .8);
   }
-  // moon: rises at dusk, sets at dawn
+  // moon: crescent, rises at dusk
   if (h >= 19 || h < 7) {
-    const k = ((h >= 19 ? h - 19 : h + 5) / 12), x = Math.round(-4 + k * (W + 8)) - 3, y = Math.round(H - BOT - 20 - Math.sin(Math.PI * k) * (H - BOT - 24 - TOP)) - 3;
-    cx.fillStyle = 'rgba(235,232,255,.14)'; px(x + 1, y - 2, 5, 11); px(x - 2, y + 1, 11, 5); px(x, y - 1, 7, 9); px(x - 1, y, 9, 7); cx.fillStyle = '#ebe8ff'; sprite(MOON, x, y);
+    const k = ((h >= 19 ? h - 19 : h + 5) / 12), x = Math.round(-6 * K + k * (W + 12 * K)), y = arcY(k), r = 3 * K;
+    disc(x, y, r * 3, [220, 215, 255], .05); disc(x, y, Math.round(r * 1.8), [220, 215, 255], .08);
+    disc(x, y, r, [236, 233, 255]); disc(x + Math.round(r * .55), y - Math.round(r * .3), r, mix(top, bot, .3));
   }
-  // shooting stars at night
-  if (n > .6 && !shoot && Math.random() < .004) shoot = {x:Math.random() * W * .7, y:2 + Math.random() * 10, l:0};
-  if (shoot) { cx.fillStyle = 'rgba(255,255,255,.9)'; for (let i = 0; i < 5; i++) { cx.globalAlpha = 1 - i / 5; px(shoot.x - i * 2, shoot.y - i); } cx.globalAlpha = 1; shoot.x += 3; shoot.y += 1.5; if (++shoot.l > 18) shoot = null; }
-  // clouds drift slowly
-  const cc = n > .5 ? mix(top, [255, 255, 255], .18) : mix([255, 255, 255], bot, (1 - Math.abs(h - 12.5) / 6.5 < .35) ? .35 : .05);
-  cx.fillStyle = rgb(cc, n > .5 ? .5 : .92);
-  for (const c of clouds) { const x = Math.round(c.x); px(x, c.y + 2, c.w, 2); px(x + 2, c.y + 1, c.w - 5, 1); px(x + 4, c.y, Math.max(3, c.w / 3 | 0), 1); px(x + c.w - 7, c.y, 3, 1); }
-  // far hills, tinted by the sky
-  cx.fillStyle = rgb(mix(bot, BG, .62 + n * .2)); for (let x = 0; x < W; x++) px(x, far[x], 1, H - far[x]);
-  // near hills, trees and a launch tower, in the page's own colour so the sky melts into it
-  cx.fillStyle = rgb(BG);
-  for (let x = 0; x < W; x++) px(x, near[x], 1, H - near[x]);
-  for (const tr of trees) { const g = near[tr.x]; px(tr.x, g - tr.h, 1, tr.h); px(tr.x - 1, g - tr.h + 2, 3, tr.h - 3); if (tr.h > 4) px(tr.x - 2, g - 2, 5, 1); }
-  const g = near[tower]; px(tower, g - 16, 1, 16); px(tower + 3, g - 16, 1, 16); for (let y = g - 16; y < g; y += 3) px(tower, y, 4, 1); px(tower - 1, g - 17, 6, 1);
-  px(tower + 6, g - 11, 3, 11); px(tower + 7, g - 13, 1, 2); px(tower + 5, g - 3, 1, 3); px(tower + 9, g - 3, 1, 3);
-  if (n > .3) { cx.fillStyle = Math.floor(t / 700) % 2 ? '#ff4d4d' : '#7a1f1f'; px(tower + 1, g - 18); }
-  cx.fillStyle = rgb(BG); px(0, H - 3, W, 3);
+  // shooting stars
+  if (n > .6 && !shoot && Math.random() < .003) shoot = {x:Math.random() * W * .7, y:TOP + Math.random() * 20, l:0};
+  if (shoot) { for (let i = 0; i < 10 * K; i++) { cx.fillStyle = `rgba(255,255,255,${(.9 * (1 - i / (10 * K))).toFixed(2)})`; px(shoot.x - i, shoot.y - i * .5); } shoot.x += 3 * K; shoot.y += 1.5 * K; if (++shoot.l > 22) shoot = null; }
+  // thin drifting clouds
+  const day = 1 - n, warm = Math.max(0, 1 - Math.abs(h - 6.5) / 1.5, 1 - Math.abs(h - 18.5) / 1.5);
+  const cc = mix(mix([255, 255, 255], [255, 190, 170], warm), mix(top, [255, 255, 255], .2), n);
+  for (const c of clouds) { const x = Math.round(c.x), a = (.18 + .5 * day) / c.t;
+    cx.fillStyle = rgb(cc, a); px(x, c.y + K, c.w, K); px(x + c.w * .15, c.y, c.w * .55, K); px(x + c.w * .35, c.y - K, c.w * .25, K);
+    cx.fillStyle = rgb(cc, a * .6); px(x - c.w * .2, c.y + 2 * K, c.w * .7, K); }
+  cx.drawImage(fgC, 0, 0);
+  if (n > .3) { const gy = layers[2].ys[tower], th = 22 * K; cx.fillStyle = Math.floor(t / 800) % 2 ? '#ff4d4d' : '#6a1f2a'; px(tower + K, gy - th - 2 * K, K, K); }
 }
 
 let lastT = 0, lastStep = 0, ok = false;
@@ -1489,10 +1652,10 @@ function frame(t) {
   if (!ok) { ok = setup(); if (!ok) return; }
   if (t - lastT < (still ? 60000 : 83)) return;
   const dt = lastStep ? Math.min(1, (t - lastStep) / 1000) : 0; lastStep = t; lastT = t;
-  if (!still) for (const c of clouds) { c.x += c.v * dt; if (c.x > W + 2) c.x = -c.w - 2; }
+  if (!still) for (const c of clouds) { c.x += c.v * dt; if (c.x > W + c.w) c.x = -c.w * 1.3; }
   draw(t);
 }
-addEventListener('resize', () => { ok = false; lastT = 0; });
+addEventListener('resize', () => { ok = false; lastT = 0; cacheKey = ''; });
 requestAnimationFrame(frame);
 })();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
