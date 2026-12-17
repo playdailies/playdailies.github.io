@@ -1539,9 +1539,9 @@ const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
 const mix = (a, b, t) => a.map((v, i) => Math.round(v + (b[i] - v) * t));
 const rgb = (c, a = 1) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
 // softer, less saturated sky through the day (hour, top, horizon)
-const KEYS = [[0, '#0a0a22', '#1a1638'], [4.5, '#0e0d2a', '#272043'], [5.75, '#2a2a5c', '#b0627a'], [6.75, '#3a5a9e', '#e7a36e'],
+const KEYS = [[0, '#131d45', '#34477e'], [4.5, '#16204a', '#3b4a80'], [5.75, '#2a2a5c', '#b0627a'], [6.75, '#3a5a9e', '#e7a36e'],
   [8, '#4a7fc4', '#a9cbe8'], [12, '#4479c4', '#a3c9ea'], [16.5, '#4c79b8', '#b8d2e6'], [18, '#3d4a8c', '#e59468'],
-  [19.25, '#2a2560', '#b25a7c'], [20.5, '#121033', '#2b2150'], [24, '#0a0a22', '#1a1638']].map(([h, a, b]) => [h, hex(a), hex(b)]);
+  [19.25, '#2a2560', '#b25a7c'], [20.5, '#18215a', '#3a4780'], [24, '#131d45', '#34477e']].map(([h, a, b]) => [h, hex(a), hex(b)]);
 const skyAt = h => { for (let i = 0; i < KEYS.length - 1; i++) { const [h0, a0, b0] = KEYS[i], [h1, a1, b1] = KEYS[i + 1]; if (h >= h0 && h <= h1) { const t = (h - h0) / (h1 - h0); return [mix(a0, a1, t), mix(b0, b1, t)]; } } return [KEYS[0][1], KEYS[0][2]]; };
 const nightOf = h => h < 5 || h >= 20.5 ? 1 : h < 7 ? 1 - (h - 5) / 2 : h >= 18.5 ? (h - 18.5) / 2 : 0;
 const hourNow = () => { if (qh >= 0 && qh < 24) return qh; const d = new Date(); return d.getHours() + d.getMinutes() / 60 + d.getSeconds() / 3600; };
@@ -1559,7 +1559,7 @@ function setup() {
   TOP = Math.ceil(((document.querySelector('.bar')?.offsetHeight || 60) + 6) / s); BOT = w >= 900 ? Math.ceil(66 / s) : 0;
   seed = 7;
   const g = H - BOT;
-  stars = Array.from({length:Math.round(W * H / (BOT ? 260 : 120))}, () => ({x:rnd() * W | 0, y:rnd() * (g - 20) | 0, p:rnd() * 6.3, s:.5 + rnd() * 1.5, b:rnd() < .035, d:rnd() < .5}));
+  stars = Array.from({length:Math.round(W * H / (BOT ? 1100 : 520))}, () => ({x:rnd() * W | 0, y:rnd() * (g - 20) | 0, p:rnd() * 6.3, s:.5 + rnd() * 1.5, b:rnd() < .035, d:rnd() < .5}));
   clouds = Array.from({length:Math.max(5, W / 45 | 0)}, () => ({x:rnd() * W, y:TOP + rnd() * (g - TOP) * .45 | 0, w:(18 + rnd() * 40) * K | 0, v:(.4 + rnd() * .8) * K, t:1 + (rnd() * 2 | 0)}));
   // three ranges: far mountains, mid hills, near forest floor
   const sc = BOT ? 1.6 : 1;
