@@ -812,6 +812,8 @@ const ICON = {
   strands: sv('<circle cx="5" cy="6" r="2"/><circle cx="12" cy="12" r="2" fill="currentColor"/><circle cx="19" cy="7" r="2"/><circle cx="17" cy="18" r="2"/><path d="M6.5 7.4l4 3.2M13.7 11l3.6-2.8M13.2 13.6l2.6 2.8"/>'),
   mini: sv('<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18M15 3v18M3 9h18M3 15h18"/><rect x="3" y="3" width="6" height="6" fill="currentColor"/><rect x="15" y="15" width="6" height="6" fill="currentColor"/>')
 };
+// Only real web links open from a game button; anything else (like a script) goes nowhere.
+const safeUrl = u => /^https:\/\/[^\s"'<>]+$/i.test(String(u || '')) ? String(u) : '#';
 const icon = (id, l) => `<span class="ico g-${esc(id)}">${ICON[id] || `<b>${esc((l?.custom?.[id]?.name || '?')[0].toUpperCase())}</b>`}</span>`;
 const MULTS = [0.5, 1, 1.5, 2];
 const gameInfo = (l, id) => GAME[id] || (l?.custom?.[id] ? {id, custom:true, ...l.custom[id]} : null);
@@ -1024,7 +1026,7 @@ function renderHome() {
     <div class="smsg">${!lit && frozen(p) ? `You missed yesterday, but a streak freeze 🧊 is holding your ${st}-day streak. Play today to keep it.` : lit && st > 1 && st % FREEZE_EVERY === 0 && p.freezes ? `Day ${st}! You earned a streak freeze 🧊 for a day you miss.` : lit ? (st > 1 ? `Streak kept. See you tomorrow for day ${st + 1}.` : 'Streak started. Come back tomorrow to keep it going.') : st ? `Play any game today to keep your ${st}-day streak.` : 'Play any game today to start a streak.'}</div>`;
   if ($('streakbox').dataset.h !== sb) { $('streakbox').innerHTML = sb; $('streakbox').dataset.h = sb; }
   $('todaybar').innerHTML = gs.length ? `<div class="pips">${lg.map(g => `<i class="${mine[g.id] ? 'on' : ''}"></i>`).join('')}${solo.map(g => `<i class="${lg.length ? 'x' : ''}${mine[g.id] ? ' on' : ''}"></i>`).join('')}<span>${prog}</span></div>` +
-    (next ? `<a class="btn full big${lg.length && ln === lg.length ? ' ghost' : ''}" href="${esc(next.url)}" target="_blank" rel="noopener" data-next="${esc(next.id)}">Play ${esc(next.name)} ↗${lg.length && ln === lg.length ? ' · extra' : ''}</a>`
+    (next ? `<a class="btn full big${lg.length && ln === lg.length ? ' ghost' : ''}" href="${esc(safeUrl(next.url))}" target="_blank" rel="noopener" data-next="${esc(next.id)}">Play ${esc(next.name)} ↗${lg.length && ln === lg.length ? ' · extra' : ''}</a>`
           : `<button class="btn full big" data-myshare="1">Share my day</button>`) : '';
   const sec = (id, html) => { if ($(id).innerHTML !== html) $(id).innerHTML = html; };
   sec('hd-lg', lg.length ? `<b>For your leagues</b><span class="small">${ln === lg.length ? "Done. You're in today's race" : 'Play these to finish your day'}</span>` : '');
@@ -1145,7 +1147,7 @@ function renderCards(el, list, mine, gs) {
     c.querySelector('.st').textContent = r ? 'Locked in' : g.custom ? 'Honor system' : 'Not played yet';
     const slot = c.querySelector('.slot');
     const want = r ? `<div class="score"><b>${esc(r.label)}</b><span><span data-cnt="card:${esc(g.id)}" data-v="${r.pts}">${r.pts}</span> pts</span></div>`
-      : `<div class="acts"><a class="btn sm ghost" href="${esc(g.url)}" target="_blank" rel="noopener" data-next="${esc(g.id)}" aria-label="Play ${esc(g.name)}"><span class="pt">Play </span>↗</a><button class="btn sm" data-paste="${g.id}">${open[g.id] ? 'Close' : 'Paste'}</button></div>`;
+      : `<div class="acts"><a class="btn sm ghost" href="${esc(safeUrl(g.url))}" target="_blank" rel="noopener" data-next="${esc(g.id)}" aria-label="Play ${esc(g.name)}"><span class="pt">Play </span>↗</a><button class="btn sm" data-paste="${g.id}">${open[g.id] ? 'Close' : 'Paste'}</button></div>`;
     if (slot.innerHTML !== want) slot.innerHTML = want;
     const lw = leaguesWith(g.id), cn = c.querySelector('.counted');
     const txt = r ? (lw.length ? 'Counted in ' + lw.map(l => l.name).join(', ') : 'Saved to your stats') : lw.length ? 'For ' + lw.map(l => l.name).join(', ') : '';

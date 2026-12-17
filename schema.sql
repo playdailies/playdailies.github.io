@@ -288,3 +288,55 @@ do $$ begin
   begin alter publication supabase_realtime add table public.chat; exception when duplicate_object then null; end;
   begin alter publication supabase_realtime add table public.votes; exception when duplicate_object then null; end;
 end $$;
+
+-- v11: security hardening (Dec 17)
+-- 1. Game links must be real https web links (blocks script links in league or personal games).
+create or replace function public.links_ok(c jsonb) returns boolean language sql immutable as $$
+  select coalesce(bool_and((e.value->>'url') ~ '^https://[^\s"''<>]+$'), true) from jsonb_each(coalesce(c, '{}'::jsonb)) e
+$$;
+alter table public.leagues drop constraint if exists leagues_links_ok;
+alter table public.leagues add constraint leagues_links_ok check (public.links_ok(custom));
+alter table public.profiles drop constraint if exists profiles_links_ok;
+alter table public.profiles add constraint profiles_links_ok check (public.links_ok(custom));
+
+-- 2. Streaks are worked out by the server when a score is posted; players can't set them directly.
+create or replace function public.guard_profile_stats() returns trigger language plpgsql as $$
+begin
+  if coalesce(current_setting('dailies.sys', true), '') <> '1' then
+    if tg_op = 'INSERT' then
+      new.streak := 0; new.best := 0; new.last_date := null; new.freezes := 0; new.opened := 0; new.hats := '{}'; new.hat := null;
+    else
+      new.streak := old.streak; new.best := old.best; new.last_date := old.last_date; new.freezes := old.freezes;
+    end if;
+  end if;
+  return new;
+end $$;
+drop trigger if exists guard_profile_stats on public.profiles;
+create trigger guard_profile_stats before insert or update on public.profiles for each row execute function public.guard_profile_stats();
+
+create or replace function public.bump_streak() returns trigger language plpgsql security definer set search_path = public as $$
+declare p public.profiles; s int; f int;
+begin
+  select * into p from public.profiles where id = new.player for update;
+  if not found or (p.last_date is not null and new.date <= p.last_date) then return new; end if;
+  f := coalesce(p.freezes, 0);
+  if p.last_date = new.date - 1 then s := p.streak + 1;
+  elsif p.last_date = new.date - 2 and f > 0 then s := p.streak + 1; f := f - 1;
+  else s := 1; end if;
+  if s % 7 = 0 and f < 2 then f := f + 1; end if;
+  perform set_config('dailies.sys', '1', true);
+  update public.profiles set streak = s, best = greatest(p.best, s), last_date = new.date, freezes = f where id = new.player;
+  perform set_config('dailies.sys', '', true);
+  return new;
+end $$;
+revoke execute on function public.bump_streak() from public, anon, authenticated;
+drop trigger if exists bump_streak on public.results;
+create trigger bump_streak after insert on public.results for each row execute function public.bump_streak();
+
+-- 3. A season can only be saved after its week is over, and only league members can be its winners.
+drop policy if exists "lock season" on public.seasons;
+create policy "lock season" on public.seasons for insert to authenticated
+  with check (saved_by = auth.uid()
+    and exists (select 1 from public.members m where m.league = seasons.league and m.player = auth.uid())
+    and week + 7 <= (now() at time zone 'utc')::date + 1
+    and winners <@ coalesce((select array_agg(m.player) from public.members m where m.league = seasons.league), '{}'));

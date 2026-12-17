@@ -2,7 +2,9 @@
 
 Dailies is meant for anyone to use. These are the things to finish **before posting the link publicly** (outside friend groups). Saved 2026-12-17.
 
-Already done: **privacy**. Players can only see themselves and people who share a league with them. Leagues, members and seasons are only visible to that league's members. Anyone with an invite code can look up just that league (name, games, player count) to join it. These rules are enforced by the database (`schema.sql`, "Privacy" section), not just the site.
+Already done (Dec 17): **security pass**. Game links must be real https links (no script links), streaks and streak freezes are worked out by the server when a score is posted, seasons can only be saved after the week ends and only league members can be winners. Tested by pretending to be a logged-in player and trying to cheat: all blocked.
+
+Also done: **privacy**. Players can only see themselves and people who share a league with them. Leagues, members and seasons are only visible to that league's members. Anyone with an invite code can look up just that league (name, games, player count) to join it. These rules are enforced by the database (`schema.sql`, "Privacy" section), not just the site.
 
 ## To do before going public
 
@@ -16,7 +18,7 @@ Already done: **privacy**. Players can only see themselves and people who share 
 3. **Spam and moderation (should do).** Anyone can sign up, name a league anything, and comment.
    - Fix: sign-up rate limits (Authentication → Rate Limits) and a captcha on sign-up; a "report" option for league names and comments; a simple way for us to remove them.
 
-4. **Hats, presents and streak freezes are honor system (nice to fix).** The site works them out and saves them, so someone technical could give themselves hats or freezes. Low stakes (it's cosmetic), but the same server job as #2 could check them later.
+4. **Hats and presents are honor system (nice to fix).** Someone technical could give themselves hats. Cosmetic only. (Streaks and freezes are already checked by the server.)
 
 5. **Supabase free plan (know this).** A free project pauses after about a week with no activity. Daily players keep it awake. It stays free until well into the thousands of players. Check usage in the Supabase dashboard before any big launch.
 
