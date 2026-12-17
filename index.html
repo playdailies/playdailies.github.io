@@ -263,6 +263,19 @@ main>section.enter{animation:enter .35s ease both}
 @keyframes flamepop{0%{transform:scale(.6) rotate(-8deg)}60%{transform:scale(1.18) rotate(4deg)}100%{transform:none}}
 .zoo{grid-template-columns:repeat(auto-fill,minmax(78px,1fr))}
 @media (prefers-reduced-motion:reduce){main>section.enter,.fold[open] .fb,.gcard.just,.streak2.lit .flm,.lb.climb .rk{animation:none!important}}
+.mark{display:inline-flex;align-items:center;gap:8px;padding:6px 12px 6px 10px;border-radius:10px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16)}
+.mark::before{display:none!important}.mark:hover{background:rgba(255,255,255,.14)}.mark .hm{image-rendering:pixelated;flex:none}
+.back{display:inline-block;margin:0 0 6px;padding:6px 12px 6px 8px;border-radius:9px;text-decoration:none;font-weight:600;font-size:14px;color:#fff;background:rgba(13,11,32,.6);border:1px solid rgba(255,255,255,.14)}
+.addbox{display:flex;align-items:center;gap:14px;margin-top:10px;padding:14px;border-radius:14px;border:1.5px dashed rgba(255,204,77,.45);text-decoration:none;background:rgba(255,204,77,.04)}
+.addbox:hover{background:rgba(255,204,77,.09)}.addbox .plus{width:40px;height:40px;flex:none;border-radius:50%;display:grid;place-items:center;font:700 24px 'Space Mono',monospace;color:#1a1400;background:#ffcc4d}
+.addbox b{display:block}.addbox span span{display:block;font-size:13px;color:var(--mut)}
+.invite{display:flex;align-items:center;gap:14px;margin-top:12px;padding:14px;border-radius:14px;background:linear-gradient(135deg,rgba(122,99,214,.18),rgba(255,204,77,.08));border:1px solid rgba(185,168,255,.3)}
+.invite b{display:block}.invite span{display:block;font-size:13px;color:var(--mut);line-height:1.4}.invite .btn{flex:none;margin-left:auto}
+.hero{display:grid;justify-items:center;text-align:center;gap:4px;margin:6px 0 18px}.hero .av2{margin:18px 0 8px}.hero h1{margin:0}
+.hero .tier{font-size:13.5px;color:var(--mut)}.hero .tier b{color:var(--acc)}
+.life{width:100%;max-width:420px;margin-top:12px;padding:16px;border-radius:16px;display:grid;justify-items:center;gap:4px;background:linear-gradient(160deg,rgba(255,204,77,.14),rgba(122,99,214,.12));border:1px solid rgba(255,204,77,.32)}
+.life>b{font:700 44px/1 'Space Mono',monospace;color:#ffcc4d;text-shadow:0 0 18px rgba(255,204,77,.35)}.life .rank{font-weight:700;letter-spacing:.04em}
+.life .tbar{width:100%;height:8px}.how summary{font-size:12.5px;color:var(--mut);cursor:pointer;margin-top:6px}.how .small{display:block;margin-top:6px;max-width:340px}
 .optrow input{width:22px;height:22px;margin-left:auto;accent-color:#ffcc4d}.optrow .small{display:block}
 :root[data-style=deep]{color-scheme:dark;--bg:#0c0a1f;--ink:#efeaff;--mut:#9d95c9;--line:#2a2552;--card:#15122e;--acc:#ffcc4d;--ok:#8ff0c0;--bad:#ff8f8f}
 [data-style=deep] body{font-family:'Space Grotesk',system-ui,sans-serif;background:#0c0a1f}
@@ -327,7 +340,7 @@ section[hidden],[hidden]{display:none!important}
 <svg id="flamedefs" width="0" height="0" style="position:absolute" aria-hidden="true" shape-rendering="crispEdges"><symbol id="flm1" viewBox="0 0 28 28"><rect x="12" y="1" width="1.02" height="1.02" fill="#ff4d2e"/><rect x="13" y="1" width="1.02" height="1.02" fill="#ff4d2e"/><rect x="14" y="1" width="1.02" height="1.02" fill="#ff4d2e"/><rect x="11" y="2" width="1.02" height="1.02" fill="#ff4d2e"/><rect x="12" y="2" width="1.02" height="1.02" fill="#ff4d2e"/><rect x="13" y="2" width="1.02" height="1.02" fill="#ff4d2e"/><rect x="14" y="2" width="1.02" height="1.02" fill="#ff4d2e"/><rect x="15" y="2" width="1.02" height="1.02" fill="#ff4d2e"/><rect x="10" y="3" width="1.02" height="1.02" fill="#ff4d2e"/><rect x="11" y="3" width="1.02" height="1.02" fill="#ff9a3c"/><rect x="12" y="3" width="1.02" height="1.02" fill="#ff9a3c"/><rect x="13" y="3" width="1.02" height="1.02" fill="#ff9a3c"/><rect x="14" y="3" width="1.02" height="1.02" fill="#ff9a3c"/><rect x="15" y="3" width="1.02" height="1.02" fill="#ff9a3c"/><rect x="16" y="3" width="1.02" height="1.02" fill="#ff4d2e"/><rect x="10" y="4" width="1.02" height="1.02" fill="#ff4d2e"/><rect x="11" y="4" width="1.02" height="1.02" fill="#ff9a3c"/><rect x="12" y="4" width="1.02" height="1.02" fill="#ff9a3c"/><rect x="13" y="4" width="1.02" height="1.02" fill="#ffe066"/><rect x="14" y="4" width="1.02" height="1.02" fill="#ff9a3c"/><rect x="15" y="4" width="1.02" height="1.02" fill="#ff9a3c"/><rect x="16" y="4" width="1.02" height="1.02" fill="#ff4d2e"/><rect x="9" y="5" width="1.02" height="1.02" fill="#ff4d2e"/><rect x="10" y="5" width="1.02" height="1.02" fill="#ff9a3c"/><rect x="11" y="5" width="1.02" height="1.02" fill="#ffe066"/><rect x="12" y="5" width="1.02" height="1.02" fill="#ffe066"/><rect x="13" y="5" width="1.02" height="1.02" fill="#ffe066"/><rect x="14" y="5" width="1.02" height="1.02" fill="#ffe066"/><rect x="15" y="5" width="1.02" height="1.02" fill="#ffe066"/><rect x="16" y="5" width="1.02" height="1.02" fill="#ff9a3c"/><rect x="17" y="5" width="1.02" height="1.02" fill="#ff4d2e"/><rect x="5" y="6" width="1.02" height="1.02" fill="#ff4d2e"/><rect x="6" y="6" width="1.02" height="1.02" fill="#ff4d2e"/><rect x="7" y="6" width="1.02" height="1.02" fill="#ff9a3c"/><rect x="8" y="6" width="1.02" height="1.02" fill="#ff9a3c"/><rect x="9" y="6" width="1.02" height="1.02" fill="#ffe066"/><rect x="10" y="6" width="1.02" height="1.02" fill="#ffe066"/><rect x="11" y="6" width="1.02" height="1.02" fill="#ffe066"/><rect x="15" y="6" width="1.02" height="1.02" fill="#ffe066"/><rect x="16" y="6" width="1.02" height="1.02" fill="#ffe066"/><rect x="17" y="6" width="1.02" height="1.02" fill="#ffe066"/><rect x="18" y="6" width="1.02" height="1.02" fill="#ff9a3c"/><rect x="19" y="6" width="1.02" height="1.02" fill="#ff9a3c"/><rect x="20" y="6" width="1.02" height="1.02" fill="#ff4d2e"/><rect x="21" y="6" width="1.02" height="1.02" fill="#ff4d2e"/><rect x="4" y="7" width="1.02" height="1.02" fill="#ff4d2e"/><rect x="5" y="7" width="1.02" height="1.02" fill="#ff4d2e"/><rect x="6" y="7" width="1.02" height="1.02" fill="#ff9a3c"/><rect x="7" y="7" width="1.02" height="1.02" fill="#ffe066"/><rect x="8" y="7" width="1.02" height="1.02" fill="#ffe066"/><rect x="18" y="7" width="1.02" height="1.02" fill="#ffe066"/><rect x="19" y="7" width="1.02" height="1.02" fill="#ffe066"/><rect x="20" y="7" width="1.02" height="1.02" fill="#ff9a3c"/><rect x="21" y="7" width="1.02" height="1.02" fill="#ff4d2e"/><rect x="22" y="7" width="1.02" height="1.02" fill="#ff4d2e"/><rect x="4" y="8" width="1.02" height="1.02" fill="#ff4d2e"/><rect x="5" y="8" width="1.02" height="1.02" fill="#ff9a3c"/><rect x="6" y="8" width="1.02" height="1.02" fill="#ffe066"/><rect x="7" y="8" width="1.02" height="1.02" fill="#ffe066"/><rect x="19" y="8" width="1.02" height="1.02" fill="#ffe066"/><rect x="20" y="8" width="1.02" height="1.02" fill="#ffe066"/><rect x="21" y="8" width="1.02" height="1.02" fill="#ff9a3c"/><rect x="22" y="8" width="1.02" height="1.02" fill="#ff4d2e"/><rect x="3" y="9" width="1.02" height="1.02" fill="#ff4d2e"/><rect x="4" y="9" width="1.02" height="1.02" fill="#ff9a3c"/><rect x="5" y="9" width="1.02" height="1.02" fill="#ffe066"/><rect x="6" y="9" width="1.02" height="1.02" fill="#ffe066"/><rect x="20" y="9" width="1.02" height="1.02" fill="#ffe066"/><rect x="21" y="9" width="1.02" height="1.02" fill="#ffe066"/><rect x="22" y="9" width="1.02" height="1.02" fill="#ff9a3c"/><rect x="23" y="9" width="1.02" height="1.02" fill="#ff4d2e"/><rect x="3" y="10" width="1.02" height="1.02" fill="#ff4d2e"/><rect x="4" y="10" width="1.02" height="1.02" fill="#ff9a3c"/><rect x="5" y="10" width="1.02" height="1.02" fill="#ffe066"/><rect x="21" y="10" width="1.02" height="1.02" fill="#ffe066"/><rect x="22" y="10" width="1.02" height="1.02" fill="#ff9a3c"/><rect x="23" y="10" width="1.02" height="1.02" fill="#ff4d2e"/><rect x="3" y="11" width="1.02" height="1.02" fill="#ff4d2e"/><rect x="4" y="11" width="1.02" height="1.02" fill="#ffe066"/><rect x="22" y="11" width="1.02" height="1.02" fill="#ffe066"/><rect x="23" y="11" width="1.02" height="1.02" fill="#ff4d2e"/><rect x="3" y="12" width="1.02" height="1.02" fill="#ff9a3c"/><rect x="4" y="12" width="1.02" height="1.02" fill="#ffe066"/><rect x="22" y="12" width="1.02" height="1.02" fill="#ffe066"/><rect x="23" y="12" width="1.02" height="1.02" fill="#ff9a3c"/><rect x="3" y="13" width="1.02" height="1.02" fill="#ff9a3c"/><rect x="4" y="13" width="1.02" height="1.02" fill="#ffe066"/><rect x="22" y="13" width="1.02" height="1.02" fill="#ffe066"/><rect x="23" y="13" width="1.02" height="1.02" fill="#ff9a3c"/><rect x="2" y="14" width="1.02" height="1.02" fill="#ff4d2e"/><rect x="3" y="14" width="1.02" height="1.02" fill="#ff9a3c"/><rect x="23" y="14" width="1.02" height="1.02" fill="#ff9a3c"/><rect x="24" y="14" width="1.02" height="1.02" fill="#ff4d2e"/><rect x="2" y="15" width="1.02" height="1.02" fill="#ff4d2e"/><rect x="3" y="15" width="1.02" height="1.02" fill="#ffe066"/><rect x="23" y="15" width="1.02" height="1.02" fill="#ffe066"/><rect x="24" y="15" width="1.02" height="1.02" fill="#ff4d2e"/><rect x="2" y="16" width="1.02" height="1.02" fill="#ff4d2e"/><rect x="3" y="16" width="1.02" height="1.02" fill="#ffe066"/><rect x="23" y="16" width="1.02" height="1.02" fill="#ffe066"/><rect x="24" y="16" width="1.02" height="1.02" fill="#ff4d2e"/><rect x="2" y="17" width="1.02" height="1.02" fill="#ff4d2e"/><rect x="3" y="17" width="1.02" height="1.02" fill="#ffe066"/><rect x="4" y="17" width="1.02" height="1.02" fill="#ffe066"/><rect x="22" y="17" width="1.02" height="1.02" fill="#ffe066"/><rect x="23" y="17" width="1.02" height="1.02" fill="#ffe066"/><rect x="24" y="17" width="1.02" height="1.02" fill="#ff4d2e"/><rect x="2" y="18" width="1.02" height="1.02" fill="#ff4d2e"/><rect x="3" y="18" width="1.02" height="1.02" fill="#ff9a3c"/><rect x="4" y="18" width="1.02" height="1.02" fill="#ffe066"/><rect x="22" y="18" width="1.02" height="1.02" fill="#ffe066"/><rect x="23" y="18" width="1.02" height="1.02" fill="#ff9a3c"/><rect x="24" y="18" width="1.02" height="1.02" fill="#ff4d2e"/><rect x="3" y="19" width="1.02" height="1.02" fill="#ff9a3c"/><rect x="4" y="19" width="1.02" height="1.02" fill="#ffe066"/><rect x="22" y="19" width="1.02" height="1.02" fill="#ffe066"/><rect x="23" y="19" width="1.02" height="1.02" fill="#ff9a3c"/><rect x="3" y="20" width="1.02" height="1.02" fill="#ff4d2e"/><rect x="4" y="20" width="1.02" height="1.02" fill="#ff9a3c"/><rect x="5" y="20" width="1.02" height="1.02" fill="#ffe066"/><rect x="21" y="20" width="1.02" height="1.02" fill="#ffe066"/><rect x="22" y="20" width="1.02" height="1.02" fill="#ff9a3c"/><rect x="23" y="20" width="1.02" height="1.02" fill="#ff4d2e"/><rect x="4" y="21" width="1.02" height="1.02" fill="#ff4d2e"/><rect x="5" y="21" width="1.02" height="1.02" fill="#ff9a3c"/><rect x="6" y="21" width="1.02" height="1.02" fill="#ffe066"/><rect x="20" y="21" width="1.02" height="1.02" fill="#ffe066"/><rect x="21" y="21" width="1.02" height="1.02" fill="#ff9a3c"/><rect x="22" y="21" width="1.02" height="1.02" fill="#ff4d2e"/><rect x="5" y="22" width="1.02" height="1.02" fill="#ff4d2e"/><rect x="6" y="22" width="1.02" height="1.02" fill="#ffe066"/><rect x="7" y="22" width="1.02" height="1.02" fill="#ffe066"/><rect x="19" y="22" width="1.02" height="1.02" fill="#ffe066"/><rect x="20" y="22" width="1.02" height="1.02" fill="#ffe066"/><rect x="21" y="22" width="1.02" height="1.02" fill="#ff4d2e"/><rect x="6" y="23" width="1.02" height="1.02" fill="#ff4d2e"/><rect x="7" y="23" width="1.02" height="1.02" fill="#ffe066"/><rect x="8" y="23" width="1.02" height="1.02" fill="#ffe066"/><rect x="18" y="23" width="1.02" height="1.02" fill="#ffe066"/><rect x="19" y="23" width="1.02" height="1.02" fill="#ffe066"/><rect x="20" y="23" width="1.02" height="1.02" fill="#ff4d2e"/><rect x="7" y="24" width="1.02" height="1.02" fill="#ff4d2e"/><rect x="8" y="24" width="1.02" height="1.02" fill="#ff9a3c"/><rect x="9" y="24" width="1.02" height="1.02" fill="#ffe066"/><rect x="17" y="24" width="1.02" height="1.02" fill="#ffe066"/><rect x="18" y="24" width="1.02" height="1.02" fill="#ff9a3c"/><rect x="19" y="24" width="1.02" height="1.02" fill="#ff4d2e"/><rect x="9" y="25" width="1.02" height="1.02" fill="#ff4d2e"/><rect x="17" y="25" width="1.02" height="1.02" fill="#ff4d2e"/></symbol><symbol id="flm2" viewBox="0 0 28 28"><rect x="10" y="3" width="1.02" height="1.02" fill="#ff4d2e"/><rect x="11" y="3" width="1.02" height="1.02" fill="#ff4d2e"/><rect x="12" y="3" width="1.02" height="1.02" fill="#ff4d2e"/><rect x="9" y="4" width="1.02" height="1.02" fill="#ff4d2e"/><rect x="10" y="4" width="1.02" height="1.02" fill="#ff9a3c"/><rect x="11" y="4" width="1.02" height="1.02" fill="#ff9a3c"/><rect x="12" y="4" width="1.02" height="1.02" fill="#ff9a3c"/><rect x="13" y="4" width="1.02" height="1.02" fill="#ff4d2e"/><rect x="14" y="4" width="1.02" height="1.02" fill="#ff4d2e"/><rect x="18" y="4" width="1.02" height="1.02" fill="#ff4d2e"/><rect x="19" y="4" width="1.02" height="1.02" fill="#ff4d2e"/><rect x="20" y="4" width="1.02" height="1.02" fill="#ff4d2e"/><rect x="21" y="4" width="1.02" height="1.02" fill="#ff4d2e"/><rect x="8" y="5" width="1.02" height="1.02" fill="#ff4d2e"/><rect x="9" y="5" width="1.02" height="1.02" fill="#ff9a3c"/><rect x="10" y="5" width="1.02" height="1.02" fill="#ff9a3c"/><rect x="11" y="5" width="1.02" height="1.02" fill="#ffe066"/><rect x="12" y="5" width="1.02" height="1.02" fill="#ffe066"/><rect x="13" y="5" width="1.02" height="1.02" fill="#ffe066"/><rect x="14" y="5" width="1.02" height="1.02" fill="#ffe066"/><rect x="15" y="5" width="1.02" height="1.02" fill="#ff9a3c"/><rect x="16" y="5" width="1.02" height="1.02" fill="#ff9a3c"/><rect x="17" y="5" width="1.02" height="1.02" fill="#ff9a3c"/><rect x="18" y="5" width="1.02" height="1.02" fill="#ff9a3c"/><rect x="19" y="5" width="1.02" height="1.02" fill="#ff9a3c"/><rect x="20" y="5" width="1.02" height="1.02" fill="#ff9a3c"/><rect x="21" y="5" width="1.02" height="1.02" fill="#ff4d2e"/><rect x="22" y="5" width="1.02" height="1.02" fill="#ff4d2e"/><rect x="7" y="6" width="1.02" height="1.02" fill="#ff4d2e"/><rect x="8" y="6" width="1.02" height="1.02" fill="#ff9a3c"/><rect x="9" y="6" width="1.02" height="1.02" fill="#ffe066"/><rect x="10" y="6" width="1.02" height="1.02" fill="#ffe066"/><rect x="11" y="6" width="1.02" height="1.02" fill="#ffe066"/><rect x="15" y="6" width="1.02" height="1.02" fill="#ffe066"/><rect x="16" y="6" width="1.02" height="1.02" fill="#ffe066"/><rect x="17" y="6" width="1.02" height="1.02" fill="#ffe066"/><rect x="18" y="6" width="1.02" height="1.02" fill="#ffe066"/><rect x="19" y="6" width="1.02" height="1.02" fill="#ffe066"/><rect x="20" y="6" width="1.02" height="1.02" fill="#ff9a3c"/><rect x="21" y="6" width="1.02" height="1.02" fill="#ff9a3c"/><rect x="22" y="6" width="1.02" height="1.02" fill="#ff4d2e"/><rect x="5" y="7" width="1.02" height="1.02" fill="#ff4d2e"/><rect x="6" y="7" width="1.02" height="1.02" fill="#ff4d2e"/><rect x="7" y="7" width="1.02" height="1.02" fill="#ffe066"/><rect x="8" y="7" width="1.02" height="1.02" fill="#ffe066"/><rect x="18" y="7" width="1.02" height="1.02" fill="#ffe066"/><rect x="19" y="7" width="1.02" height="1.02" fill="#ffe066"/><rect x="20" y="7" width="1.02" height="1.02" fill="#ffe066"/><rect x="21" y="7" width="1.02" height="1.02" fill="#ff9a3c"/><rect x="22" y="7" width="1.02" height="1.02" fill="#ff4d2e"/><rect x="2" y="8" width="1.02" height="1.02" fill="#ff4d2e"/><rect x="3" y="8" width="1.02" height="1.02" fill="#ff4d2e"/><rect x="4" y="8" width="1.02" height="1.02" fill="#ff4d2e"/><rect x="5" y="8" width="1.02" height="1.02" fill="#ff9a3c"/><rect x="6" y="8" width="1.02" height="1.02" fill="#ffe066"/><rect x="7" y="8" width="1.02" height="1.02" fill="#ffe066"/><rect x="19" y="8" width="1.02" height="1.02" fill="#ffe066"/><rect x="20" y="8" width="1.02" height="1.02" fill="#ffe066"/><rect x="21" y="8" width="1.02" height="1.02" fill="#ff9a3c"/><rect x="22" y="8" width="1.02" height="1.02" fill="#ff4d2e"/><rect x="2" y="9" width="1.02" height="1.02" fill="#ff4d2e"/><rect x="3" y="9" width="1.02" height="1.02" fill="#ff9a3c"/><rect x="4" y="9" width="1.02" height="1.02" fill="#ff9a3c"/><rect x="5" y="9" width="1.02" height="1.02" fill="#ffe066"/><rect x="6" y="9" width="1.02" height="1.02" fill="#ffe066"/><rect x="20" y="9" width="1.02" height="1.02" fill="#ffe066"/><rect x="21" y="9" width="1.02" height="1.02" fill="#ffe066"/><rect x="22" y="9" width="1.02" height="1.02" fill="#ff9a3c"/><rect x="1" y="10" width="1.02" height="1.02" fill="#ff4d2e"/><rect x="2" y="10" width="1.02" height="1.02" fill="#ff4d2e"/><rect x="3" y="10" width="1.02" height="1.02" fill="#ff9a3c"/><rect x="4" y="10" width="1.02" height="1.02" fill="#ffe066"/><rect x="5" y="10" width="1.02" height="1.02" fill="#ffe066"/><rect x="21" y="10" width="1.02" height="1.02" fill="#ffe066"/><rect x="22" y="10" width="1.02" height="1.02" fill="#ff9a3c"/><rect x="1" y="11" width="1.02" height="1.02" fill="#ff4d2e"/><rect x="2" y="11" width="1.02" height="1.02" fill="#ff9a3c"/><rect x="3" y="11" width="1.02" height="1.02" fill="#ff9a3c"/><rect x="4" y="11" width="1.02" height="1.02" fill="#ffe066"/><rect x="22" y="11" width="1.02" height="1.02" fill="#ffe066"/><rect x="23" y="11" width="1.02" height="1.02" fill="#ff4d2e"/><rect x="2" y="12" width="1.02" height="1.02" fill="#ff4d2e"/><rect x="3" y="12" width="1.02" height="1.02" fill="#ffe066"/><rect x="4" y="12" width="1.02" height="1.02" fill="#ffe066"/><rect x="22" y="12" width="1.02" height="1.02" fill="#ffe066"/><rect x="23" y="12" width="1.02" height="1.02" fill="#ff9a3c"/><rect x="24" y="12" width="1.02" height="1.02" fill="#ff4d2e"/><rect x="2" y="13" width="1.02" height="1.02" fill="#ff4d2e"/><rect x="3" y="13" width="1.02" height="1.02" fill="#ffe066"/><rect x="4" y="13" width="1.02" height="1.02" fill="#ffe066"/><rect x="22" y="13" width="1.02" height="1.02" fill="#ffe066"/><rect x="23" y="13" width="1.02" height="1.02" fill="#ffe066"/><rect x="24" y="13" width="1.02" height="1.02" fill="#ff4d2e"/><rect x="2" y="14" width="1.02" height="1.02" fill="#ff4d2e"/><rect x="3" y="14" width="1.02" height="1.02" fill="#ffe066"/><rect x="23" y="14" width="1.02" height="1.02" fill="#ffe066"/><rect x="24" y="14" width="1.02" height="1.02" fill="#ff9a3c"/><rect x="3" y="15" width="1.02" height="1.02" fill="#ff9a3c"/><rect x="23" y="15" width="1.02" height="1.02" fill="#ffe066"/><rect x="24" y="15" width="1.02" height="1.02" fill="#ff4d2e"/><rect x="3" y="16" width="1.02" height="1.02" fill="#ff9a3c"/><rect x="23" y="16" width="1.02" height="1.02" fill="#ffe066"/><rect x="24" y="16" width="1.02" height="1.02" fill="#ff4d2e"/><rect x="3" y="17" width="1.02" height="1.02" fill="#ff9a3c"/><rect x="4" y="17" width="1.02" height="1.02" fill="#ffe066"/><rect x="22" y="17" width="1.02" height="1.02" fill="#ffe066"/><rect x="23" y="17" width="1.02" height="1.02" fill="#ff9a3c"/><rect x="24" y="17" width="1.02" height="1.02" fill="#ff4d2e"/><rect x="3" y="18" width="1.02" height="1.02" fill="#ff9a3c"/><rect x="4" y="18" width="1.02" height="1.02" fill="#ffe066"/><rect x="22" y="18" width="1.02" height="1.02" fill="#ffe066"/><rect x="23" y="18" width="1.02" height="1.02" fill="#ff9a3c"/><rect x="3" y="19" width="1.02" height="1.02" fill="#ff4d2e"/><rect x="4" y="19" width="1.02" height="1.02" fill="#ffe066"/><rect x="22" y="19" width="1.02" height="1.02" fill="#ffe066"/><rect x="23" y="19" width="1.02" height="1.02" fill="#ff4d2e"/><rect x="3" y="20" width="1.02" height="1.02" fill="#ff4d2e"/><rect x="4" y="20" width="1.02" height="1.02" fill="#ff9a3c"/><rect x="5" y="20" width="1.02" height="1.02" fill="#ffe066"/><rect x="21" y="20" width="1.02" height="1.02" fill="#ffe066"/><rect x="22" y="20" width="1.02" height="1.02" fill="#ff9a3c"/><rect x="4" y="21" width="1.02" height="1.02" fill="#ff4d2e"/><rect x="5" y="21" width="1.02" height="1.02" fill="#ffe066"/><rect x="6" y="21" width="1.02" height="1.02" fill="#ffe066"/><rect x="20" y="21" width="1.02" height="1.02" fill="#ffe066"/><rect x="21" y="21" width="1.02" height="1.02" fill="#ffe066"/><rect x="22" y="21" width="1.02" height="1.02" fill="#ff4d2e"/><rect x="5" y="22" width="1.02" height="1.02" fill="#ff4d2e"/><rect x="6" y="22" width="1.02" height="1.02" fill="#ffe066"/><rect x="7" y="22" width="1.02" height="1.02" fill="#ffe066"/><rect x="19" y="22" width="1.02" height="1.02" fill="#ffe066"/><rect x="20" y="22" width="1.02" height="1.02" fill="#ffe066"/><rect x="21" y="22" width="1.02" height="1.02" fill="#ff4d2e"/><rect x="6" y="23" width="1.02" height="1.02" fill="#ff4d2e"/><rect x="7" y="23" width="1.02" height="1.02" fill="#ff9a3c"/><rect x="8" y="23" width="1.02" height="1.02" fill="#ffe066"/><rect x="18" y="23" width="1.02" height="1.02" fill="#ffe066"/><rect x="19" y="23" width="1.02" height="1.02" fill="#ffe066"/><rect x="20" y="23" width="1.02" height="1.02" fill="#ff4d2e"/><rect x="7" y="24" width="1.02" height="1.02" fill="#ff4d2e"/><rect x="8" y="24" width="1.02" height="1.02" fill="#ff9a3c"/><rect x="9" y="24" width="1.02" height="1.02" fill="#ffe066"/><rect x="17" y="24" width="1.02" height="1.02" fill="#ffe066"/><rect x="18" y="24" width="1.02" height="1.02" fill="#ff9a3c"/><rect x="19" y="24" width="1.02" height="1.02" fill="#ff4d2e"/><rect x="9" y="25" width="1.02" height="1.02" fill="#ff4d2e"/><rect x="17" y="25" width="1.02" height="1.02" fill="#ff4d2e"/></symbol></svg>
 <canvas id="sky" aria-hidden="true"></canvas>
 <div class="bar"><div class="col">
-  <a class="mark" href="#home">DAILIES</a>
+  <a class="mark" href="#home" aria-label="Dailies home"><svg class="hm" viewBox="0 0 9 8" width="15" height="14" shape-rendering="crispEdges" aria-hidden="true"><path fill="#ffcc4d" d="M4 0h1v1h1v1h1v1h1v1H7v4H5V5H4v3H2V4H1V3h1V2h1V1h1z"/></svg>DAILIES</a>
   <div class="who" id="who"></div>
 </div></div>
 
@@ -365,9 +378,11 @@ section[hidden],[hidden]{display:none!important}
     <div id="streakbox"></div>
     <div id="todaybar"></div>
     <div id="mycards"><div class="sechead" id="hd-lg"></div><div id="cards-lg" class="stack"></div><div class="sechead" id="hd-solo"></div><div id="cards-solo" class="stack"></div></div>
+    <a class="addbox" href="#options" data-addgame="1"><span class="plus">+</span><span><b>Add a game</b><span>Track any daily game you play</span></span></a>
     <h2 class="sect">Your leagues</h2>
     <div class="stack" id="lglist"></div>
     <div class="duo"><a class="btn ghost" href="#new">Start a league</a><a class="btn ghost" href="#join">Join with a code</a></div>
+    <div id="invitebox"></div>
   </section>
 
   <section id="v-welcome" class="welcome" hidden>
@@ -467,6 +482,7 @@ section[hidden],[hidden]{display:none!important}
 
   <section id="v-league" hidden>
     <div class="lhead">
+      <a class="back" href="#home">‹ Today</a>
       <h1 id="lname"></h1>
       <div class="meta" id="lmeta"></div>
     </div>
@@ -850,6 +866,7 @@ function show(v, tab) {
   if (v + tab !== lastShown) { lastShown = v + tab; const s = $('v-' + v); if (s && !calm) { s.classList.remove('enter'); void s.offsetWidth; s.classList.add('enter'); } }
   for (const s of ['auth', 'welcome', 'home', 'pick', 'me', 'options', 'new', 'invite', 'join', 'league', 'about']) $('v-' + s).hidden = s !== v;
   $('foot').hidden = !myId || v === 'auth';
+  setTimeout(updateActors);
   for (const a of document.querySelectorAll('.quick a')) a.toggleAttribute('aria-current', a.getAttribute('href') === '#' + v);
   if (v === 'league') {
     for (const t of LEAGUE_TABS) $('t-' + t).hidden = t !== tab;
@@ -888,6 +905,7 @@ function renderHome() {
   sec('hd-solo', lg.length && solo.length ? `<b>Just for you</b><span class="small">Optional · your stats only</span>` : '');
   renderCards($('cards-lg'), lg, mine, gs);
   renderCards($('cards-solo'), solo, mine, gs);
+  renderInvite();
   const ls = myLeagues();
   $('lglist').innerHTML = ls.map(l => {
     const td = tally(l, [today]), mem = membersOf(l.code), me = td.find(r => r.id === myId);
@@ -911,6 +929,12 @@ let zooPick = null;
 const welcomed = () => { if (players[myId]?.avatar) return true; try { return !!localStorage.getItem('dl-welcomed-' + myId); } catch { return true; } };
 function renderZoo(el, cur) { const html = ANIMAL_IDS.map(a => `<button data-zoo="${a}" aria-pressed="${a === cur}">${av(myId, 52, {animal:a})}${ANIMALS[a].name}</button>`).join(''); if (el.dataset.h !== html) { el.innerHTML = html; el.dataset.h = html; } }
 async function saveAvatar(a) { const {error} = await sb.from('profiles').update({avatar:a}).eq('id', myId); if (error) { setStatus(writeErr(error)); return false; } await load(); return true; }
+function renderInvite() {
+  const ls = myLeagues(), small = ls.filter(l => membersOf(l.code).length < 5).sort((a, b) => membersOf(a.code).length - membersOf(b.code).length)[0];
+  const html = !ls.length ? `<div class="invite">${pix('rocket', 34)}<div><b>Daily games are better with friends</b><span>Start a league, send the link to your group chat, and see who wins today.</span></div><a class="btn sm" href="#new">Start one</a></div>`
+    : small ? `<div class="invite">${pix('rocket', 34)}<div><b>Bring more friends into ${esc(small.name)}</b><span>Know someone who plays Wordle or Connections every day? Leagues get better with 4 or more.</span></div><button class="btn sm" data-copy="${esc(small.code)}">Copy invite</button></div>` : '';
+  if ($('invitebox').dataset.h !== html) { $('invitebox').innerHTML = html; $('invitebox').dataset.h = html; }
+}
 function renderCards(el, list, mine, gs) {
   for (const g of list) {
     let c = el.querySelector(`[data-g="${g.id}"]`);
@@ -1024,9 +1048,12 @@ function renderMe() {
   const tot = myTotals(), ti = tierOf(tot.best), nx = TIERS[ti + 1], gst = gameStreaks(), st = streakOf(p);
   const meds = medalsOf(tot), earned = meds.filter(m => m.got);
   const wk = weekKeys(week);
-  const html = `<div class="mehead">${av(myId, 84)}<div><div class="small">Your stats</div><h1 style="margin:0">${esc(p.name)}</h1>
-      <div class="tier"><b>${TIERS[ti].name}</b> · ${ANIMALS[animalOf(myId)].name}${nx ? ` · ${nx.at - tot.best} more ${nx.at - tot.best === 1 ? 'day' : 'days'} to ${nx.name}` : ' · max level'}</div>
-      ${nx ? `<div class="tbar"><i style="width:${Math.min(100, Math.round((tot.best - TIERS[ti].at) / (nx.at - TIERS[ti].at) * 100))}%"></i></div>` : ''}</div></div>
+  const life = lifeScore(tot), ri = RANKS.reduce((k, r, i) => life.total >= r[0] ? i : k, 0), rn = RANKS[ri + 1];
+  const html = `<div class="hero">${av(myId, 96)}<h1>${esc(p.name)}</h1>
+      <div class="tier"><b>${TIERS[ti].name}</b> ${ANIMALS[animalOf(myId)].name}${nx ? ` · ${nx.at - tot.best} more ${nx.at - tot.best === 1 ? 'day' : 'days'} to ${nx.name}` : ' · max level'}</div>
+      <div class="life"><span class="small">Life score</span><b data-cnt="life" data-v="${life.total}">${life.total}</b><span class="rank">${RANKS[ri][1]}</span>
+        ${rn ? `<div class="tbar"><i style="width:${Math.round((life.total - RANKS[ri][0]) / (rn[0] - RANKS[ri][0]) * 100)}%"></i></div><span class="small">${(rn[0] - life.total).toLocaleString()} to ${rn[1]}</span>` : '<span class="small">Top rank. Legendary.</span>'}
+        <details class="how"><summary>How it's earned</summary><span class="small">Every game point counts, plus 50 per daily win, 300 per season win, 10 per day of your best streak, and 25 per reward. It only goes up.</span></details></div></div>
     <div class="folds">
     ${folder('streak', 'flame', 'Streak', `${st} ${st === 1 ? 'day' : 'days'}`, `best ${tot.best}`,
       `<div class="wk" style="margin:0 0 14px">${wk.map((k, i) => `<div>${'MTWTFSS'[i]}<i class="${Object.keys(dd[k]?.results || {}).length ? 'on' : ''}${k === today ? ' now' : ''}"></i></div>`).join('')}</div>
@@ -1102,7 +1129,8 @@ function renderLeagueToday(l, td) {
   const html = `<div class="race"><div><span class="small">Today's race</span><b>Winner in <span class="cd">${untilMidnight()}</span></b></div>${yw ? `<div class="yest"><span class="small">Yesterday</span><b>🏆 ${names(yw.ids)}</b></div>` : ''}</div>
     <div class="board" data-lg="${esc(l.code)}">${rows.map(line).join('')}</div>
     <div class="acts2">${n < l.games.length ? `<a class="btn full" href="#home">Play your games · ${n} of ${l.games.length} done</a>` : `<button class="btn full" data-share="1">Share today's results</button>`}
-      ${others.length ? `<button class="btn ghost full" data-nudge="1">Nudge ${others.length === 1 ? esc(nm(others[0].id)) : others.length + ' players'}</button>` : ''}</div>
+      ${others.length ? `<button class="btn ghost full" data-nudge="1">Nudge ${others.length === 1 ? esc(nm(others[0].id)) : others.length + ' players'}</button>` : ''}
+      ${mem.length < 8 ? `<button class="btn ghost full" data-copy="${esc(l.code)}">+ Invite friends to ${esc(l.name)}</button>` : ''}</div>
     <p class="small center">Tap a player to see their games. Grids stay hidden until you've played that game.</p>`;
   if ($('lgtoday').dataset.h !== html) { $('lgtoday').innerHTML = html; $('lgtoday').dataset.h = html; }
 }
@@ -1325,7 +1353,16 @@ function newsOf() {
     const left = mem.filter(id => !l.games.every(g => days[id]?.[today]?.results?.[g]));
     if (left.length && left.length < mem.length) live.push({key:`${l.code}-wait-${today}`, icon:'hourglass', lg:l.code, title:left.includes(myId) ? 'They are waiting on you' : `Waiting on ${left.length === 1 ? nm(left[0]) : left.length + ' players'}`, sub:`${l.name} · ${mem.length - left.length} of ${mem.length} done`});
   }
-  const p = players[myId];
+  const p = players[myId], mineT = days[myId]?.[today]?.results || {};
+  for (const [g, r] of Object.entries(mineT)) {
+    const prev = Math.max(-1, ...Object.entries(days[myId] || {}).filter(([k]) => k < today).map(([, d]) => d.results?.[g]?.pts ?? -1)), nmG = infoOf(g)?.name || 'Game';
+    if (prev >= 0 && r.pts > prev) live.push({key:`me-pr-${g}-${today}`, icon:'star', big:true, title:`${nmG} PR!`, sub:`${r.pts} pts beats your best of ${prev}. Good job, keep going`});
+    else if (r.pts === 100) live.push({key:`me-perfect-${g}-${today}`, icon:'star', title:`Perfect ${nmG}!`, sub:'100 points. Flawless'});
+  }
+  if (p) { const st = streakOf(p), played = Object.keys(mineT).length > 0;
+    live.push(played ? {key:`me-st-${today}`, icon:'flame', title:`Day ${st} locked in`, sub:'Streak kept. See you tomorrow'} : {key:`me-st-${today}`, icon:'flame', title:st ? `Keep your ${st}-day streak` : 'Start a streak today', sub:'Play any game to light the flame'}); }
+  const lgLeft = myGames().filter(g => leaguesWith(g.id).length && !mineT[g.id]).length;
+  if (lgLeft && myLeagues().length) live.push({key:`me-left-${today}`, icon:'hourglass', title:`${lgLeft} league ${lgLeft === 1 ? 'game' : 'games'} left`, sub:"Finish your day to be in today's race"});
   if (p && [7, 14, 30, 50, 100, 365].includes(streakOf(p)) && p.lastDate === today) live.push({key:`me-streak-${streakOf(p)}`, icon:'star', title:`${streakOf(p)}-day streak!`, sub:'Every day, no misses. Keep it going'});
   return {past, live};
 }
@@ -1344,7 +1381,7 @@ let toastBusy = false, toastCount = 0;
 function toastNews(items) {
   if (toastBusy || toastCount >= 2) return;
   let seen = []; try { seen = JSON.parse(localStorage.getItem('dl-seen') || '[]'); } catch {}
-  const n = items.find(x => !seen.includes(x.key) && x.icon !== 'hourglass'); if (!n) return;
+  const n = items.find(x => !seen.includes(x.key) && x.icon !== 'hourglass' && !/^me-(st|left)/.test(x.key)); if (!n) return;
   seen = [...seen.filter(k => k.includes(today) || k.includes(addDays(today, -1)) || k.includes(lastWeek)), n.key].slice(-60);
   try { localStorage.setItem('dl-seen', JSON.stringify(seen)); } catch {}
   toastCount++; popToast(n);
@@ -1406,6 +1443,7 @@ const ANIMALS = {
     'BWWWWWWWWWWB', 'BWKKKKKKKKWB', '.WWWWWWWWWW.', '..WWWWWWWW..', '...DDDDDD...', '............']}
 };
 const ANIMAL_IDS = Object.keys(ANIMALS);
+window.DL_ANIMALS = ANIMALS;
 const hashId = s => [...String(s)].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7);
 const animalOf = id => ANIMALS[players[id]?.avatar] ? players[id].avatar : ANIMAL_IDS[hashId(id) % ANIMAL_IDS.length];
 function animalSVG(a) {
@@ -1435,6 +1473,10 @@ const MEDALS = [
   {g:'Perfect games', icon:'star', v:'perfect', list:[[1, 'Flawless'], [10, 'Perfectionist'], [50, 'Machine']]}
 ];
 const UNITS = {wins:['daily win', 'daily wins'], seasons:['season win', 'season wins'], best:['day streak', 'day streak'], perfect:['perfect game', 'perfect games']};
+const RANKS = [[0, 'Rookie'], [1000, 'Regular'], [3000, 'Contender'], [7500, 'Pro'], [15000, 'Star'], [30000, 'Master'], [60000, 'Grandmaster'], [100000, 'Mythic']];
+function lifeScore(t) { let pts = 0; for (const d of Object.values(days[myId] || {})) for (const r of Object.values(d.results || {})) pts += r.pts || 0;
+  const medals = medalsOf(t).filter(m => m.got).length;
+  return {total:pts + 50 * t.wins + 300 * t.seasons + 10 * t.best + 25 * medals, pts, medals}; }
 function myTotals() {
   const p = players[myId] || {}; let wins = 0, perfect = 0;
   for (const l of myLeagues()) wins += statsOf(l, myId).wins;
@@ -1516,6 +1558,11 @@ function animateCounters() {
   if (dirty) saveCnt();
 }
 
+function updateActors() {
+  const inLg = myId && loaded && !$('v-league').hidden && curLeague();
+  const ids = !myId || !loaded || !players[myId] ? [] : inLg ? membersOf(curLeague().code) : $('v-auth').hidden && $('v-welcome').hidden ? [myId] : [];
+  window.DL_ACTORS = ids.map(id => ({id, a:animalOf(id), t:tierOf(Math.max(players[id]?.best || 0, streakOf(players[id]))), me:id === myId}));
+}
 function render() {
   $('signout').hidden = !myId;
   renderWho(); renderPicker(); renderHome(); renderOnboard(); renderOptions(); renderMe(); renderNews();
@@ -1523,6 +1570,7 @@ function render() {
   for (const e of document.querySelectorAll('[data-pix]:empty')) e.innerHTML = pix(e.dataset.pix, 36);
   checkNewMedals();
   requestAnimationFrame(animateCounters);
+  updateActors();
   if (curLeague()) renderLeague();
   route();
 }
@@ -1691,6 +1739,7 @@ document.addEventListener('keydown', e => {
 document.addEventListener('click', async e => {
   const a = e.target.closest('[data-lg]'); if (a) setCur(a.dataset.lg);
   const pf = e.target.closest('[data-prof]'); if (pf) { profId = pf.dataset.prof; render(); }
+  if (e.target.closest('[data-addgame]')) { setTimeout(() => { const d = $('addmine'); if (d) { d.open = true; d.scrollIntoView({behavior:'smooth', block:'center'}); setTimeout(() => $('pname')?.focus({preventScroll:true}), 400); } }, 120); }
   const nx = e.target.closest('[data-next]'); if (nx) { open[nx.dataset.next] = true; setTimeout(render, 50); return; }
   const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.lb) { const l = curLeague(); if (l) { const k = l.code + b.dataset.lb; lbOpen[k] = !lbOpen[k]; renderLeague(); } return; }
@@ -1924,6 +1973,102 @@ function draw(t) {
     cx.fillStyle = rgb(cc, a * .6); px(x - c.w * .2, c.y + 2 * K, c.w * .7, K); }
   cx.drawImage(fgC, 0, 0);
   if (n > .3) { const gy = layers[2].ys[tower], th = 22 * K; cx.fillStyle = Math.floor(t / 800) % 2 ? '#ff4d4d' : '#6a1f2a'; px(tower + K, gy - th - 2 * K, K, K); }
+  drawActors(t);
+}
+
+// ---- little animals living in the scene (yours on Today; everyone's on a league page)
+let actors = [], parts = [], actorKey = '', climber = null;
+const spriteCache = {};
+function spriteOf(a) {
+  if (spriteCache[a]) return spriteCache[a];
+  const d = (window.DL_ANIMALS || {})[a]; if (!d) return null;
+  const c = document.createElement('canvas'); c.width = 12; c.height = 12; const g = c.getContext('2d');
+  d.r.forEach((row, y) => [...row].forEach((ch, x) => { if (d.p[ch]) { g.fillStyle = d.p[ch]; g.fillRect(x, y, 1, 1); } }));
+  return (spriteCache[a] = c);
+}
+const SM = 2;                       // sprite scale in sky pixels
+const zones = () => BOT ? [[W * .04, W * .26], [W * .74, W * .97]] : [[W * .08, W * .92]];
+const pickX = z => { const zs = zones(), r = zs[z ?? 0] || zs[0]; return r[0] + Math.random() * (r[1] - r[0]); };
+const AURA = [null, [201, 138, 75], [227, 233, 243], [255, 204, 77], [176, 124, 255], [255, 122, 42], [255, 255, 255]];
+function syncActors() {
+  const list = window.DL_ACTORS || [], key = list.map(a => a.id + a.a + a.t + (a.me ? '*' : '')).join('|');
+  if (key === actorKey) return; actorKey = key;
+  const keep = {}; for (const a of actors) keep[a.id] = a;
+  const many = zones().length > 1;
+  actors = list.map((d, i) => {
+    const old = keep[d.id]; if (old) { Object.assign(old, {a:d.a, t:d.t, me:d.me}); return old; }
+    const left = i % 2 === 0, z = many ? (left ? 0 : 1) : 0;
+    return {id:d.id, a:d.a, t:d.t, me:d.me, z, x:left ? -14 * SM : W + 14 * SM, tx:pickX(z), act:'walk', timer:0, ph:Math.random() * 6, delay:.4 + i * .7, dir:left ? 1 : -1};
+  });
+  if (climber && !actors.includes(climber)) climber = null;
+}
+function stepActors(dt) {
+  syncActors();
+  for (const a of actors) {
+    if (a.delay > 0) { a.delay -= dt; continue; }
+    a.ph += dt; a.timer -= dt;
+    if (a.act === 'walk') {
+      const d = a.tx - a.x, sp = 9 * K;
+      if (Math.abs(d) < 1) {
+        if (a.next === 'climb') { a.act = 'climb'; a.cy = 0; a.cdir = 1; a.ctop = 20 * K; a.timer = 4 + Math.random() * 3; a.next = null; }
+        else { a.act = 'idle'; a.timer = 2 + Math.random() * 4; }
+      } else { a.x += Math.sign(d) * Math.min(Math.abs(d), sp * dt); a.dir = Math.sign(d); }
+    } else if (a.act === 'climb') {
+      a.cy += a.cdir * 6 * K * dt;
+      if (a.cdir > 0 && a.cy >= a.ctop) { a.cy = a.ctop; if (a.timer <= 0) a.cdir = -1; }
+      if (a.cdir < 0 && a.cy <= 0) { a.cy = 0; a.act = 'idle'; a.timer = 2; climber = null; }
+    } else if (a.timer <= 0) {
+      const r = Math.random(), towerZone = !BOT || a.z === 1;
+      if (r < .16 && !climber && towerZone) { climber = a; a.tx = tower + 2 * K; a.next = 'climb'; a.act = 'walk'; }
+      else if (r < .34) { a.act = 'jump'; a.timer = .8; }
+      else if (r < .55) { a.act = 'idle'; a.timer = 2 + Math.random() * 5; }
+      else { a.act = 'walk'; a.tx = pickX(a.z); }
+    }
+    if (a.act === 'jump' && a.timer <= 0) { a.act = 'idle'; a.timer = 1 + Math.random() * 2; }
+  }
+  for (const p of parts) { p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt; }
+  parts = parts.filter(p => p.life > 0);
+}
+function drawActors(t) {
+  const L = layers[2]; if (!L) return;
+  cx.imageSmoothingEnabled = false; const ps = Math.max(2, K);
+  for (const a of actors) {
+    if (a.delay > 0) continue;
+    const spr = spriteOf(a.a); if (!spr) continue;
+    const sz = 12 * SM, gx = Math.max(0, Math.min(W - 1, Math.round(a.x)));
+    let y = (L.ys[gx] ?? H - BOT) - sz + SM;
+    if (a.act === 'walk') y -= Math.round(Math.abs(Math.sin(a.ph * 8)) * 2 * K);
+    else if (a.act === 'idle') y -= Math.sin(a.ph * 2.4) > .85 ? K : 0;
+    else if (a.act === 'jump') y -= Math.round(Math.sin(Math.min(1, 1 - a.timer / .8) * Math.PI) * 12 * K);
+    else if (a.act === 'climb') y = (L.ys[Math.round(tower)] ?? H - BOT) - sz + SM - Math.round(a.cy);
+    const x = Math.round(a.x - sz / 2), c0x = x + sz / 2, c0y = y + sz / 2, col = AURA[a.t];
+    // the streak aura travels with the animal
+    if (col) {
+      const pulse = a.t >= 4 ? .5 + .5 * Math.sin(t / 380) : 1;
+      if (a.t >= 3) { cx.globalCompositeOperation = 'lighter';
+        disc(Math.round(c0x), Math.round(c0y), Math.round(sz * .58), col, .035 + .035 * pulse);
+        cx.globalCompositeOperation = 'source-over'; }
+      const rate = [0, .15, .3, .5, .8, 2.4, 2.8][a.t];
+      for (let k = Math.floor(rate + Math.random()); k > 0; k--) {
+        if (a.t >= 5) { const side = Math.random(); parts.push({x:side < .35 ? x - SM + Math.random() * SM * 3 : side < .7 ? x + sz - SM * 2 + Math.random() * SM * 3 : x + SM * 2 + Math.random() * (sz - SM * 4), y:side < .7 ? y + sz * (.25 + Math.random() * .6) : y + SM, vx:(Math.random() - .5) * 3 * K, vy:-(10 + Math.random() * 12) * Math.max(K, 2), life:.45 + Math.random() * .45, max:1, fire:true, rainbow:a.t === 6}); }
+        else { const an = Math.random() * Math.PI * 2, r = sz * (.45 + Math.random() * .25); parts.push({x:c0x + Math.cos(an) * r, y:c0y + Math.sin(an) * r, vx:0, vy:-2 * K, life:.6 + Math.random() * .5, max:1.1, col}); }
+      }
+    }
+    a.dx = x; a.dy = y; a.dsz = sz; a.spr = spr; a.c0x = c0x;
+  }
+  cx.globalCompositeOperation = 'lighter';
+  for (const p of parts) {
+    const f = Math.max(0, p.life / (p.max || 1));
+    cx.globalCompositeOperation = p.fire ? 'source-over' : 'lighter';
+    if (p.fire) { cx.fillStyle = p.rainbow ? `hsla(${(p.x * 9 + t / 8) % 360},90%,65%,${f})` : f > .66 ? `rgba(255,224,102,${f})` : f > .33 ? `rgba(255,154,60,${f})` : `rgba(255,77,46,${f})`; px(p.x, p.y, ps, ps); }
+    else { cx.fillStyle = `rgba(${p.col[0]},${p.col[1]},${p.col[2]},${f})`; px(p.x, p.y, ps, ps); }
+  }
+  cx.globalCompositeOperation = 'source-over';
+  for (const a of actors) {
+    if (a.delay > 0 || !a.spr) continue;
+    cx.drawImage(a.spr, a.dx, a.dy, a.dsz, a.dsz);
+    if (a.me && actors.length > 1) { cx.fillStyle = '#ffcc4d'; const my = a.dy - 5 * K + (Math.sin(t / 300) > 0 ? 0 : -K); px(a.c0x - 2 * K, my, 5 * K, K); px(a.c0x - K, my + K, 3 * K, K); px(a.c0x, my + 2 * K, K, K); }
+  }
 }
 
 let lastT = 0, lastStep = 0, ok = false;
@@ -1931,9 +2076,10 @@ function frame(t) {
   requestAnimationFrame(frame);
   if (document.hidden) return;
   if (!ok) { ok = setup(); if (!ok) return; }
-  if (t - lastT < (still ? 60000 : 83)) return;
+  if (t - lastT < (still ? 60000 : actors.length ? 55 : 83)) return;
   const dt = lastStep ? Math.min(1, (t - lastStep) / 1000) : 0; lastStep = t; lastT = t;
   if (!still) for (const c of clouds) { c.x += c.v * dt; if (c.x > W + c.w) c.x = -c.w * 1.3; }
+  if (!still) stepActors(dt); else syncActors();
   draw(t);
 }
 addEventListener('resize', () => { ok = false; lastT = 0; cacheKey = ''; });
