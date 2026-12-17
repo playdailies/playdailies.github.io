@@ -16,9 +16,14 @@ Already done: **privacy**. Players can only see themselves and people who share 
 3. **Spam and moderation (should do).** Anyone can sign up, name a league anything, and comment.
    - Fix: sign-up rate limits (Authentication → Rate Limits) and a captcha on sign-up; a "report" option for league names and comments; a simple way for us to remove them.
 
-4. **Supabase free plan (know this).** A free project pauses after about a week with no activity. Daily players keep it awake. It stays free until well into the thousands of players. Check usage in the Supabase dashboard before any big launch.
+4. **Hats, presents and streak freezes are honor system (nice to fix).** The site works them out and saves them, so someone technical could give themselves hats or freezes. Low stakes (it's cosmetic), but the same server job as #2 could check them later.
+
+5. **Supabase free plan (know this).** A free project pauses after about a week with no activity. Daily players keep it awake. It stays free until well into the thousands of players. Check usage in the Supabase dashboard before any big launch.
 
 ## Also check on launch day
 - Test sign-up, password reset and joining a league on a real iPhone and Android phone.
 - Re-read the privacy text on the How it works page.
 - Make sure the "13 or older" note and the game-maker disclaimer are still there.
+
+## Tracking how it's going
+- `stats.sql` in this folder is a one-click scorecard (players, active players, days played, most-played games). Paste it into the Supabase SQL Editor every Friday.

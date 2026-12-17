@@ -11,7 +11,18 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Dailies">
-<title>Dailies</title>
+<title>Dailies · daily games with your friends</title>
+<meta name="description" content="Play Wordle, Connections, Krillion and more, then see who won today. Free friend leagues with streaks, seasons and pixel animals.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Dailies">
+<meta property="og:title" content="Dailies · daily games with your friends">
+<meta property="og:description" content="Play your daily games, paste your score, and see who won today. Free friend leagues with streaks and seasons.">
+<meta property="og:url" content="https://playdailies.github.io/">
+<meta property="og:image" content="https://playdailies.github.io/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://playdailies.github.io/og.png">
 <meta name="claude:search" content="A home base for daily web games like Wordle, Krillion and Draw the Plot, set up like a fantasy sports league. Players build a league, pick which games count, paste each game's share text on its card, and the page reads the score and ranks the league on standings and a daily scoreboard with streaks. Simple single-column layout.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
@@ -406,6 +417,7 @@ section[hidden],[hidden]{display:none!important}
 .hats button:disabled{cursor:default;color:#9a97b8}.hats .hs{height:30px;display:grid;place-items:end center}.hats .hs svg{width:40px;height:auto}
 .hats .lock{font:700 20px 'Space Mono',monospace;color:#5d5890;height:30px;display:grid;place-items:center}
 .hats small{font-size:10px;color:#8c89ad;line-height:1.2}
+.frz{font-size:12px;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -888,7 +900,10 @@ const myLeagues = () => { const a = allLeagues(); return (players[myId]?.leagues
 const membersOf = c => Object.keys(players).filter(id => (players[id].leagues || []).includes(c));
 const curLeague = () => myLeagues().find(l => l.code === cur) || null;
 const nm = id => players[id]?.name || 'Someone';
-const streakOf = p => p && (p.lastDate === today || p.lastDate === addDays(today, -1)) ? (p.streak || 0) : 0;
+// A streak is alive if you played today or yesterday. A streak freeze covers one missed day.
+const frozen = p => !!p && p.lastDate === addDays(today, -2) && (p.freezes || 0) > 0;
+const streakOf = p => p && (p.lastDate === today || p.lastDate === addDays(today, -1) || frozen(p)) ? (p.streak || 0) : 0;
+const FREEZE_MAX = 2, FREEZE_EVERY = 7;
 const gamesOf = l => (l?.games || []).map(id => gameInfo(l, id)).filter(Boolean);
 const weekKeys = w => Array.from({length:7}, (_, i) => addDays(w, i));
 const setCur = c => { cur = c; try { localStorage.setItem('dl-league', c); } catch {} };
@@ -983,9 +998,9 @@ function renderHome() {
   $('hi').innerHTML = `<div class="hirow"><div><div class="small">${esc(dayName(today))}</div><h1>${title}</h1></div>${n ? `<div class="score2"><b data-cnt="score" data-v="${score}">${score}</b><span>today's score</span></div>` : ''}</div>
     <div class="small">${n === gs.length && gs.length ? 'See you tomorrow. ' : ''}New puzzles in <span class="cd">${untilMidnight()}</span></div>${!n ? recapHTML() : ''}`;
   const lit = Object.keys(mine).length > 0, st = streakOf(p), wk = weekKeys(week);
-  const sb = `<div class="duo"><div class="streak2 gcard ${lit ? 'lit' : 'cold'}">${pix('flame', 30).replace('class="pix"', 'class="pix flm"')}<div class="num"><b>${st}</b><span>day streak</span></div>
+  const sb = `<div class="duo"><div class="streak2 gcard ${lit ? 'lit' : 'cold'}">${pix('flame', 30).replace('class="pix"', 'class="pix flm"')}<div class="num"><b>${st}</b><span>day streak${p.freezes ? ` <span class="frz" title="Streak freezes: each one saves your streak if you miss a day">🧊${p.freezes > 1 ? '×' + p.freezes : ''}</span>` : ''}</span></div>
     <div class="wk">${wk.map(k => `<div>${'MTWTFSS'[wk.indexOf(k)]}<i class="${Object.keys(days[myId]?.[k]?.results || {}).length ? 'on' : ''}${k === today ? ' now' : ''}"></i></div>`).join('')}</div></div>${lifeHTML()}</div>
-    <div class="smsg">${lit ? (st > 1 ? `Streak kept. See you tomorrow for day ${st + 1}.` : 'Streak started. Come back tomorrow to keep it going.') : st ? `Play any game today to keep your ${st}-day streak.` : 'Play any game today to start a streak.'}</div>`;
+    <div class="smsg">${!lit && frozen(p) ? `You missed yesterday, but a streak freeze 🧊 is holding your ${st}-day streak. Play today to keep it.` : lit && st > 1 && st % FREEZE_EVERY === 0 && p.freezes ? `Day ${st}! You earned a streak freeze 🧊 for a day you miss.` : lit ? (st > 1 ? `Streak kept. See you tomorrow for day ${st + 1}.` : 'Streak started. Come back tomorrow to keep it going.') : st ? `Play any game today to keep your ${st}-day streak.` : 'Play any game today to start a streak.'}</div>`;
   if ($('streakbox').dataset.h !== sb) { $('streakbox').innerHTML = sb; $('streakbox').dataset.h = sb; }
   $('todaybar').innerHTML = gs.length ? `<div class="pips">${lg.map(g => `<i class="${mine[g.id] ? 'on' : ''}"></i>`).join('')}${solo.map(g => `<i class="${lg.length ? 'x' : ''}${mine[g.id] ? ' on' : ''}"></i>`).join('')}<span>${prog}</span></div>` +
     (next ? `<a class="btn full big${lg.length && ln === lg.length ? ' ghost' : ''}" href="${esc(next.url)}" target="_blank" rel="noopener" data-next="${esc(next.id)}">Play ${esc(next.name)} ↗${lg.length && ln === lg.length ? ' · extra' : ''}</a>`
@@ -1206,8 +1221,9 @@ function renderMe() {
         ${rn ? `<div class="tbar"><i style="width:${Math.round((life.total - RANKS[ri][0]) / (rn[0] - RANKS[ri][0]) * 100)}%"></i></div><span class="small">${(rn[0] - life.total).toLocaleString()} to ${rn[1]}</span>` : '<span class="small">Top rank. Legendary.</span>'}
         <details class="how"><summary>How it's earned</summary><span class="small">Every game point counts, plus 50 per daily win, 300 per season win, 10 per day of your best streak, and 25 per reward. It only goes up.</span></details></div></div>
     <div class="folds">
-    ${folder('streak', 'flame', 'Streak', `${st} ${st === 1 ? 'day' : 'days'}`, `best ${tot.best}`,
+    ${folder('streak', 'flame', 'Streak', `${st} ${st === 1 ? 'day' : 'days'}`, `best ${tot.best}${p.freezes ? ` · 🧊 ${p.freezes}` : ''}`,
       `<div class="wk" style="margin:0 0 14px">${wk.map((k, i) => `<div>${'MTWTFSS'[i]}<i class="${Object.keys(dd[k]?.results || {}).length ? 'on' : ''}${k === today ? ' now' : ''}"></i></div>`).join('')}</div>
+       <p class="small" style="margin:0 0 12px">Every ${FREEZE_EVERY} days in a row earns a streak freeze 🧊 (you can hold ${FREEZE_MAX}). If you miss one day, it is used automatically and your streak lives on.${p.freezes ? ` You have ${p.freezes}.` : ''}</p>
        ${rows.length ? `<ul class="plain">${rows.map(({g, info}) => `<li><span>${esc(info.name)}</span><span>🔥 <b>${gst[g]?.cur || 0}</b> <span class="small">best ${gst[g]?.best || 0}</span></span></li>`).join('')}</ul>` : '<p class="small">Play a game to start a streak.</p>'}`)}
     ${folder('trophies', 'trophy', 'Trophy room', `${earned.length} of ${meds.length}`, earned.length ? `latest: ${esc(earned[earned.length - 1].name)}` : 'none yet',
       MEDALS.map(m => `<div class="small" style="margin:4px 0 6px">${m.g}</div><div class="medals" style="margin-bottom:10px">${meds.filter(x => x.v === m.v).map(x => `<div class="medal${x.got ? ' got' : ''}">${pix(x.icon, 30)}<div><b>${esc(x.name)}</b><span>${x.got ? `${x.need} ${UNITS[x.v][x.need === 1 ? 0 : 1]}` : `${Math.min(x.have, x.need)} / ${x.need} ${UNITS[x.v][1]}`}</span>${x.got ? '' : `<div class="tbar"><i style="width:${Math.round(Math.min(1, x.have / x.need) * 100)}%"></i></div>`}</div></div>`).join('')}</div>`).join(''))}
@@ -1836,7 +1852,7 @@ async function load() {
     const err = q.find(x => x.error); if (err) throw err.error;
     const [pr, lg, mb, rs, rx, cm, ss] = q.map(x => x.data);
     const P = {};
-    for (const p of pr) P[p.id] = {avatar:p.avatar || null, picks:p.games || [], custom:p.custom || {}, hat:p.hat || null, opened:p.opened || 0, hats:p.hats || [], name:p.name, tz:p.tz, streak:p.streak, best:p.best, lastDate:p.last_date || '', joined:p.joined, leagues:[], owned:{}};
+    for (const p of pr) P[p.id] = {avatar:p.avatar || null, picks:p.games || [], custom:p.custom || {}, hat:p.hat || null, opened:p.opened || 0, hats:p.hats || [], freezes:p.freezes || 0, name:p.name, tz:p.tz, streak:p.streak, best:p.best, lastDate:p.last_date || '', joined:p.joined, leagues:[], owned:{}};
     const LG = {}; for (const l of lg) LG[l.code] = {code:l.code, owner:l.owner, name:l.name, games:l.games, mult:l.mult || {}, custom:l.custom || {}, added:l.added || {}, period:l.period, created:l.created};
     for (const x of mb) P[x.player]?.leagues.push(x.league);
     const D = {};
@@ -1924,10 +1940,13 @@ async function lockIn(gid) {
     const prevBest = Math.max(-1, ...Object.entries(days[myId] || {}).filter(([k]) => k < today).map(([, d]) => d.results?.[gid]?.pts ?? -1));
     if (prevBest >= 0 && r.pts > prevBest) setTimeout(() => popToast({icon:'star', big:true, title:'New personal best!', sub:`${infoOf(gid)?.name || 'This game'} · ${r.pts} pts (was ${prevBest})`}), 600);
     const p = players[myId];
-    if (p.lastDate !== today) { const streak = p.lastDate === addDays(today, -1) ? (p.streak || 0) + 1 : 1;
+    if (p.lastDate !== today) { const useFreeze = frozen(p), streak = p.lastDate === addDays(today, -1) || useFreeze ? (p.streak || 0) + 1 : 1;
+      let freezes = Math.max(0, (p.freezes || 0) - (useFreeze ? 1 : 0)); const earned = streak % FREEZE_EVERY === 0 && freezes < FREEZE_MAX; if (earned) freezes++;
+      if (useFreeze) setTimeout(() => popToast({icon:'flame', big:true, title:'Streak freeze used', sub:`You missed a day, but your ${streak - 1}-day streak is safe. Now ${streak}`}), 2400);
+      else if (earned) setTimeout(() => popToast({icon:'star', big:true, title:'You earned a streak freeze 🧊', sub:'If you miss a day, it saves your streak automatically'}), 2400);
       const oldT = tierOf(p.best || 0), newT = tierOf(Math.max(p.best || 0, streak));
       setTimeout(() => popToast(newT > oldT ? {icon:'flame', big:true, title:`Your ${ANIMALS[animalOf(myId)].name.toLowerCase()} reached ${TIERS[newT].name}!`, sub:`${streak}-day streak. Your picture just got an upgrade`}
-        : {icon:'flame', big:streak > 1, title:streak > 1 ? `${streak}-day streak!` : 'Streak started!', sub:streak > 1 ? 'Kept it alive. See you tomorrow' : 'Play again tomorrow to keep it going'}), 300); await sb.from('profiles').update({streak, best:Math.max(p.best || 0, streak), last_date:today}).eq('id', myId); }
+        : {icon:'flame', big:streak > 1, title:streak > 1 ? `${streak}-day streak!` : 'Streak started!', sub:streak > 1 ? 'Kept it alive. See you tomorrow' : 'Play again tomorrow to keep it going'}), 300); await sb.from('profiles').update({streak, best:Math.max(p.best || 0, streak), last_date:today, freezes}).eq('id', myId); }
     await load();
     pend[gid] = null; open[gid] = false; const ta = $('ta-' + gid); if (ta) ta.value = '';
     nextUp = true;

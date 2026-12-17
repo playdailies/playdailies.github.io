@@ -246,3 +246,8 @@ alter table public.profiles add constraint profiles_opened_check check (opened b
 alter table public.profiles add column if not exists hats text[] not null default '{}';
 alter table public.profiles drop constraint if exists profiles_hats_check;
 alter table public.profiles add constraint profiles_hats_check check (hats <@ array['party','beanie','cap','bow','phones','flowers','cowboy','tophat','viking','wizard','astro','laurel']::text[] and cardinality(hats) <= 12);
+
+-- v9: streak freezes. Every 7 days in a row earns one (hold up to 2); one is used automatically if you miss a single day.
+alter table public.profiles add column if not exists freezes int not null default 0;
+alter table public.profiles drop constraint if exists profiles_freezes_check;
+alter table public.profiles add constraint profiles_freezes_check check (freezes between 0 and 2);
