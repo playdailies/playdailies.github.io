@@ -1,0 +1,131 @@
+-- Dailies database setup. Paste all of this into Supabase > SQL Editor > New query, then click Run.
+-- Safe to run more than once.
+
+create table if not exists public.profiles (
+  id uuid primary key references auth.users(id) on delete cascade,
+  name text not null check (char_length(name) between 1 and 24),
+  tz text default '',
+  streak int not null default 0,
+  best int not null default 0,
+  last_date date,
+  joined date not null default current_date
+);
+
+create table if not exists public.leagues (
+  code text primary key check (code ~ '^[A-Z0-9]{6}$'),
+  name text not null check (char_length(name) between 1 and 30),
+  owner uuid not null references public.profiles(id) on delete cascade default auth.uid(),
+  games text[] not null check (cardinality(games) between 1 and 12),
+  mult jsonb not null default '{}',
+  custom jsonb not null default '{}',
+  period text not null default 'week' check (period in ('week','day')),
+  created date not null default current_date
+);
+
+create table if not exists public.members (
+  league text not null references public.leagues(code) on delete cascade,
+  player uuid not null references public.profiles(id) on delete cascade default auth.uid(),
+  joined_at timestamptz not null default now(),
+  primary key (league, player)
+);
+
+create table if not exists public.results (
+  player uuid not null references public.profiles(id) on delete cascade default auth.uid(),
+  date date not null,
+  game text not null check (char_length(game) <= 40),
+  label text not null check (char_length(label) <= 40),
+  pts int not null check (pts between 0 and 100),
+  rank numeric not null default 0,
+  num text,
+  grid text not null default '' check (char_length(grid) <= 400),
+  solved boolean not null default true,
+  at timestamptz not null default now(),
+  primary key (player, date, game),
+  -- the puzzle day must be today somewhere on Earth (covers every time zone)
+  check (date between (now() at time zone 'utc')::date - 1 and (now() at time zone 'utc')::date + 1)
+);
+
+create table if not exists public.reactions (
+  reactor uuid not null references public.profiles(id) on delete cascade default auth.uid(),
+  target uuid not null references public.profiles(id) on delete cascade,
+  date date not null,
+  game text not null,
+  emoji text not null check (char_length(emoji) <= 8),
+  at timestamptz not null default now(),
+  primary key (reactor, target, date, game)
+);
+
+create table if not exists public.comments (
+  id bigint generated always as identity primary key,
+  author uuid not null references public.profiles(id) on delete cascade default auth.uid(),
+  target uuid not null references public.profiles(id) on delete cascade,
+  date date not null,
+  game text not null,
+  body text not null check (char_length(body) between 1 and 140),
+  at timestamptz not null default now()
+);
+
+-- A league's game list can't change after it's made.
+create or replace function public.lock_league_games() returns trigger language plpgsql as $$
+begin
+  if new.games is distinct from old.games or new.custom is distinct from old.custom
+     or new.code <> old.code or new.owner <> old.owner then
+    raise exception 'A league''s games are locked once it is created';
+  end if;
+  return new;
+end $$;
+drop trigger if exists lock_league_games on public.leagues;
+create trigger lock_league_games before update on public.leagues for each row execute function public.lock_league_games();
+
+alter table public.profiles enable row level security;
+alter table public.leagues enable row level security;
+alter table public.members enable row level security;
+alter table public.results enable row level security;
+alter table public.reactions enable row level security;
+alter table public.comments enable row level security;
+
+do $$ declare t text; begin
+  foreach t in array array['profiles','leagues','members','results','reactions','comments'] loop
+    execute format('drop policy if exists "read %1$s" on public.%1$I', t);
+    execute format('create policy "read %1$s" on public.%1$I for select to authenticated using (true)', t);
+  end loop;
+end $$;
+
+drop policy if exists "own profile insert" on public.profiles;
+create policy "own profile insert" on public.profiles for insert to authenticated with check (id = auth.uid());
+drop policy if exists "own profile update" on public.profiles;
+create policy "own profile update" on public.profiles for update to authenticated using (id = auth.uid()) with check (id = auth.uid());
+
+drop policy if exists "make league" on public.leagues;
+create policy "make league" on public.leagues for insert to authenticated with check (owner = auth.uid());
+drop policy if exists "commissioner edits" on public.leagues;
+create policy "commissioner edits" on public.leagues for update to authenticated using (owner = auth.uid()) with check (owner = auth.uid());
+
+drop policy if exists "join" on public.members;
+create policy "join" on public.members for insert to authenticated with check (player = auth.uid());
+drop policy if exists "leave" on public.members;
+create policy "leave" on public.members for delete to authenticated using (player = auth.uid());
+
+-- Scores: you can add your own, and nobody can edit or delete them afterwards.
+drop policy if exists "post score" on public.results;
+create policy "post score" on public.results for insert to authenticated with check (player = auth.uid());
+
+drop policy if exists "react" on public.reactions;
+create policy "react" on public.reactions for insert to authenticated with check (reactor = auth.uid());
+drop policy if exists "change reaction" on public.reactions;
+create policy "change reaction" on public.reactions for update to authenticated using (reactor = auth.uid()) with check (reactor = auth.uid());
+drop policy if exists "remove reaction" on public.reactions;
+create policy "remove reaction" on public.reactions for delete to authenticated using (reactor = auth.uid());
+
+drop policy if exists "comment" on public.comments;
+create policy "comment" on public.comments for insert to authenticated with check (author = auth.uid());
+drop policy if exists "delete own comment" on public.comments;
+create policy "delete own comment" on public.comments for delete to authenticated using (author = auth.uid());
+
+-- Live updates
+do $$ declare t text; begin
+  foreach t in array array['profiles','leagues','members','results','reactions','comments'] loop
+    begin execute format('alter publication supabase_realtime add table public.%I', t);
+    exception when duplicate_object then null; end;
+  end loop;
+end $$;

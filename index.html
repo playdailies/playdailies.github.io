@@ -1,0 +1,936 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dailies</title>
+<meta name="claude:search" content="A home base for daily web games like Wordle, Krillion and Draw the Plot, set up like a fantasy sports league. Players build a league, pick which games count, paste each game's share text on its card, and the page reads the score and ranks the league on standings and a daily scoreboard with streaks. Simple single-column layout.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#111);--ink:light-dark(#111,#f1f1f1);--mut:light-dark(#6b6b6b,#9a9a9a);--line:light-dark(#e7e7e7,#2a2a2a);--card:light-dark(#f5f5f5,#1b1b1b);--acc:light-dark(#111,#f1f1f1);--ok:light-dark(#18794e,#4cc38a);--bad:light-dark(#b42318,#ff8a80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+button,input,textarea,select{font:inherit;color:inherit}
+.col{max-width:640px;margin:0 auto;padding:0 16px}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.bar .col{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:60px}
+.mark{font-weight:800;font-size:22px;letter-spacing:.02em;text-decoration:none}
+.who{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--mut)}
+.who b{color:var(--ink)}
+main{padding:24px 0 64px}
+h1{font-size:clamp(30px,6vw,40px);line-height:1.08;margin:0 0 6px;font-weight:800}
+h2{font-size:20px;margin:28px 0 10px}
+.lead{color:var(--mut);margin:0 0 20px}
+.btn{border:0;border-radius:12px;padding:12px 18px;min-height:48px;font-weight:600;cursor:pointer;background:var(--acc);color:var(--bg);text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn.full{width:100%}
+.btn.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line)}
+.btn.sm{min-height:40px;padding:8px 14px;font-size:15px}
+.btn[disabled]{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid #4c8dff;outline-offset:2px}
+input[type=text],textarea{width:100%;font-size:16px;border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--bg)}
+textarea{min-height:150px;resize:vertical;font-size:17px}
+.stack{display:grid;gap:12px}
+.step{display:flex;gap:10px;align-items:baseline;margin:28px 0 10px}
+.step span{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--acc);color:var(--bg);font-weight:700;font-size:14px;flex:none}
+.step b{font-size:19px}
+.picks{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,180px),1fr));gap:10px}
+.pick{position:relative;display:flex;gap:12px;align-items:center;padding:14px;border-radius:14px;background:var(--card);cursor:pointer;border:2px solid transparent;min-height:64px}
+.pick input{position:absolute;opacity:0}
+.pick:has(input:checked){border-color:var(--acc)}
+.pick:has(input:focus-visible){outline:3px solid #4c8dff}
+.pick .ck{margin-left:auto;width:22px;height:22px;border-radius:50%;border:2px solid var(--line);flex:none}
+.pick:has(input:checked) .ck{background:var(--acc);border-color:var(--acc)}
+.ico{width:40px;height:40px;flex:none;border-radius:10px;background:var(--bg);display:grid;place-items:center}
+.ico svg{width:26px;height:26px}
+.check{display:flex;gap:10px;align-items:center;min-height:44px;color:var(--mut);font-size:15px}
+.check input{width:20px;height:20px}
+.msg{font-size:15px;color:var(--bad);min-height:1.2em;margin:4px 0 0}
+.lcard{display:flex;gap:14px;align-items:center;padding:16px;border-radius:16px;background:var(--card);text-decoration:none;cursor:pointer;border:0;width:100%;text-align:left}
+.lcard .nm{font-weight:700;font-size:18px}
+.lcard .meta{color:var(--mut);font-size:14px}
+.lcard .rk{margin-left:auto;text-align:right}
+.lcard .rk b{font-size:22px;display:block;line-height:1}
+.prow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center}
+.picks{grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr))}
+select{font-size:16px;min-height:44px;border:1.5px solid var(--line);border-radius:12px;padding:8px 10px;background:var(--bg)}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.seg .btn[aria-pressed=true]{background:var(--acc);color:var(--bg)}
+.ico b{font-size:18px}
+.icons{display:flex;gap:4px;margin-top:6px}
+.icons .ico{width:26px;height:26px;border-radius:7px}.icons .ico svg{width:17px;height:17px}
+.lhead{padding:4px 0 0}
+.lhead .meta{color:var(--mut);font-size:15px}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:16px 0 4px}
+.kpi{background:var(--card);border-radius:14px;padding:12px 14px}
+.kpi b{display:block;font-size:26px;line-height:1.1}
+.kpi span{font-size:13px;color:var(--mut)}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:18px 0 18px;overflow-x:auto}
+.tabs a{padding:12px 14px;text-decoration:none;color:var(--mut);font-weight:600;border-bottom:2.5px solid transparent;white-space:nowrap;min-height:44px}
+.tabs a[aria-current]{color:var(--ink);border-color:var(--acc)}
+.gcard{background:var(--card);border-radius:16px;padding:14px;display:grid;gap:12px}
+.gtop{display:flex;gap:12px;align-items:center}
+.gtop .nm{font-weight:700;font-size:18px}
+.gtop .st{font-size:14px;color:var(--mut)}
+.gtop .acts{margin-left:auto;display:flex;gap:6px}
+.done .st{color:var(--ok);font-weight:600}
+.score{margin-left:auto;text-align:right}.score b{font-size:22px;display:block;line-height:1.1}.score span{font-size:13px;color:var(--mut)}
+.res{border-radius:12px;padding:12px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;background:var(--bg)}
+.res.bad{color:var(--bad)}
+.res .big{font-weight:700;font-size:18px}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:12px 6px;border-bottom:1px solid var(--line)}
+th{font-size:13px;color:var(--mut);font-weight:500}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+tr.me td{font-weight:700}
+.pos{width:2em;color:var(--mut)}
+.sub{display:block;font-size:13px;color:var(--mut);font-weight:400}
+.champ{background:var(--card);border-radius:16px;padding:16px;margin-bottom:16px}
+.champ .big{font-size:24px;font-weight:800}
+.small{font-size:14px;color:var(--mut)}
+.code{font-size:40px;font-weight:800;letter-spacing:.14em;text-align:center;padding:18px;background:var(--card);border-radius:16px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.row>input{flex:1 1 180px}
+ul.plain{list-style:none;padding:0;margin:0}
+ul.plain li{display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--line)}
+.note{background:var(--card);border-radius:12px;padding:12px 14px;margin:0 0 16px;color:var(--mut)}
+footer{border-top:1px solid var(--line);padding:18px 0 40px;font-size:14px;color:var(--mut)}
+footer a{margin-right:14px}
+.post{background:var(--card);border-radius:16px;padding:14px;display:grid;gap:10px}
+.grid{margin:0;font:20px/1.15 system-ui,sans-serif;letter-spacing:1px;white-space:pre}
+.hid{font-size:14px;color:var(--mut);background:var(--bg);border-radius:10px;padding:10px;text-align:center}
+.rx{display:flex;gap:6px;flex-wrap:wrap}
+.rb{border:1.5px solid var(--line);background:var(--bg);border-radius:999px;min-height:38px;min-width:46px;padding:4px 10px;cursor:pointer;font-size:17px}
+.rb.on{border-color:var(--acc)}.rb span{font-size:13px}
+.cmt{font-size:15px}
+.cin{min-height:40px;padding:8px 12px!important}
+.donecard{background:var(--card);border-radius:16px;padding:18px;margin-bottom:16px}
+.donecard .big{font-size:26px;font-weight:800}
+.ggrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin:8px 0 16px}
+.gcell{background:var(--bg);border-radius:12px;padding:10px}
+.gcell .grid{font-size:15px}
+.tag{display:inline-block;background:var(--card);border-radius:999px;padding:2px 10px;margin:2px;font-size:13px}
+section[hidden],[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="bar"><div class="col">
+  <a class="mark" href="#home">DAILIES</a>
+  <div class="who" id="who"></div>
+</div></div>
+
+<main class="col">
+  <div id="status" class="note">Loading…</div>
+
+  <section id="v-auth" hidden>
+    <h1>Daily games, together</h1>
+    <p class="lead">Play Wordle, Krillion and more on their own sites, paste your score here, and see how your friends did.</p>
+    <div class="seg" style="margin-bottom:14px"><button class="btn ghost" data-mode="up" aria-pressed="true">New here</button><button class="btn ghost" data-mode="in" aria-pressed="false">Sign in</button></div>
+    <div class="stack">
+      <div id="upfields" class="stack">
+        <input type="text" id="nm0" maxlength="24" placeholder="Your name (what friends see)" autocomplete="nickname">
+      </div>
+      <input type="text" id="em" inputmode="email" autocomplete="email" placeholder="Email">
+      <input type="password" id="pw" placeholder="Password (8+ characters)" autocomplete="new-password" style="width:100%;font-size:16px;border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--bg)">
+      <label class="check" id="agerow"><input type="checkbox" id="age0"> I'm 13 or older</label>
+      <button class="btn full" id="authgo">Create account</button>
+      <p class="msg" id="authmsg"></p>
+    </div>
+  </section>
+
+  <section id="v-home" hidden>
+    <h1>Your leagues</h1>
+    <p class="lead">Pick a league to play today's games.</p>
+    <div class="stack" id="lglist"></div>
+    <div class="stack" style="margin-top:16px">
+      <a class="btn full" href="#new">Start a new league</a>
+      <a class="btn ghost full" href="#join">Join with a code</a>
+    </div>
+  </section>
+
+  <section id="v-new" hidden>
+    <h1>Build your league</h1>
+    <p class="lead">A few quick steps. You can invite friends right after.</p>
+    <div class="step"><span>1</span><b>Name it</b></div>
+    <input type="text" id="lgname" maxlength="30" placeholder="e.g. The Boys League or The Office">
+    <div class="step"><span>2</span><b>Pick the games that count</b></div>
+    <p class="small" style="margin-top:-4px">Only these games score in this league, and the list is locked once you create it. Every game is out of 100 points. Use the 0.5× to 2× box to make a game worth less or more.</p>
+    <div class="picks" id="lgpick"></div>
+    <button class="btn ghost full" id="more" style="margin-top:10px">+ More games: add your own</button>
+    <div id="morebox" class="gcard" hidden style="margin-top:10px">
+      <b>Add any daily game</b>
+      <input type="text" id="cname" maxlength="24" placeholder="Game name, e.g. Costcodle">
+      <input type="text" id="curl" placeholder="Link to the game (https://…)">
+      <div class="row"><input type="text" id="cmax" inputmode="numeric" placeholder="Best possible score, e.g. 6"><select id="clower" aria-label="Which way is better"><option value="1">Fewer is better (like guesses)</option><option value="0">Higher is better (like points)</option></select></div>
+      <p class="small">We can read the score from its share text, but we can't check the date or grid for games we don't know, so these run on the honor system.</p>
+      <button class="btn" id="cadd">Add game</button><p class="msg" id="cmsg"></p>
+    </div>
+    <div class="step"><span>3</span><b>How often is a winner crowned?</b></div>
+    <div class="seg"><button class="btn ghost" data-per="week" aria-pressed="true">Every week</button><button class="btn ghost" data-per="day" aria-pressed="false">Every day</button></div>
+    <div id="newme">
+      <div class="step"><span>4</span><b>Your name</b></div>
+      <input type="text" id="nm1" maxlength="24" placeholder="What friends see on the standings">
+      <label class="check"><input type="checkbox" id="age1"> I'm 13 or older</label>
+    </div>
+    <div style="margin-top:20px"><button class="btn full" id="mklg">Create league</button><p class="msg" id="mkmsg"></p></div>
+  </section>
+
+  <section id="v-invite" hidden>
+    <h1 id="invh">League ready</h1>
+    <p class="lead">Copy the invite and send it to your friends. The link drops them straight into the league. They can also type the code.</p>
+    <div class="code" id="invcode"></div>
+    <div class="stack" style="margin-top:16px">
+      <button class="btn full" id="invcopy">Copy invite message</button>
+      <a class="btn ghost full" href="#play">Go to the league</a>
+    </div>
+  </section>
+
+  <section id="v-join" hidden>
+    <h1 id="joinh">Join a league</h1>
+    <div id="jcrow"><p class="lead">Type the 6-letter code a friend sent you.</p>
+    <input type="text" id="jc" maxlength="8" placeholder="League code" autocapitalize="characters"></div>
+    <div id="joinme">
+      <h2>Your name</h2>
+      <input type="text" id="nm2" maxlength="24" placeholder="What friends see on the standings">
+      <label class="check"><input type="checkbox" id="age2"> I'm 13 or older</label>
+    </div>
+    <div style="margin-top:16px"><button class="btn full" id="join">Join league</button><p class="msg" id="joinmsg"></p></div>
+  </section>
+
+  <section id="v-league" hidden>
+    <div class="lhead">
+      <h1 id="lname"></h1>
+      <div class="meta" id="lmeta"></div>
+      <div class="kpis" id="kpis"></div>
+    </div>
+    <nav class="tabs" id="tabs">
+      <a href="#play">Play</a><a href="#feed">Feed</a><a href="#standings">Standings</a><a href="#scoreboard">Scoreboard</a><a href="#members">League</a>
+    </nav>
+    <div id="t-play"><div id="donebox"></div><div id="cards" class="stack"></div></div>
+    <div id="t-feed" class="stack"></div>
+    <div id="t-standings"></div>
+    <div id="t-scoreboard" class="stack"></div>
+    <div id="t-members"></div>
+  </section>
+
+  <section id="v-about" hidden>
+    <h1>How it works</h1>
+    <p>Dailies is a home base for daily web games. We don't host or copy any game. Each Play button opens the real game on its own site. When you finish, tap Share in the game, come back, and paste it on that game's card.</p>
+    <h2>Points</h2>
+    <p>Every game is out of 100. A league can make a game worth 0.5× to 2×.</p>
+    <ul>
+      <li><b>Wordle:</b> 1 guess 100, 2 = 90, 3 = 75, 4 = 60, 5 = 40, 6 = 20, miss 0.</li>
+      <li><b>Krillion:</b> your score out of 700, as a percent (350 = 50).</li>
+      <li><b>Draw the Plot:</b> your score out of 5,000, as a percent (2,500 = 50).</li>
+      <li><b>Connections:</b> perfect 100, 1 mistake 75, 2 = 50, 3 = 25, miss 0.</li>
+      <li><b>Strands:</b> no hints 100, 1 = 80, 2 = 60, 3 = 40, more = 20.</li>
+      <li><b>The Mini:</b> 30s or less 100, 1 min 80, 1:30 60, 2:30 40, slower 20.</li>
+      <li><b>Games a league adds:</b> your score out of the best possible, as a percent.</li>
+    </ul>
+    <p>Each league picks its games when it's built, and only those count there. A league crowns a winner every day or every week (Monday to Sunday).</p>
+    <h2>What we check, and what we can't</h2>
+    <p>Share text is plain text, so only the game's maker could prove it's real. We check that it's today's puzzle by your time zone, that the score matches the grid, and that each game is entered once a day. A good paste locks in right away and can't be changed. Games a league adds itself only get their score read. We can't tell if someone looked up answers or typed a fake share. It's a friends league, so it runs on trust.</p>
+    <h2>Privacy</h2>
+    <p>We save your email (to sign you in), your name, time zone, leagues, scores, grids, reactions and comments. Other signed-in players can see names, leagues, scores, reactions and comments, never your email. We don't sell anything or show ads. Players must be 13 or older.</p>
+    <p class="small">Test version. Each game belongs to its own maker (Wordle, Connections, Strands and The Mini to The New York Times; Krillion and Draw the Plot to their creators). We're not connected to any of them.</p>
+  </section>
+</main>
+<footer><div class="col"><a href="#home">Leagues</a><a href="#about">How it works</a><button class="btn sm ghost" id="signout" style="float:right">Sign out</button></div></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
+<script>
+// Share-text parsers. Pure functions: no DOM, no db.
+const GAMES = [
+  {id:'wordle', name:'Wordle', url:'https://www.nytimes.com/games/wordle/index.html', epoch:[2021,5,19], first:0},
+  {id:'krillion', name:'Krillion', url:'https://krillion.io/', epoch:[2026,6,16], first:1},
+  {id:'plot', name:'Draw the Plot', url:'https://drawtheplot.com/draw-the-plot/'},
+  {id:'connections', name:'Connections', url:'https://www.nytimes.com/games/connections', epoch:[2023,5,12], first:1},
+  {id:'strands', name:'Strands', url:'https://www.nytimes.com/games/strands', epoch:[2024,2,4], first:1},
+  {id:'mini', name:'The Mini', url:'https://www.nytimes.com/crosswords/game/mini', epoch:null}
+];
+const GAME = Object.fromEntries(GAMES.map(g => [g.id, g]));
+
+function dayNum(y, m, d) { return Math.round(Date.UTC(y, m, d) / 864e5); }
+function keyParts(k) { const [y, m, d] = k.split('-').map(Number); return [y, m - 1, d]; }
+function puzzleFor(gid, dateKey) {
+  const g = GAME[gid]; const [y, m, d] = keyParts(dateKey);
+  return dayNum(y, m, d) - dayNum(...g.epoch) + g.first;
+}
+const chars = s => Array.from(s.replace(/\uFE0F/g, ''));
+const lines = t => t.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+function fmtTime(s) { return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
+
+function fail(msg) { return {ok:false, error:msg}; }
+
+function parseWordle(t, today) {
+  const m = t.match(/Wordle\s+([\d][\d,.\s]*?)\s+([1-6X])\/6(\*?)/i);
+  if (!m) return null;
+  const num = +m[1].replace(/\D/g, '');
+  const solved = m[2].toUpperCase() !== 'X';
+  const guesses = solved ? +m[2] : 6;
+  const rows = lines(t).filter(l => /^[🟩🟨⬛⬜🟧🟦\uFE0F]+$/u.test(l)).map(chars);
+  const base = {game:'wordle', num};
+  if (num !== puzzleFor('wordle', today)) return {...base, ok:false, error:`That's Wordle ${num.toLocaleString()}, but today's is ${puzzleFor('wordle', today).toLocaleString()}. Only today's puzzle counts.`};
+  if (!rows.length) return {...base, ok:false, error:'Paste the whole share, including the colored squares.'};
+  if (rows.some(r => r.length !== 5)) return {...base, ok:false, error:"The square grid doesn't look like a Wordle grid (5 per row)."};
+  if (rows.length !== guesses) return {...base, ok:false, error:`The score says ${m[2]}/6 but the grid has ${rows.length} rows.`};
+  const win = r => r.every(c => c === '🟩' || c === '🟧');
+  const firstWin = rows.findIndex(win);
+  if (solved && firstWin !== rows.length - 1) return {...base, ok:false, error:"The grid doesn't end on the winning row."};
+  if (!solved && firstWin !== -1) return {...base, ok:false, error:'The grid shows a win but the score says X.'};
+  return {...base, ok:true, solved, guesses, hard:!!m[3], grid:rows.map(r => r.join('')).join('\n'),
+    pts: solved ? [0, 100, 90, 75, 60, 40, 20][guesses] : 0, label: (solved ? guesses : 'X') + '/6' + (m[3] ? '*' : ''), rank: solved ? guesses : 9};
+}
+
+function parseConnections(t, today) {
+  const m = t.match(/Connections\s*(?:\r?\n\s*)?Puzzle\s*#\s*([\d,]+)/i);
+  if (!m) return null;
+  const num = +m[1].replace(/\D/g, '');
+  const base = {game:'connections', num};
+  if (num !== puzzleFor('connections', today)) return {...base, ok:false, error:`That's Connections #${num}, but today's is #${puzzleFor('connections', today)}. Only today's puzzle counts.`};
+  const rows = lines(t).filter(l => /^[🟨🟩🟦🟪\uFE0F]+$/u.test(l)).map(chars);
+  if (!rows.length) return {...base, ok:false, error:'Paste the whole share, including the colored squares.'};
+  if (rows.some(r => r.length !== 4)) return {...base, ok:false, error:"The grid doesn't look like Connections (4 squares per row)."};
+  const right = rows.filter(r => r.every(c => c === r[0]));
+  const colors = new Set(right.map(r => r[0]));
+  if (colors.size !== right.length) return {...base, ok:false, error:'The same group shows up as solved twice. That grid is not possible.'};
+  const mistakes = rows.length - right.length;
+  const solved = right.length === 4;
+  if (mistakes > 4 || (!solved && mistakes !== 4) || rows.length > 8) return {...base, ok:false, error:"That grid isn't a finished Connections game."};
+  return {...base, ok:true, solved, mistakes, grid:rows.map(r => r.join('')).join('\n'),
+    pts: solved ? [100, 75, 50, 25][mistakes] : 0, label: solved ? (mistakes ? mistakes + (mistakes > 1 ? ' mistakes' : ' mistake') : 'Perfect') : 'Missed', rank: solved ? mistakes : 9};
+}
+
+function parseStrands(t, today) {
+  const m = t.match(/Strands\s*#\s*([\d,]+)/i);
+  if (!m) return null;
+  const num = +m[1].replace(/\D/g, '');
+  const base = {game:'strands', num};
+  if (num !== puzzleFor('strands', today)) return {...base, ok:false, error:`That's Strands #${num}, but today's is #${puzzleFor('strands', today)}. Only today's puzzle counts.`};
+  const cs = chars(lines(t).filter(l => /^[🔵🟡💡\uFE0F\s]+$/u.test(l)).join('')).filter(c => c.trim());
+  if (!cs.length) return {...base, ok:false, error:'Paste the whole share, including the circles.'};
+  const hints = cs.filter(c => c === '💡').length, spans = cs.filter(c => c === '🟡').length, words = cs.filter(c => c === '🔵').length;
+  if (spans !== 1 || words < 3) return {...base, ok:false, error:"That doesn't look like a finished Strands game."};
+  return {...base, ok:true, solved:true, hints, grid:cs.join(''),
+    pts: [100, 80, 60, 40][hints] ?? 20, label: hints ? hints + (hints > 1 ? ' hints' : ' hint') : 'No hints', rank: hints};
+}
+
+const KRILL = {'🦑':60, '🐟':30, '🫧':10, '⬛':0};
+function parseKrillion(t, today) {
+  if (!/krillion/i.test(t)) return null;
+  const base = {game:'krillion'};
+  const n = t.match(/krillion\s*#\s*([\d,]+)/i) || t.match(/#\s*([\d,]+)/);
+  if (!n) return {...base, ok:false, error:"Couldn't find the dive number (#...) in that Krillion share."};
+  const num = +n[1].replace(/\D/g, ''); base.num = num;
+  if (num !== puzzleFor('krillion', today)) return {...base, ok:false, error:`That's Krillion #${num}, but today's dive is #${puzzleFor('krillion', today)}. Only today's dive counts.`};
+  const ls = lines(t.replace(n[0], ' '));
+  let pts = null, mm;
+  const bare = ls.find(l => /^[\d,]+$/.test(l));
+  if (bare) pts = +bare.replace(/\D/g, '');
+  else if ((mm = ls.join(' ').match(/([\d,.]+)\s*(?:m\b|meters|metres)/i))) pts = Math.round(+mm[1].replace(/[^\d]/g, '') / 10);
+  else if ((mm = ls.join(' ').match(/([\d,]+)\s*(?:\/\s*700|pts|points)/i))) pts = +mm[1].replace(/\D/g, '');
+  if (pts === null) return {...base, ok:false, error:"Couldn't find your score in that Krillion share."};
+  if (pts > 700 || pts % 5) return {...base, ok:false, error:"That Krillion score isn't possible (max 700)."};
+  const row = ls.map(l => chars(l).filter(c => c.trim())).find(r => r.length >= 5 && !r.some(c => /[\w]/.test(c)));
+  if (row) {
+    if (row.length !== 7) return {...base, ok:false, error:'A Krillion dive has 7 answers, but that row shows ' + row.length + '.'};
+    const known = row.filter(c => c in KRILL), sum = known.reduce((s, c) => s + KRILL[c], 0);
+    if (sum > pts || (known.length === 7 && sum !== pts)) return {...base, ok:false, error:"The score doesn't match the answer icons in that share."};
+  } else return {...base, ok:false, error:'Paste the whole share, including the row of sea creatures.'};
+  return {...base, ok:true, solved:true, num, grid:row.join(''), depth:pts * 10, pts:Math.round(pts / 7), label:pts + ' / 700', rank:-pts};
+}
+
+function parseDrawPlot(t, today) {
+  if (!/draw\s*the\s*plot|drawtheplot/i.test(t)) return null;
+  const base = {game:'plot'};
+  const n = t.match(/#\s*([\d,]+)/); if (n) base.num = +n[1].replace(/\D/g, '');
+  const d = t.match(/(\d{4})-(\d{2})-(\d{2})/) || null;
+  if (d && `${d[1]}-${d[2]}-${d[3]}` !== today) return {...base, ok:false, error:`That's the Draw the Plot for ${d[0]}, but today is ${today}. Only today's game counts.`};
+  const body = t.replace(/#\s*[\d,]+/, ' ');
+  const m = body.match(/([\d,]+)\s*(?:\/|out of)\s*5,?000/i) || body.match(/(?:score|total)\D{0,6}([\d,]+)/i) || body.match(/([\d,]+)\s*(?:pts|points)/i);
+  if (!m) return {...base, ok:false, error:"Couldn't find your score in that Draw the Plot share."};
+  const sc = +m[1].replace(/\D/g, '');
+  if (sc > 5000) return {...base, ok:false, error:"That Draw the Plot score isn't possible (max 5,000)."};
+  return {...base, ok:true, solved:true, grid:'', score:sc, pts:Math.round(sc / 50), label:sc.toLocaleString() + ' / 5,000', rank:-sc};
+}
+
+function parseMini(t, today) {
+  if (!/mini/i.test(t)) return null;
+  let d = t.match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/), key = null;
+  if (d) key = `${d[3]}-${d[1].padStart(2, '0')}-${d[2].padStart(2, '0')}`;
+  else if ((d = t.match(/mini\/(\d{4})\/(\d{2})\/(\d{2})/i))) key = `${d[1]}-${d[2]}-${d[3]}`;
+  const tm = t.match(/(\d{1,2}):(\d{2})(?!\d)/) || null;
+  const base = {game:'mini'};
+  if (!key) return {...base, ok:false, error:"Couldn't find the puzzle date in that Mini share."};
+  if (!tm) return {...base, ok:false, error:"Couldn't find your solve time in that Mini share."};
+  if (key !== today) return {...base, ok:false, error:`That's the Mini for ${key}, but today is ${today}. Only today's puzzle counts.`};
+  const secs = +tm[1] * 60 + +tm[2];
+  if (secs < 5) return {...base, ok:false, error:'Under 5 seconds is not a real solve time.'};
+  const pts = secs <= 30 ? 100 : secs <= 60 ? 80 : secs <= 90 ? 60 : secs <= 150 ? 40 : 20;
+  return {...base, ok:true, solved:true, secs, num:key, grid:'', pts, label:fmtTime(secs), rank:secs};
+}
+
+// A game a league added itself: we only know its max score and which way is better.
+function parseCustom(t, cfg) {
+  const base = {game:cfg.id};
+  const max = +cfg.max, clean = t.replace(/#\s*[\d,]+/g, ' ');
+  let n = null, m;
+  const fr = [...clean.matchAll(/(\d[\d,]*|X)\s*\/\s*([\d,]+)/gi)].find(x => +x[2].replace(/\D/g, '') === max);
+  if (fr) n = fr[1].toUpperCase() === 'X' ? 'X' : +fr[1].replace(/\D/g, '');
+  else { const nums = [...clean.matchAll(/\d[\d,]*/g)].map(x => +x[0].replace(/\D/g, '')).filter(v => v <= max); if (nums.length) n = nums[0]; }
+  if (n === null) return {...base, ok:false, error:`Couldn't find a score out of ${max.toLocaleString()} in that share.`};
+  const pts = n === 'X' ? 0 : cfg.lower ? Math.max(0, Math.round((max + 1 - n) / max * 100)) : Math.round(n / max * 100);
+  return {...base, ok:true, solved:n !== 'X', grid:'', num:null, pts, label:`${typeof n === 'number' ? n.toLocaleString() : n} / ${max.toLocaleString()}`, rank:n === 'X' ? 1e9 : cfg.lower ? n : -n};
+}
+
+function parseShare(text, today) {
+  const t = String(text || '').slice(0, 2000);
+  for (const p of [parseWordle, parseKrillion, parseDrawPlot, parseConnections, parseStrands, parseMini]) {
+    const r = p(t, today); if (r) return r;
+  }
+  return fail("We couldn't tell which game that is. We read Wordle, Krillion, Draw the Plot, Connections, Strands and the Mini so far.");
+}
+
+</script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad = n => String(n).padStart(2, '0');
+const keyOf = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const addDays = (k, n) => { const [y, m, d] = k.split('-').map(Number); return keyOf(new Date(y, m - 1, d + n)); };
+const mondayOf = k => { const [y, m, d] = k.split('-').map(Number); return addDays(k, -((new Date(y, m - 1, d).getDay() + 6) % 7)); };
+const shortD = k => { const [y, m, d] = k.split('-').map(Number); return new Date(y, m - 1, d).toLocaleDateString(undefined, {month:'short', day:'numeric'}); };
+const dayName = k => { const [y, m, d] = k.split('-').map(Number); return new Date(y, m - 1, d).toLocaleDateString(undefined, {weekday:'long', month:'short', day:'numeric'}); };
+const tz = () => Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+const INVITE_URL = location.origin + location.pathname;
+const SB_URL = 'https://ffbkcisfknbgkvegcwqk.supabase.co', SB_KEY = 'sb_publishable_2v92RUeod6b39BcLMtm-4Q__JnmylFg';
+let social = {reacts:[], notes:[]};
+const DEFAULT_PICK = ['wordle', 'krillion', 'plot'];
+const sv = (s, a = 'currentColor') => `<svg viewBox="0 0 24 24" fill="none" stroke="${a}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${s}</svg>`;
+const ICON = {
+  wordle: sv('<rect x="2" y="8" width="4" height="4" rx=".6" fill="currentColor"/><rect x="7" y="8" width="4" height="4" rx=".6"/><rect x="12" y="8" width="4" height="4" rx=".6" fill="currentColor"/><rect x="17" y="8" width="4" height="4" rx=".6"/><rect x="2" y="13" width="4" height="4" rx=".6"/><rect x="7" y="13" width="4" height="4" rx=".6" fill="currentColor"/><rect x="12" y="13" width="4" height="4" rx=".6"/><rect x="17" y="13" width="4" height="4" rx=".6" fill="currentColor"/>'),
+  krillion: sv('<path d="M4 15c2-6 9-9 15-6"/><path d="M19 9l2-3M19 9l3 1"/><path d="M7 13l-1 4M10 11l-.5 4.5M13 10.3v4.5"/><circle cx="17" cy="9.5" r=".8" fill="currentColor"/><path d="M2 20c2-1.2 4-1.2 6 0s4 1.2 6 0 4-1.2 6 0"/>'),
+  plot: sv('<path d="M3 3v18h18"/><path d="M6 16l4-5 3 3 5-7" stroke-dasharray="2.5 2.5"/><circle cx="6" cy="16" r="1.4" fill="currentColor"/>'),
+  connections: sv('<rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5" fill="currentColor"/><rect x="3" y="13" width="8" height="8" rx="1.5" fill="currentColor"/><rect x="13" y="13" width="8" height="8" rx="1.5"/>'),
+  strands: sv('<circle cx="5" cy="6" r="2"/><circle cx="12" cy="12" r="2" fill="currentColor"/><circle cx="19" cy="7" r="2"/><circle cx="17" cy="18" r="2"/><path d="M6.5 7.4l4 3.2M13.7 11l3.6-2.8M13.2 13.6l2.6 2.8"/>'),
+  mini: sv('<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18M15 3v18M3 9h18M3 15h18"/><rect x="3" y="3" width="6" height="6" fill="currentColor"/><rect x="15" y="15" width="6" height="6" fill="currentColor"/>')
+};
+const icon = (id, l) => `<span class="ico">${ICON[id] || `<b>${esc((l?.custom?.[id]?.name || '?')[0].toUpperCase())}</b>`}</span>`;
+const MULTS = [0.5, 1, 1.5, 2];
+const gameInfo = (l, id) => GAME[id] || (l?.custom?.[id] ? {id, custom:true, ...l.custom[id]} : null);
+const multOf = (l, id) => +(l?.mult?.[id] ?? 1) || 1;
+const lp = (l, id, r) => Math.round((r?.pts || 0) * multOf(l, id));
+const isDaily = l => l?.period === 'day';
+
+let db = null, myId = null, loaded = false;
+let today = keyOf(new Date()), week = mondayOf(today), lastWeek = addDays(week, -7);
+let players = {}, days = {}, daySubs = {};
+let cur = null; try { cur = localStorage.getItem('dl-league'); } catch {}
+let pend = {}, busy = {}, open = {}, lastInvite = null;
+let build = null, period = 'week';
+
+const allLeagues = () => { const o = {}; for (const [id, p] of Object.entries(players)) for (const [c, l] of Object.entries(p.owned || {})) o[c] = {...l, code:c, owner:id}; return o; };
+const myLeagues = () => { const a = allLeagues(); return (players[myId]?.leagues || []).filter(c => a[c]).map(c => a[c]); };
+const membersOf = c => Object.keys(players).filter(id => (players[id].leagues || []).includes(c));
+const curLeague = () => myLeagues().find(l => l.code === cur) || null;
+const nm = id => players[id]?.name || 'Someone';
+const streakOf = p => p && (p.lastDate === today || p.lastDate === addDays(today, -1)) ? (p.streak || 0) : 0;
+const gamesOf = l => (l?.games || []).map(id => gameInfo(l, id)).filter(Boolean);
+const weekKeys = w => Array.from({length:7}, (_, i) => addDays(w, i));
+const setCur = c => { cur = c; try { localStorage.setItem('dl-league', c); } catch {} };
+
+function tally(l, keys) {
+  return membersOf(l.code).map(id => {
+    let tot = 0; const per = {};
+    for (const k of keys) { const r = days[id]?.[k]?.results || {}; for (const g of l.games) if (r[g]) { (per[g] = per[g] || []).push(r[g]); tot += lp(l, g, r[g]); } }
+    return {id, tot, per};
+  }).sort((a, b) => b.tot - a.tot || nm(a.id).localeCompare(nm(b.id)));
+}
+const rankOf = (rows, id) => { const i = rows.findIndex(r => r.id === id); if (i < 0) return '–'; return rows.findIndex(r => r.tot === rows[i].tot) + 1; };
+const ord = n => typeof n !== 'number' ? n : n + (['th', 'st', 'nd', 'rd'][(n % 100 - 20) % 10] || ['th', 'st', 'nd', 'rd'][n % 100] || 'th');
+
+const LEAGUE_TABS = ['play', 'feed', 'standings', 'scoreboard', 'members'];
+let joinCode = null;
+function route() {
+  const h = (location.hash || '').slice(1);
+  if (!myId) { if (/^join-/.test(h)) try { sessionStorage.setItem('dl-join', h); } catch {} show(h === 'about' ? 'about' : 'auth'); return; }
+  if (!loaded) { show(h === 'about' ? 'about' : ''); return; }
+  const me = players[myId], ls = myLeagues();
+  let v = h;
+  if (/^join-[A-Za-z0-9]{6}$/.test(v)) {
+    const c = v.slice(5).toUpperCase(), l = allLeagues()[c];
+    if (me && (me.leagues || []).includes(c)) { setCur(c); history.replaceState(null, '', '#play'); v = 'play'; }
+    else { joinCode = c; v = 'join'; if ($('jc').value !== c) $('jc').value = c; $('joinh').textContent = l ? `Join ${l.name}` : 'Join a league'; }
+  }
+  if (!v || v === 'home') v = ls.length ? 'home' : 'new';
+  if (LEAGUE_TABS.includes(v)) { if (!curLeague()) { if (ls[0]) setCur(ls[0].code); else v = 'new'; } }
+  if (v === 'invite' && !lastInvite) v = 'home';
+  if (!['home', 'new', 'join', 'invite', 'about', ...LEAGUE_TABS].includes(v)) v = 'home';
+  $('newme').hidden = !!me; $('joinme').hidden = !!me; $('jcrow').hidden = !!(joinCode && allLeagues()[joinCode] && v === 'join');
+  show(LEAGUE_TABS.includes(v) ? 'league' : v, v);
+}
+function show(v, tab) {
+  for (const s of ['auth', 'home', 'new', 'invite', 'join', 'league', 'about']) $('v-' + s).hidden = s !== v;
+  if (v === 'league') {
+    for (const t of LEAGUE_TABS) $('t-' + t).hidden = t !== tab;
+    for (const a of $('tabs').children) a.toggleAttribute('aria-current', a.getAttribute('href') === '#' + tab);
+  }
+}
+addEventListener('hashchange', () => { render(); scrollTo(0, 0); });
+function setStatus(t) { $('status').hidden = !t; $('status').textContent = t || ''; }
+
+function renderWho() {
+  const p = players[myId];
+  $('who').innerHTML = p ? `<b>${esc(p.name)}</b><span>· ${streakOf(p)} day streak</span>` : '';
+}
+
+function renderHome() {
+  const ls = myLeagues();
+  $('lglist').innerHTML = ls.map(l => {
+    const rows = tally(l, isDaily(l) ? [today] : weekKeys(week)), me = rows.find(r => r.id === myId);
+    return `<a class="lcard" href="#play" data-lg="${esc(l.code)}"><div><div class="nm">${esc(l.name)}</div>
+      <div class="meta">${membersOf(l.code).length} ${membersOf(l.code).length === 1 ? 'player' : 'players'}</div>
+      <div class="icons">${l.games.map(id => icon(id, l)).join('')}</div></div>
+      <div class="rk"><b>${ord(rankOf(rows, myId))}</b><span class="small">${me?.tot || 0} pts ${isDaily(l) ? 'today' : 'this week'}</span></div></a>`;
+  }).join('') || '<p class="small">You are not in a league yet.</p>';
+}
+
+function renderPicker() {
+  if (!build) build = {custom:{}, on:Object.fromEntries(DEFAULT_PICK.map(id => [id, true])), mult:{}};
+  const all = [...GAMES.map(g => ({id:g.id, name:g.name})), ...Object.entries(build.custom).map(([id, c]) => ({id, name:c.name}))];
+  const html = all.map(g => `<div class="prow"><label class="pick"><input type="checkbox" data-pk="${g.id}"${build.on[g.id] ? ' checked' : ''}>${icon(g.id, build)}<span>${esc(g.name)}</span><span class="ck"></span></label>
+    <select data-mu="${g.id}" aria-label="${esc(g.name)} points worth"${build.on[g.id] ? '' : ' disabled'}>${MULTS.map(x => `<option value="${x}"${(build.mult[g.id] ?? 1) == x ? ' selected' : ''}>${x}×</option>`).join('')}</select></div>`).join('');
+  if ($('lgpick').dataset.h !== html) { $('lgpick').innerHTML = html; $('lgpick').dataset.h = html; }
+  for (const b of document.querySelectorAll('[data-per]')) b.setAttribute('aria-pressed', b.dataset.per === period);
+}
+function addCustom() {
+  const msg = $('cmsg'), name = $('cname').value.trim().slice(0, 24), url = $('curl').value.trim(), max = Math.round(+$('cmax').value);
+  if (!name) { msg.textContent = "Type the game's name."; return; }
+  if (!/^https:\/\/[^\s]+\.[^\s]+/.test(url)) { msg.textContent = 'Paste the link to the game (starting with https://).'; return; }
+  if (!(max >= 1 && max <= 1e6)) { msg.textContent = 'Type the best possible score, like 6 or 1000.'; return; }
+  const id = 'c-' + genCode().toLowerCase();
+  build.custom[id] = {name, url, max, lower:$('clower').value === '1'}; build.on[id] = true;
+  for (const f of ['cname', 'curl', 'cmax']) $(f).value = '';
+  msg.textContent = ''; $('morebox').hidden = true; renderPicker();
+}
+
+function renderLeague() {
+  const l = curLeague(); if (!l) return;
+  const wk = tally(l, weekKeys(week)), td = tally(l, [today]);
+  const main = isDaily(l) ? td : wk, me = main.find(r => r.id === myId);
+  $('lname').textContent = l.name;
+  $('lmeta').textContent = isDaily(l) ? `${dayName(today)} · daily winner` : `${dayName(today)} · Week of ${shortD(week)}`;
+  const played = l.games.filter(g => days[myId]?.[today]?.results?.[g]).length;
+  $('kpis').innerHTML = `<div class="kpi"><b>${ord(rankOf(main, myId))}</b><span>${isDaily(l) ? 'today' : 'this week'}</span></div><div class="kpi"><b>${me?.tot || 0}</b><span>${isDaily(l) ? "today's points" : 'week points'}</span></div><div class="kpi"><b>${played}/${l.games.length}</b><span>played today</span></div>`;
+  renderPlay(l); renderDone(l, td); if (!document.activeElement?.dataset?.cm) renderFeed(l); (isDaily(l) ? renderDailyStandings : renderStandings)(l, wk); $('t-standings').insertAdjacentHTML('beforeend', recordsHTML(l)); renderScoreboard(l, td);
+  if (!['rn'].includes(document.activeElement?.id) && !document.activeElement?.dataset?.smu) renderMembers(l);
+}
+
+function renderPlay(l) {
+  const mine = days[myId]?.[today]?.results || {};
+  const el = $('cards');
+  for (const g of gamesOf(l)) {
+    let c = el.querySelector(`[data-g="${g.id}"]`);
+    if (!c) {
+      c = document.createElement('div'); c.className = 'gcard'; c.dataset.g = g.id;
+      c.innerHTML = `<div class="gtop">${icon(g.id, l)}<div><div class="nm">${esc(g.name)}</div><div class="st"></div></div><div class="slot"></div></div>
+        <div class="pastebox" hidden><textarea id="ta-${g.id}" placeholder="Paste your ${esc(g.name)} share here"></textarea><div class="out"></div></div>`;
+      c.querySelector('textarea').addEventListener('input', e => {
+        const t = e.target.value.trim(), L = curLeague(), info = gameInfo(L, g.id);
+        pend[g.id] = !t ? null : info?.custom ? parseCustom(t, info) : parseShare(t, today);
+        if (pend[g.id]?.ok && pend[g.id].game === g.id) lockIn(g.id); else renderPlay(L);
+      });
+      el.appendChild(c);
+    }
+    const r = mine[g.id];
+    c.classList.toggle('done', !!r);
+    c.querySelector('.st').textContent = r ? 'Locked in' : g.custom ? 'Honor system: we can only read the score' : 'Not played yet';
+    const slot = c.querySelector('.slot');
+    const want = r ? `<div class="score"><b>${esc(r.label)}</b><span>${lp(l, g.id, r)} pts${multOf(l, g.id) !== 1 ? ` (${multOf(l, g.id)}×)` : ''}</span></div>`
+      : `<div class="acts"><a class="btn sm ghost" href="${g.url}" target="_blank" rel="noopener">Play ↗</a><button class="btn sm" data-paste="${g.id}">${open[g.id] ? 'Close' : 'Paste'}</button></div>`;
+    if (slot.innerHTML !== want) slot.innerHTML = want;
+    const box = c.querySelector('.pastebox');
+    box.hidden = !!r || !open[g.id];
+    const p = pend[g.id], out = c.querySelector('.out');
+    let html = '';
+    if (p && !p.ok) html = `<div class="res bad">${esc(p.error)}</div>`;
+    else if (p && p.game !== g.id) html = `<div class="res bad">That looks like ${esc(GAME[p.game]?.name || 'another game')}, not ${esc(g.name)}. ${l.games.includes(p.game) ? 'Paste it on its own card.' : "It isn't one of this league's games."}</div>`;
+    else if (p) html = `<div class="res"><span><span class="big">${esc(p.label)}</span> · checking and locking in…</span></div>`;
+    if (out.innerHTML !== html) out.innerHTML = html;
+  }
+  for (const c of [...el.children]) if (!l.games.includes(c.dataset.g)) c.remove();
+}
+
+function renderStandings(l, wk) {
+  const lw = tally(l, weekKeys(lastWeek)).filter(r => r.tot > 0);
+  const top = lw.length ? lw.filter(r => r.tot === lw[0].tot) : [];
+  const sunday = addDays(week, 6);
+  const td = tally(l, [today]);
+  $('t-standings').innerHTML = (top.length ? `<div class="champ"><div class="small">Champion, week of ${esc(shortD(lastWeek))}</div><div class="big">${top.map(r => esc(nm(r.id))).join(' & ')}</div><div class="small">${top[0].tot} points</div></div>` : '') +
+    `<table><thead><tr><th class="pos">#</th><th>Player</th><th class="n">Today</th><th class="n">Week</th></tr></thead><tbody>${
+      wk.map(r => `<tr class="${r.id === myId ? 'me' : ''}"><td class="pos">${rankOf(wk, r.id)}</td><td>${esc(nm(r.id))}<span class="sub">${streakOf(players[r.id])} day streak</span></td><td class="n">${td.find(x => x.id === r.id)?.tot || 0}</td><td class="n"><b>${r.tot}</b></td></tr>`).join('')
+    }</tbody></table><p class="small">${today === sunday ? 'Last day of the week. The champion is crowned tonight at midnight.' : `The champion is crowned when Sunday, ${esc(shortD(sunday))} ends.`}</p>`;
+}
+
+function renderDailyStandings(l) {
+  const past = weekKeys(week).filter(k => k < today), wins = {};
+  let yWin = null;
+  for (const k of past) {
+    const rows = tally(l, [k]).filter(r => r.tot > 0); if (!rows.length) continue;
+    const top = rows.filter(r => r.tot === rows[0].tot);
+    for (const r of top) wins[r.id] = (wins[r.id] || 0) + 1;
+    if (k === addDays(today, -1)) yWin = top;
+  }
+  if (!yWin) { const rows = tally(l, [addDays(today, -1)]).filter(r => r.tot > 0); if (rows.length) yWin = rows.filter(r => r.tot === rows[0].tot); }
+  const td = tally(l, [today]);
+  $('t-standings').innerHTML = (yWin ? `<div class="champ"><div class="small">Yesterday's winner</div><div class="big">${yWin.map(r => esc(nm(r.id))).join(' & ')}</div><div class="small">${yWin[0].tot} points</div></div>` : '') +
+    `<table><thead><tr><th class="pos">#</th><th>Player</th><th class="n">Wins this week</th><th class="n">Today</th></tr></thead><tbody>${
+      td.map(r => `<tr class="${r.id === myId ? 'me' : ''}"><td class="pos">${rankOf(td, r.id)}</td><td>${esc(nm(r.id))}<span class="sub">${streakOf(players[r.id])} day streak</span></td><td class="n">${wins[r.id] || 0}</td><td class="n"><b>${r.tot}</b></td></tr>`).join('')
+    }</tbody></table><p class="small">Today's winner is crowned at midnight.</p>`;
+}
+
+function renderScoreboard(l, td) {
+  $('t-scoreboard').innerHTML = gamesOf(l).map(g => {
+    const rows = td.filter(r => r.per[g.id]).sort((a, b) => a.per[g.id][0].rank - b.per[g.id][0].rank);
+    const waiting = td.filter(r => !r.per[g.id]).map(r => esc(nm(r.id)));
+    return `<div class="gcard"><div class="gtop">${icon(g.id, l)}<div class="nm">${esc(g.name)}${multOf(l, g.id) !== 1 ? ` <span class="small">${multOf(l, g.id)}×</span>` : ''}</div></div>
+      ${rows.length ? `<table><tbody>${rows.map((r, i) => `<tr class="${r.id === myId ? 'me' : ''}"><td class="pos">${i + 1}</td><td>${esc(nm(r.id))}</td><td class="n">${esc(r.per[g.id][0].label)}</td><td class="n">${lp(l, g.id, r.per[g.id][0])} pts</td></tr>`).join('')}</tbody></table>` : '<div class="small">No scores yet today.</div>'}
+      ${waiting.length && rows.length ? `<div class="small">Still to play: ${waiting.join(', ')}</div>` : ''}</div>`;
+  }).join('');
+}
+
+function renderMembers(l) {
+  $('t-members').innerHTML = `<h2 style="margin-top:0">Invite friends</h2><div class="code">${esc(l.code)}</div>
+    <div class="stack" style="margin-top:12px"><button class="btn full" data-copy="${esc(l.code)}">Copy invite message</button></div>
+    <h2>Games in this league</h2><div class="stack">${gamesOf(l).map(g => `<div class="gtop">${icon(g.id, l)}<div class="nm">${esc(g.name)}</div><div class="score">${l.owner === myId ? `<select data-smu="${g.id}" aria-label="${esc(g.name)} points worth">${MULTS.map(x => `<option value="${x}"${multOf(l, g.id) == x ? ' selected' : ''}>${x}×</option>`).join('')}</select>` : `<b>${multOf(l, g.id)}×</b>`}</div></div>`).join('')}</div>
+    <h2>Winner</h2>${l.owner === myId ? `<div class="seg"><button class="btn ghost" data-sper="week" aria-pressed="${!isDaily(l)}">Every week</button><button class="btn ghost" data-sper="day" aria-pressed="${isDaily(l)}">Every day</button></div><p class="small">As commissioner you can change how much each game is worth and how often a winner is crowned. Changes apply to the whole current week.</p>` : `<p>${isDaily(l) ? 'A winner is crowned every day.' : 'A champion is crowned every week (Monday to Sunday).'}</p>`}
+    <h2>Players</h2><ul class="plain">${membersOf(l.code).map(id => `<li><span>${esc(nm(id))}${id === l.owner ? ' <span class="small">· commissioner</span>' : ''}</span><span class="small">${streakOf(players[id])} day streak</span></li>`).join('')}</ul>
+    <h2>Your name</h2><div class="row"><input type="text" id="rn" maxlength="24" value="${esc(players[myId]?.name || '')}"><button class="btn sm ghost" id="rename">Save</button></div><p class="msg" id="rnmsg"></p>
+    <div style="margin-top:28px"><button class="btn ghost full" data-leave="${esc(l.code)}">Leave this league</button></div>`;
+}
+
+// ---- spoilers, feed, done, share, records
+const iPlayed = (g, k) => !!days[myId]?.[k]?.results?.[g];
+const REACTS = ['🔥', '😂', '😮', '👏', '💀'];
+const ago = t => { const s = (Date.now() - t) / 1000; return s < 60 ? 'just now' : s < 3600 ? Math.floor(s / 60) + 'm ago' : s < 86400 ? Math.floor(s / 3600) + 'h ago' : Math.floor(s / 86400) + 'd ago'; };
+const fkey = (id, k, g) => `${id}~${k}~${g}`;
+function gridHTML(g, k, r) {
+  if (!r.grid) return '';
+  if (k === today && !iPlayed(g, k)) return `<div class="hid">Play ${esc(gameInfo(curLeague(), g)?.name || 'it')} to see their grid</div>`;
+  return `<pre class="grid">${esc(r.grid)}</pre>`;
+}
+function socialIndex() {
+  const reacts = {}, notes = {};
+  for (const r of social.reacts) (reacts[fkey(r.target, r.date, r.game)] = reacts[fkey(r.target, r.date, r.game)] || {})[r.reactor] = r.emoji;
+  for (const c of social.notes) (notes[fkey(c.target, c.date, c.game)] = notes[fkey(c.target, c.date, c.game)] || []).push({uid:c.author, at:Date.parse(c.at), t:c.body});
+  return {reacts, notes};
+}
+function renderFeed(l) {
+  const mem = membersOf(l.code), since = addDays(today, -6), items = [];
+  for (const id of mem) for (const [k, d] of Object.entries(days[id] || {})) if (k >= since) for (const g of l.games) { const r = d.results?.[g]; if (r) items.push({id, k, g, r}); }
+  items.sort((a, b) => (b.r.at || 0) - (a.r.at || 0));
+  const {reacts, notes} = socialIndex();
+  $('t-feed').innerHTML = items.slice(0, 60).map(({id, k, g, r}) => {
+    const key = fkey(id, k, g), rx = reacts[key] || {}, counts = {};
+    for (const e of Object.values(rx)) counts[e] = (counts[e] || 0) + 1;
+    const ns = (notes[key] || []).sort((a, b) => a.at - b.at);
+    return `<div class="post"><div class="gtop">${icon(g, l)}<div><div><b>${esc(nm(id))}</b> · ${esc(gameInfo(l, g)?.name)} <b>${esc(r.label)}</b></div><div class="small">${lp(l, g, r)} pts · ${r.at ? ago(r.at) : esc(shortD(k))}</div></div></div>
+      ${gridHTML(g, k, r)}
+      <div class="rx">${REACTS.map(e => `<button class="rb${rx[myId] === e ? ' on' : ''}" data-rx="${esc(key)}" data-e="${e}" aria-label="React ${e}">${e}${counts[e] ? ` <span>${counts[e]}</span>` : ''}</button>`).join('')}</div>
+      ${ns.map(n => `<div class="cmt"><b>${esc(nm(n.uid))}</b> ${esc(n.t)}</div>`).join('')}
+      <input type="text" class="cin" maxlength="140" placeholder="Add a comment" data-cm="${esc(key)}" enterkeyhint="send"></div>`;
+  }).join('') || '<p class="small">Nothing yet. Scores show up here as people play.</p>';
+}
+async function react(key, e) {
+  const [target, date, game] = key.split('~');
+  const mine = social.reacts.find(r => r.reactor === myId && r.target === target && r.date === date && r.game === game);
+  try {
+    if (mine?.emoji === e) { const {error} = await sb.from('reactions').delete().match({reactor:myId, target, date, game}); if (error) throw error; }
+    else { const {error} = await sb.from('reactions').upsert({reactor:myId, target, date, game, emoji:e}); if (error) throw error; }
+    await load();
+  } catch (er) { setStatus(writeErr(er)); }
+}
+async function comment(key, t) {
+  t = t.trim().slice(0, 140); if (!t) return;
+  const [target, date, game] = key.split('~');
+  try { const {error} = await sb.from('comments').insert({author:myId, target, date, game, body:t}); if (error) throw error; await load(); } catch (er) { setStatus(writeErr(er)); }
+}
+function renderDone(l, td) {
+  const mine = days[myId]?.[today]?.results || {}, done = l.games.every(g => mine[g]);
+  const n = l.games.filter(g => mine[g]).length;
+  const me = td.find(r => r.id === myId);
+  const html = !done ? (n ? `<p class="small">${n} of ${l.games.length} played. Keep going.</p>` : '') :
+    `<div class="donecard"><div class="big">You're done for today</div><div>${me?.tot || 0} points · ${ord(rankOf(td, myId))} today</div>
+     <button class="btn full" data-share="1" style="margin-top:12px">Share today's results</button>
+     <h2>Everyone's grids</h2>${gamesOf(l).map(g => `<div class="gg"><div class="gtop">${icon(g.id, l)}<b>${esc(g.name)}</b></div><div class="ggrid">${
+       td.filter(r => r.per[g.id]).map(r => `<div class="gcell"><div class="small"><b>${esc(nm(r.id))}</b> ${esc(r.per[g.id][0].label)}</div>${gridHTML(g.id, today, r.per[g.id][0])}</div>`).join('') || '<span class="small">Nobody else yet.</span>'}</div></div>`).join('')}</div>`;
+  if ($('donebox').dataset.h !== html) { $('donebox').innerHTML = html; $('donebox').dataset.h = html; }
+}
+async function shareToday(btn) {
+  const l = curLeague(); if (!l) return;
+  const td = tally(l, [today]).filter(r => r.tot > 0), medal = ['🥇', '🥈', '🥉'];
+  const mine = days[myId]?.[today]?.results || {};
+  const txt = [`Dailies · ${l.name} · ${dayName(today)}`, ...td.map((r, i) => `${medal[i] || (i + 1) + '.'} ${nm(r.id)} ${r.tot}`),
+    gamesOf(l).filter(g => mine[g.id]).map(g => `${g.name} ${mine[g.id].label}`).join(' · '), `Play with us: ${INVITE_URL}#join-${l.code}`].filter(Boolean).join('\n');
+  try { await navigator.clipboard.writeText(txt); btn.textContent = 'Copied. Paste it in the group chat'; } catch { btn.textContent = "Couldn't copy"; }
+}
+function badgesOf(l, id) {
+  const out = [], p = players[id] || {}, dd = days[id] || {};
+  if (streakOf(p) >= 7) out.push('🔥 On fire');
+  let w2 = 0, deep = 0, flaw = 0, perfect = 0;
+  for (const d of Object.values(dd)) { const r = d.results || {};
+    if (r.wordle && r.wordle.rank <= 2) w2++;
+    if (r.krillion && -r.krillion.rank >= 400) deep++;
+    if (r.connections && r.connections.rank === 0) flaw++;
+    if (l.games.length > 1 && l.games.every(g => r[g]?.pts === 100)) perfect++; }
+  if (w2) out.push('🎯 Wordle in 2' + (w2 > 1 ? ' ×' + w2 : ''));
+  if (deep) out.push('🦐 Deep diver');
+  if (flaw) out.push('✨ Flawless');
+  if (perfect) out.push('💯 Perfect day');
+  const t = titlesOf(l)[id]; if (t) out.push('🏆 Champion' + (t > 1 ? ' ×' + t : ''));
+  return out;
+}
+function titlesOf(l) {
+  const t = {};
+  for (let i = 1; i <= 11; i++) { const w = addDays(week, -7 * i), rows = tally(l, weekKeys(w)).filter(r => r.tot > 0);
+    if (rows.length) for (const r of rows.filter(r => r.tot === rows[0].tot)) t[r.id] = (t[r.id] || 0) + 1; }
+  return t;
+}
+function recordsHTML(l) {
+  const mem = membersOf(l.code); if (!mem.length) return '';
+  let bestDay = null;
+  for (const id of mem) for (const k of Object.keys(days[id] || {})) { const r = tally({...l, code:l.code}, [k]).find(x => x.id === id); if (r && (!bestDay || r.tot > bestDay.tot)) bestDay = {id, k, tot:r.tot}; }
+  const streak = mem.map(id => ({id, v:players[id]?.best || 0})).sort((a, b) => b.v - a.v)[0];
+  const titles = Object.entries(titlesOf(l)).sort((a, b) => b[1] - a[1])[0];
+  const rec = [
+    streak?.v ? ['Longest streak', `${nm(streak.id)} · ${streak.v} ${streak.v === 1 ? 'day' : 'days'}`] : null,
+    bestDay?.tot ? ['Best single day', `${nm(bestDay.id)} · ${bestDay.tot} pts on ${shortD(bestDay.k)}`] : null,
+    titles ? ['Most titles', `${nm(titles[0])} · ${titles[1]}`] : null].filter(Boolean);
+  const badges = mem.map(id => [id, badgesOf(l, id)]).filter(x => x[1].length);
+  return `<h2>League records</h2>${rec.length ? `<ul class="plain">${rec.map(([a, b]) => `<li><span>${esc(a)}</span><b>${esc(b)}</b></li>`).join('')}</ul>` : '<p class="small">Records show up once people start playing.</p>'}
+    ${badges.length ? `<h2>Badges</h2><ul class="plain">${badges.map(([id, b]) => `<li><span>${esc(nm(id))}</span><span>${b.map(x => `<span class="tag">${esc(x)}</span>`).join(' ')}</span></li>`).join('')}</ul>` : ''}`;
+}
+
+function render() {
+  renderWho(); renderPicker(); renderHome();
+  if (curLeague()) renderLeague();
+  route();
+}
+
+// ---- Supabase data layer: builds the same in-memory shapes the views use
+let sb = null, loading = false, again = false;
+async function load() {
+  if (!sb || !myId) return;
+  if (loading) { again = true; return; }
+  loading = true;
+  try {
+    const since = addDays(week, -77), sinceSocial = addDays(today, -8);
+    const q = await Promise.all([
+      sb.from('profiles').select('*'), sb.from('leagues').select('*'), sb.from('members').select('league,player'),
+      sb.from('results').select('*').gte('date', since).limit(5000),
+      sb.from('reactions').select('*').gte('date', sinceSocial).limit(5000), sb.from('comments').select('*').gte('date', sinceSocial).order('at').limit(2000)]);
+    const err = q.find(x => x.error); if (err) throw err.error;
+    const [pr, lg, mb, rs, rx, cm] = q.map(x => x.data);
+    const P = {};
+    for (const p of pr) P[p.id] = {name:p.name, tz:p.tz, streak:p.streak, best:p.best, lastDate:p.last_date || '', joined:p.joined, leagues:[], owned:{}};
+    for (const l of lg) if (P[l.owner]) P[l.owner].owned[l.code] = {name:l.name, games:l.games, mult:l.mult || {}, custom:l.custom || {}, period:l.period, created:l.created};
+    for (const x of mb) P[x.player]?.leagues.push(x.league);
+    const D = {};
+    for (const r of rs) { const d = ((D[r.player] = D[r.player] || {})[r.date] = D[r.player][r.date] || {date:r.date, results:{}}); d.results[r.game] = {label:r.label, pts:r.pts, rank:+r.rank, num:r.num, grid:r.grid, solved:r.solved, at:Date.parse(r.at)}; }
+    players = P; days = D; social = {reacts:rx, notes:cm}; loaded = true; setStatus('');
+  } catch (e) { console.warn(e); setStatus("Couldn't load Dailies. Check your connection; it will retry."); }
+  loading = false; render();
+  if (again) { again = false; load(); }
+}
+let reloadT = null;
+const soon = () => { clearTimeout(reloadT); reloadT = setTimeout(load, 400); };
+
+function genCode() { const a = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789', taken = allLeagues(); let c; do { c = Array.from(crypto.getRandomValues(new Uint8Array(6)), b => a[b % a.length]).join(''); } while (taken[c]); return c; }
+function writeErr(e) {
+  console.warn(e);
+  if (e?.code === '23505') return 'That was already saved.';
+  if (e?.code === '23514') return "That doesn't look like today's puzzle.";
+  return 'Could not save just now. Try again in a moment.';
+}
+
+async function ensureMe(nameId, ageId, msgEl) {
+  if (players[myId]) return true;
+  const name = $(nameId).value.trim().slice(0, 24);
+  if (!name) { msgEl.textContent = 'Type your name.'; return false; }
+  if (!$(ageId).checked) { msgEl.textContent = 'Please confirm you are 13 or older.'; return false; }
+  const {error} = await sb.from('profiles').upsert({id:myId, name, tz:tz()}); if (error) throw error;
+  players[myId] = {name, leagues:[], owned:{}, streak:0, best:0, lastDate:''};
+  return true;
+}
+
+async function makeLeague() {
+  const msg = $('mkmsg'); msg.textContent = '';
+  const name = $('lgname').value.trim().slice(0, 30);
+  const games = Object.keys(build.on).filter(id => build.on[id] && (GAME[id] || build.custom[id]));
+  const mult = Object.fromEntries(games.map(id => [id, +(build.mult[id] ?? 1)]));
+  const custom = Object.fromEntries(games.filter(id => build.custom[id]).map(id => [id, build.custom[id]]));
+  if (!name) { msg.textContent = 'Give your league a name.'; return; }
+  if (!games.length) { msg.textContent = 'Pick at least one game.'; return; }
+  $('mklg').disabled = true;
+  try {
+    if (await ensureMe('nm1', 'age1', msg)) {
+      const code = genCode();
+      let r = await sb.from('leagues').insert({code, name, owner:myId, games, mult, custom, period, created:today}); if (r.error) throw r.error;
+      r = await sb.from('members').insert({league:code, player:myId}); if (r.error) throw r.error;
+      await load();
+      setCur(code); lastInvite = code; $('lgname').value = ''; build = null; period = 'week'; $('lgpick').dataset.h = '';
+      $('invh').textContent = `${name} is ready`; $('invcode').textContent = code;
+      location.hash = '#invite';
+    }
+  } catch (e) { msg.textContent = writeErr(e); }
+  $('mklg').disabled = false;
+}
+
+async function joinLeague() {
+  const msg = $('joinmsg'); msg.textContent = '';
+  const c = ($('jc').value.trim() || joinCode || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+  if (c.length !== 6) { msg.textContent = 'League codes are 6 letters and numbers.'; return; }
+  const l = allLeagues()[c];
+  if (!l) { msg.textContent = 'No league has that code. Check it and try again.'; return; }
+  try {
+    if (!(await ensureMe('nm2', 'age2', msg))) return;
+    const mine = players[myId].leagues || [];
+    if (!mine.includes(c)) { const {error} = await sb.from('members').insert({league:c, player:myId}); if (error && error.code !== '23505') throw error; await load(); }
+    setCur(c); $('jc').value = ''; joinCode = null; location.hash = '#play';
+  } catch (e) { msg.textContent = writeErr(e); }
+}
+
+async function lockIn(gid) {
+  const r = pend[gid]; if (!r?.ok || r.game !== gid || busy[gid] || days[myId]?.[today]?.results?.[gid]) return;
+  if (keyOf(new Date()) !== today) { rollover(); return; }
+  busy[gid] = true; render();
+  try {
+    const {error} = await sb.from('results').insert({player:myId, date:today, game:gid, label:r.label, pts:r.pts, rank:r.rank, num:r.num == null ? null : String(r.num), grid:r.grid || '', solved:!!r.solved});
+    if (error) throw error.code === '23505' ? {code:'dup'} : error;
+    const p = players[myId];
+    if (p.lastDate !== today) { const streak = p.lastDate === addDays(today, -1) ? (p.streak || 0) + 1 : 1; await sb.from('profiles').update({streak, best:Math.max(p.best || 0, streak), last_date:today}).eq('id', myId); }
+    await load();
+    pend[gid] = null; open[gid] = false; const ta = $('ta-' + gid); if (ta) ta.value = '';
+    nextUp = true;
+  } catch (e) { pend[gid] = {ok:false, error: e?.code === 'dup' ? 'Already locked in today.' : writeErr(e)}; }
+  busy[gid] = false; render();
+  if (nextUp) { nextUp = false; goNext(gid); }
+}
+let nextUp = false;
+function goNext(just) {
+  const l = curLeague(); if (!l) return;
+  const mine = days[myId]?.[today]?.results || {};
+  const g = l.games.find(x => !mine[x] && x !== just);
+  if (!g) { $('donebox').scrollIntoView({behavior:'smooth', block:'start'}); return; }
+  open[g] = true; render();
+  const c = document.querySelector(`[data-g="${g}"]`); c?.scrollIntoView({behavior:'smooth', block:'center'});
+  setTimeout(() => $('ta-' + g)?.focus({preventScroll:true}), 350);
+}
+
+async function copyInvite(c, btn) {
+  const l = allLeagues()[c]; if (!l) return;
+  const txt = `Join my Dailies league "${l.name}" (${gamesOf(l).map(g => g.name).join(', ')}): ${INVITE_URL}#join-${c}`;
+  try { await navigator.clipboard.writeText(txt); btn.textContent = 'Copied'; } catch { btn.textContent = 'Code: ' + c; }
+}
+
+function rollover() {
+  const now = keyOf(new Date()); if (now === today) return;
+  today = now; week = mondayOf(today); lastWeek = addDays(week, -7);
+  pend = {}; load();
+}
+setInterval(rollover, 30000);
+document.addEventListener('visibilitychange', rollover);
+
+document.addEventListener('change', async e => {
+  const t = e.target;
+  if (t.dataset.pk) { build.on[t.dataset.pk] = t.checked; renderPicker(); }
+  else if (t.dataset.mu) { build.mult[t.dataset.mu] = +t.value; }
+  else if (t.dataset.smu) { const l = curLeague(); try { const {error} = await sb.from('leagues').update({mult:{...l.mult, [t.dataset.smu]:+t.value}}).eq('code', l.code); if (error) throw error; await load(); } catch (er) { setStatus(writeErr(er)); } }
+});
+document.addEventListener('keydown', e => {
+  const t = e.target; if (e.key !== 'Enter' || !t.dataset?.cm) return;
+  e.preventDefault(); const v = t.value; t.value = ''; t.blur(); comment(t.dataset.cm, v);
+});
+document.addEventListener('click', async e => {
+  const a = e.target.closest('[data-lg]'); if (a) setCur(a.dataset.lg);
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.rx) { react(b.dataset.rx, b.dataset.e); return; }
+  if (b.dataset.share) { shareToday(b); return; }
+  if (b.dataset.per) { period = b.dataset.per; renderPicker(); }
+  else if (b.dataset.sper) { const l = curLeague(); try { const {error} = await sb.from('leagues').update({period:b.dataset.sper}).eq('code', l.code); if (error) throw error; await load(); } catch (er) { setStatus(writeErr(er)); } }
+  else if (b.id === 'more') { $('morebox').hidden = !$('morebox').hidden; if (!$('morebox').hidden) $('cname').focus(); }
+  else if (b.id === 'cadd') addCustom();
+  else if (b.dataset.paste) { const g = b.dataset.paste; open[g] = !open[g]; render(); if (open[g]) $('ta-' + g)?.focus(); }
+  else if (b.dataset.lock) lockIn(b.dataset.lock);
+  else if (b.dataset.copy) copyInvite(b.dataset.copy, b);
+  else if (b.dataset.leave) { try { const {error} = await sb.from('members').delete().match({league:b.dataset.leave, player:myId}); if (error) throw error; await load(); location.hash = '#home'; } catch (er) { alertMsg(er); } }
+  else if (b.id === 'rename') { const name = $('rn').value.trim().slice(0, 24); if (name) try { const {error} = await sb.from('profiles').update({name}).eq('id', myId); if (error) throw error; $('rnmsg').textContent = 'Saved.'; await load(); } catch (er) { $('rnmsg').textContent = writeErr(er); } }
+  else if (b.id === 'signout') { await sb.auth.signOut(); location.hash = ''; location.reload(); }
+  else if (b.id === 'authgo') doAuth();
+  else if (b.dataset.mode) { authMode = b.dataset.mode; renderAuth(); }
+});
+function alertMsg(er) { setStatus(writeErr(er)); }
+$('mklg').onclick = makeLeague;
+$('join').onclick = joinLeague;
+$('invcopy').onclick = e => copyInvite(lastInvite, e.target);
+render();
+
+// ---- sign in
+let authMode = 'up';
+function renderAuth() {
+  for (const b of document.querySelectorAll('[data-mode]')) b.setAttribute('aria-pressed', b.dataset.mode === authMode);
+  $("upfields").hidden = authMode !== "up"; $("agerow").hidden = authMode !== "up";
+  $('authgo').textContent = authMode === 'up' ? 'Create account' : 'Sign in';
+  $('pw').autocomplete = authMode === 'up' ? 'new-password' : 'current-password';
+}
+async function doAuth() {
+  const msg = $('authmsg'); msg.textContent = '';
+  const email = $('em').value.trim(), password = $('pw').value;
+  if (!/^\S+@\S+\.\S+$/.test(email)) { msg.textContent = 'Type your email.'; return; }
+  if (password.length < 8) { msg.textContent = 'Passwords need at least 8 characters.'; return; }
+  $('authgo').disabled = true;
+  try {
+    if (authMode === 'up') {
+      const name = $('nm0').value.trim().slice(0, 24);
+      if (!name) { msg.textContent = 'Type your name.'; return; }
+      if (!$('age0').checked) { msg.textContent = 'Please confirm you are 13 or older.'; return; }
+      const {data, error} = await sb.auth.signUp({email, password, options:{emailRedirectTo:INVITE_URL, data:{name}}});
+      if (error) throw error;
+      if (!data.session) { msg.textContent = 'Check your email and tap the link to finish signing up, then sign in here.'; return; }
+      await afterAuth(data.session, name);
+    } else {
+      const {data, error} = await sb.auth.signInWithPassword({email, password});
+      if (error) throw error;
+      await afterAuth(data.session);
+    }
+  } catch (e) { msg.textContent = /invalid login/i.test(e.message || '') ? 'Wrong email or password.' : /already registered/i.test(e.message || '') ? 'That email already has an account. Tap Sign in.' : (e.message || 'Something went wrong.'); }
+  finally { $('authgo').disabled = false; }
+}
+async function afterAuth(session, name) {
+  myId = session.user.id;
+  name = name || session.user.user_metadata?.name;
+  await load();
+  if (!players[myId] && name) { await sb.from('profiles').upsert({id:myId, name:String(name).slice(0, 24), tz:tz()}); await load(); }
+  let j = null; try { j = sessionStorage.getItem('dl-join'); sessionStorage.removeItem('dl-join'); } catch {}
+  if (j) location.hash = '#' + j; else render();
+}
+
+(async () => {
+  renderAuth();
+  if (!window.supabase) { setStatus("Couldn't load. Check your connection and reload."); return; }
+  sb = window.supabase.createClient(SB_URL, SB_KEY);
+  const {data:{session}} = await sb.auth.getSession();
+  setStatus('');
+  if (session) await afterAuth(session); else render();
+  sb.auth.onAuthStateChange((ev, s) => { if (ev === 'SIGNED_IN' && s && !myId) afterAuth(s); });
+  sb.channel('dailies').on('postgres_changes', {event:'*', schema:'public'}, soon).subscribe();
+  setInterval(load, 60000);
+})();
+}
+
+</script>
+</body>
+</html>
