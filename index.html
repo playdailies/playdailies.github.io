@@ -244,6 +244,25 @@ body:has(#foot:not([hidden])) main{padding-bottom:96px}
 .zoo{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:10px 0 18px}
 .zoo button{all:unset;cursor:pointer;display:grid;justify-items:center;gap:6px;padding:10px 4px;border-radius:14px;border:1.5px solid transparent;background:var(--card);font-size:13px}
 .zoo button[aria-pressed=true]{border-color:var(--acc);background:rgba(255,204,77,.08)}.zoo button:focus-visible{outline:2px solid #4c8dff}
+.fold{border:1px solid var(--line);background:var(--card);border-radius:14px;margin-bottom:10px;overflow:hidden}
+.fold summary{list-style:none;display:flex;align-items:center;gap:12px;padding:14px 16px;cursor:pointer}.fold summary::-webkit-details-marker{display:none}
+.fold summary:focus-visible{outline:2px solid #4c8dff;outline-offset:-2px}
+.fold .ft{font-weight:600}.fold .fv{margin-left:auto;text-align:right}.fold .fv b{display:block;font:700 17px/1.1 'Space Mono',monospace;color:var(--acc)}.fold .fv small{font-size:12px;color:var(--mut)}
+.fold .chev{color:var(--mut);font-size:20px;transition:transform .25s}.fold[open] .chev{transform:rotate(90deg)}
+.fold .fb{padding:0 16px 16px}.fold[open] .fb{animation:enter .3s ease both}
+[data-cnt]{display:inline-block;transform-origin:center;will-change:transform}
+.lv2,.lv3{color:#ffcc4d!important;text-shadow:0 0 12px rgba(255,204,77,.7)}.lv3{text-shadow:0 0 18px rgba(255,170,60,.95),0 0 4px #fff}
+.spark{position:fixed;width:6px;height:6px;z-index:50;pointer-events:none;image-rendering:pixelated}
+.lb{position:relative}.lb.climb{background:#1b1638;box-shadow:0 10px 28px rgba(0,0,0,.55),0 0 0 1px rgba(255,204,77,.35)}.lb.climb .rk{color:#8ff0c0;animation:rkpop .6s ease .9s both}
+.gcard.just{animation:just 1.2s ease}
+@keyframes just{0%{box-shadow:0 0 0 0 rgba(143,240,192,.6)}40%{box-shadow:0 0 0 8px rgba(143,240,192,0)}100%{box-shadow:none}}
+@keyframes rkpop{0%{transform:scale(1)}50%{transform:scale(1.5)}100%{transform:scale(1)}}
+@keyframes enter{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+main>section.enter{animation:enter .35s ease both}
+.streak2.lit .flm{animation:flamepop .7s ease}
+@keyframes flamepop{0%{transform:scale(.6) rotate(-8deg)}60%{transform:scale(1.18) rotate(4deg)}100%{transform:none}}
+.zoo{grid-template-columns:repeat(auto-fill,minmax(78px,1fr))}
+@media (prefers-reduced-motion:reduce){main>section.enter,.fold[open] .fb,.gcard.just,.streak2.lit .flm,.lb.climb .rk{animation:none!important}}
 .optrow input{width:22px;height:22px;margin-left:auto;accent-color:#ffcc4d}.optrow .small{display:block}
 :root[data-style=deep]{color-scheme:dark;--bg:#0c0a1f;--ink:#efeaff;--mut:#9d95c9;--line:#2a2552;--card:#15122e;--acc:#ffcc4d;--ok:#8ff0c0;--bad:#ff8f8f}
 [data-style=deep] body{font-family:'Space Grotesk',system-ui,sans-serif;background:#0c0a1f}
@@ -826,7 +845,9 @@ function route() {
   $('newme').hidden = !!me; $('joinme').hidden = !!me; $('jcrow').hidden = !!(joinCode && (allLeagues()[joinCode] || previews[joinCode]) && v === 'join');
   show(LEAGUE_TABS.includes(v) ? 'league' : v, v);
 }
+let lastShown = '';
 function show(v, tab) {
+  if (v + tab !== lastShown) { lastShown = v + tab; const s = $('v-' + v); if (s && !calm) { s.classList.remove('enter'); void s.offsetWidth; s.classList.add('enter'); } }
   for (const s of ['auth', 'welcome', 'home', 'pick', 'me', 'options', 'new', 'invite', 'join', 'league', 'about']) $('v-' + s).hidden = s !== v;
   $('foot').hidden = !myId || v === 'auth';
   for (const a of document.querySelectorAll('.quick a')) a.toggleAttribute('aria-current', a.getAttribute('href') === '#' + v);
@@ -852,7 +873,7 @@ function renderHome() {
   const title = !gs.length ? "Today's games" : n === gs.length ? 'All done today' : lg.length && ln === lg.length ? 'League games done' : n ? 'Keep going' : "Today's games";
   const prog = lg.length ? `${ln} of ${lg.length} league ${lg.length === 1 ? 'game' : 'games'}${solo.length ? ` · ${sn} of ${solo.length} extra` : ''}` : `${n} of ${gs.length} played`;
   const score = gs.reduce((s, g) => s + (mine[g.id]?.pts || 0), 0);
-  $('hi').innerHTML = `<div class="hirow"><div><div class="small">${esc(dayName(today))}</div><h1>${title}</h1></div>${n ? `<div class="score2"><b>${score}</b><span>today's score</span></div>` : ''}</div>
+  $('hi').innerHTML = `<div class="hirow"><div><div class="small">${esc(dayName(today))}</div><h1>${title}</h1></div>${n ? `<div class="score2"><b data-cnt="score" data-v="${score}">${score}</b><span>today's score</span></div>` : ''}</div>
     <div class="small">${n === gs.length && gs.length ? 'See you tomorrow. ' : ''}New puzzles in <span class="cd">${untilMidnight()}</span></div>`;
   const lit = Object.keys(mine).length > 0, st = streakOf(p), wk = weekKeys(week);
   const sb = `<div class="streak2 gcard ${lit ? 'lit' : 'cold'}">${pix('flame', 40).replace('class="pix"', 'class="pix flm"')}<div class="num"><b>${st}</b><span>day streak</span></div>
@@ -906,10 +927,12 @@ function renderCards(el, list, mine, gs) {
       el.appendChild(c);
     }
     const r = mine[g.id];
-    c.classList.toggle('done', !!r);
+    if (r && !c.classList.contains('done') && c.dataset.seen) { c.classList.add('just'); setTimeout(() => c.classList.remove('just'), 1400); }
+    c.dataset.seen = 1; c.classList.toggle('done', !!r);
+    if (!r) CNT[today + ':card:' + g.id] = 0;
     c.querySelector('.st').textContent = r ? 'Locked in' : g.custom ? 'Honor system' : 'Not played yet';
     const slot = c.querySelector('.slot');
-    const want = r ? `<div class="score"><b>${esc(r.label)}</b><span>${r.pts} pts</span></div>`
+    const want = r ? `<div class="score"><b>${esc(r.label)}</b><span><span data-cnt="card:${esc(g.id)}" data-v="${r.pts}">${r.pts}</span> pts</span></div>`
       : `<div class="acts"><a class="btn sm ghost" href="${esc(g.url)}" target="_blank" rel="noopener" data-next="${esc(g.id)}" aria-label="Play ${esc(g.name)}"><span class="pt">Play </span>↗</a><button class="btn sm" data-paste="${g.id}">${open[g.id] ? 'Close' : 'Paste'}</button></div>`;
     if (slot.innerHTML !== want) slot.innerHTML = want;
     const lw = leaguesWith(g.id), cn = c.querySelector('.counted');
@@ -985,6 +1008,9 @@ function renderOptions() {
   if (document.activeElement?.id !== 'rn') $('rn').value = p.name || '';
 }
 
+const fold = {};
+document.addEventListener('toggle', e => { const d = e.target; if (d.dataset?.fold) fold[d.dataset.fold] = d.open; }, true);
+const folder = (key, icon, title, big, small, body) => `<details class="fold" data-fold="${key}"${fold[key] ? ' open' : ''}><summary>${pix(icon, 26)}<span class="ft">${title}</span><span class="fv"><b>${big}</b>${small ? `<small>${small}</small>` : ''}</span><span class="chev">›</span></summary><div class="fb">${body}</div></details>`;
 function renderMe() {
   const p = players[myId]; if (!p) return;
   const dd = days[myId] || {}, per = {};
@@ -995,18 +1021,27 @@ function renderMe() {
   const box = (v, t) => `<div><b>${esc(v)}</b><span>${esc(t)}</span></div>`;
   const rows = Object.entries(per).map(([g, s]) => ({g, s, info:infoOf(g)})).filter(x => x.info).sort((a, b) => b.s.n - a.s.n);
   const ls = myLeagues().map(l => ({l, s:statsOf(l, myId)}));
-  const tot = myTotals(), ti = tierOf(tot.best), nx = TIERS[ti + 1], gst = gameStreaks();
-  const meds = medalsOf(tot), earned = meds.filter(m => m.got).length;
-  $('mebox').innerHTML = `<div class="mehead">${av(myId, 84)}<div><div class="small">Your stats</div><h1 style="margin:0">${esc(p.name)}</h1>
+  const tot = myTotals(), ti = tierOf(tot.best), nx = TIERS[ti + 1], gst = gameStreaks(), st = streakOf(p);
+  const meds = medalsOf(tot), earned = meds.filter(m => m.got);
+  const wk = weekKeys(week);
+  const html = `<div class="mehead">${av(myId, 84)}<div><div class="small">Your stats</div><h1 style="margin:0">${esc(p.name)}</h1>
       <div class="tier"><b>${TIERS[ti].name}</b> · ${ANIMALS[animalOf(myId)].name}${nx ? ` · ${nx.at - tot.best} more ${nx.at - tot.best === 1 ? 'day' : 'days'} to ${nx.name}` : ' · max level'}</div>
       ${nx ? `<div class="tbar"><i style="width:${Math.min(100, Math.round((tot.best - TIERS[ti].at) / (nx.at - TIERS[ti].at) * 100))}%"></i></div>` : ''}</div></div>
-    <div class="streakcard"><span class="fire">🔥</span><div><b>${streakOf(p)}</b><span class="small">day streak · best ${tot.best}</span></div></div>
-    <h2>Last 14 days</h2><div class="heat">${heat}</div><div class="small">Each square is a day. Brighter means more games played.</div>
-    <div class="stats" style="margin-top:16px">${box(played, 'days played')}${box(logged, 'games logged')}${box(logged ? Math.round(sum / logged) : 0, 'average score')}${box(perfect, 'perfect games')}</div>
-    ${rows.length ? `<h2>By game</h2><table><thead><tr><th>Game</th><th class="n">Played</th><th class="n">Avg</th><th class="n">Best</th><th class="n">🔥 Streak</th></tr></thead><tbody>${rows.map(({g, s, info}) => `<tr><td>${esc(info.name)}</td><td class="n">${s.n}</td><td class="n">${Math.round(s.sum / s.n)}</td><td class="n"><b>${s.best}</b></td><td class="n">${gst[g]?.cur || 0}<span class="small"> / ${gst[g]?.best || 0}</span></td></tr>`).join('')}</tbody></table><p class="small">Streak shows current / best days in a row for each game.</p>` : '<p class="small">Play a game and your stats start here.</p>'}
-    <h2>Trophy room <span class="small">${earned} of ${meds.length}</span></h2>
-    ${MEDALS.map(m => `<div class="small" style="margin:14px 0 6px">${m.g}</div><div class="medals">${meds.filter(x => x.v === m.v).map(x => `<div class="medal${x.got ? ' got' : ''}">${pix(x.icon, 30)}<div><b>${esc(x.name)}</b><span>${x.got ? `${x.need} ${UNITS[x.v][x.need === 1 ? 0 : 1]}` : `${Math.min(x.have, x.need)} / ${x.need} ${UNITS[x.v][1]}`}</span>${x.got ? '' : `<div class="tbar"><i style="width:${Math.round(Math.min(1, x.have / x.need) * 100)}%"></i></div>`}</div></div>`).join('')}</div>`).join('')}
-    ${ls.length ? `<h2>Trophy shelf</h2><ul class="plain">${ls.map(({l, s}) => `<li><a class="pl" href="#play" data-lg="${esc(l.code)}">${esc(l.name)}</a><span>🏆 ${s.seasons.length} · ${s.wins} daily ${s.wins === 1 ? 'win' : 'wins'}</span></li>`).join('')}</ul>` : ''}`;
+    <div class="folds">
+    ${folder('streak', 'flame', 'Streak', `${st} ${st === 1 ? 'day' : 'days'}`, `best ${tot.best}`,
+      `<div class="wk" style="margin:0 0 14px">${wk.map((k, i) => `<div>${'MTWTFSS'[i]}<i class="${Object.keys(dd[k]?.results || {}).length ? 'on' : ''}${k === today ? ' now' : ''}"></i></div>`).join('')}</div>
+       ${rows.length ? `<ul class="plain">${rows.map(({g, info}) => `<li><span>${esc(info.name)}</span><span>🔥 <b>${gst[g]?.cur || 0}</b> <span class="small">best ${gst[g]?.best || 0}</span></span></li>`).join('')}</ul>` : '<p class="small">Play a game to start a streak.</p>'}`)}
+    ${folder('trophies', 'trophy', 'Trophy room', `${earned.length} of ${meds.length}`, earned.length ? `latest: ${esc(earned[earned.length - 1].name)}` : 'none yet',
+      MEDALS.map(m => `<div class="small" style="margin:4px 0 6px">${m.g}</div><div class="medals" style="margin-bottom:10px">${meds.filter(x => x.v === m.v).map(x => `<div class="medal${x.got ? ' got' : ''}">${pix(x.icon, 30)}<div><b>${esc(x.name)}</b><span>${x.got ? `${x.need} ${UNITS[x.v][x.need === 1 ? 0 : 1]}` : `${Math.min(x.have, x.need)} / ${x.need} ${UNITS[x.v][1]}`}</span>${x.got ? '' : `<div class="tbar"><i style="width:${Math.round(Math.min(1, x.have / x.need) * 100)}%"></i></div>`}</div></div>`).join('')}</div>`).join(''))}
+    ${folder('activity', 'star', 'Activity', `${played} ${played === 1 ? 'day' : 'days'}`, `${logged} games logged`,
+      `<div class="heat">${heat}</div><div class="small">Last 14 days. Brighter means more games played.</div>
+       <div class="stats" style="margin-top:12px">${box(played, 'days played')}${box(logged, 'games logged')}${box(logged ? Math.round(sum / logged) : 0, 'average score')}${box(perfect, 'perfect games')}</div>`)}
+    ${folder('games', 'rocket', 'By game', `${rows.length} ${rows.length === 1 ? 'game' : 'games'}`, rows[0] ? `most played: ${esc(rows[0].info.name)}` : '',
+      rows.length ? `<table><thead><tr><th>Game</th><th class="n">Played</th><th class="n">Avg</th><th class="n">Best</th></tr></thead><tbody>${rows.map(({s, info}) => `<tr><td>${esc(info.name)}</td><td class="n">${s.n}</td><td class="n">${Math.round(s.sum / s.n)}</td><td class="n"><b>${s.best}</b></td></tr>`).join('')}</tbody></table>` : '<p class="small">Play a game and your stats start here.</p>')}
+    ${ls.length ? folder('leagues', 'crown', 'Leagues', `${tot.wins} daily ${tot.wins === 1 ? 'win' : 'wins'}`, `${tot.seasons} ${tot.seasons === 1 ? 'season' : 'seasons'}`,
+      `<ul class="plain">${ls.map(({l, s}) => `<li><a class="pl" href="#play" data-lg="${esc(l.code)}">${esc(l.name)}</a><span>🏆 ${s.seasons.length} · ${s.wins} daily ${s.wins === 1 ? 'win' : 'wins'}</span></li>`).join('')}</ul>`) : ''}
+    </div>`;
+  if ($('mebox').dataset.h !== html) { $('mebox').innerHTML = html; $('mebox').dataset.h = html; }
 }
 
 async function shareMyDay(btn) {
@@ -1059,13 +1094,13 @@ function renderLeagueToday(l, td) {
     const status = r.done === l.games.length ? 'Done' : r.done ? `${r.done} of ${l.games.length} played` : 'Not played yet';
     const detail = open ? `<div class="lbx">${gamesOf(l).map(g => { const x = res[g.id]; return `<div class="lbg">${icon(g.id, l)}<span class="nm">${esc(g.name)}</span>${x ? `<span class="lab">${esc(x.label)}</span><b>${lp(l, g.id, x)}</b>` : '<span class="small" style="margin-left:auto">Not yet</span>'}</div>${x && x.grid ? (iPlayed(g.id, today) ? `<pre class="grid sm">${esc(x.grid)}</pre>` : `<div class="hid">Play ${esc(g.name)} to see their grid</div>`) : ''}`; }).join('')}
       <a class="small" href="#player" data-prof="${esc(r.id)}">See ${r.id === myId ? 'your' : esc(nm(r.id)) + "'s"} league stats →</a></div>` : '';
-    return `<div class="lb${r.id === myId ? ' me' : ''}${rk === 1 ? ' top' : ''}${open ? ' open' : ''}"><button class="lbrow" data-lb="${esc(r.id)}" aria-expanded="${!!open}">
+    return `<div class="lb${r.id === myId ? ' me' : ''}${rk === 1 ? ' top' : ''}${open ? ' open' : ''}" data-id="${esc(r.id)}"><button class="lbrow" data-lb="${esc(r.id)}" aria-expanded="${!!open}">
       <span class="rk">${rk === 1 ? '<span class="crown">♛</span>' : rk}</span>${av(r.id, 40)}
       <span class="who"><b>${esc(r.id === myId ? nm(r.id) + ' (you)' : nm(r.id))}</b><span class="dots">${dots}<em>${status}</em></span></span>
-      <span class="pt">${r.tot || '—'}<small>${r.tot ? 'pts' : ''}</small></span></button>${detail}</div>`;
+      <span class="pt"><span data-cnt="lb:${esc(l.code)}:${esc(r.id)}" data-v="${r.tot}">${r.tot || '—'}</span><small>${r.tot ? 'pts' : ''}</small></span></button>${detail}</div>`;
   };
   const html = `<div class="race"><div><span class="small">Today's race</span><b>Winner in <span class="cd">${untilMidnight()}</span></b></div>${yw ? `<div class="yest"><span class="small">Yesterday</span><b>🏆 ${names(yw.ids)}</b></div>` : ''}</div>
-    <div class="board">${rows.map(line).join('')}</div>
+    <div class="board" data-lg="${esc(l.code)}">${rows.map(line).join('')}</div>
     <div class="acts2">${n < l.games.length ? `<a class="btn full" href="#home">Play your games · ${n} of ${l.games.length} done</a>` : `<button class="btn full" data-share="1">Share today's results</button>`}
       ${others.length ? `<button class="btn ghost full" data-nudge="1">Nudge ${others.length === 1 ? esc(nm(others[0].id)) : others.length + ' players'}</button>` : ''}</div>
     <p class="small center">Tap a player to see their games. Grids stay hidden until you've played that game.</p>`;
@@ -1350,7 +1385,25 @@ const ANIMALS = {
     'BKWWWWWWWWKB', '.KWWWWWWWWK.', '..KWWWWWWK..', '...KKKKKK...', '..YY....YY..', '............']},
   raccoon:{name:'Raccoon', bg:'#232633', p:{G:'#9a9aa6', D:'#55566a', K:'#14141c', W:'#f2f2f6', E:'#f2f2f6'}, r:[
     '.D........D.', '.GD......DG.', '.GGG....GGG.', '.GGGGGGGGGG.', 'GWWWWGGWWWWG', 'KKEKKWWKKEKK',
-    'GKKKWWWWKKKG', '.WWWWWWWWWW.', '..WWWKKWWW..', '...WWWWWW...', '....DDDD....', '............']}
+    'GKKKWWWWKKKG', '.WWWWWWWWWW.', '..WWWKKWWW..', '...WWWWWW...', '....DDDD....', '............']},
+  axolotl:{name:'Axolotl', bg:'#3a1f33', p:{P:'#ff9ec4', D:'#e0608f', G:'#ff5f9e', K:'#2a1020'}, r:[
+    '............', 'G..........G', 'GG.PPPPPP.GG', '.GPPPPPPPPG.', 'GPPPPPPPPPPG', '.PPKPPPPKPP.',
+    '.PPPPPPPPPP.', '.PPPDDDDPPP.', '..PPPPPPPP..', '...PPPPPP...', '....DDDD....', '............']},
+  duck:{name:'Duck', bg:'#33301a', p:{Y:'#ffd84d', D:'#e0a92a', O:'#ff8a2a', K:'#201a08'}, r:[
+    '....YYYY....', '...YYYYYY...', '..YYYYYYYY..', '..YYKYYKYY..', '..YYYOOYYY..', '.YYYOOOOYYY.',
+    '.YYYYYYYYYY.', 'YYYYYYYYYYYY', '.YYYYYYYYYY.', '..YYYYYYYY..', '...DDDDDD...', '............']},
+  panda:{name:'Panda', bg:'#22283a', p:{K:'#1a1a22', W:'#f4f4f8', S:'#c9c9d6', P:'#f7a8c4'}, r:[
+    '.KK......KK.', '.KKWWWWWWKK.', '..WWWWWWWW..', '.WWWWWWWWWW.', 'WKKWWWWWWKKW', 'WKWKWWWWKWKW',
+    'WKKWWWWWWKKW', 'WWWWWKKWWWWW', '.WWWWPPWWWW.', '..WWWWWWWW..', '...SSSSSS...', '............']},
+  tiger:{name:'Tiger', bg:'#33221a', p:{O:'#ff9a3c', K:'#1e140e', W:'#fff3e2', G:'#9be36b', P:'#f7a8b0'}, r:[
+    '.O........O.', '.OO......OO.', '.OOKOOOOKOO.', 'OOOOKOOKOOOO', 'KOOOOOOOOOOK', 'OOGKOOOOGKOO',
+    'KOOOOOOOOOOK', '.WWWWOOWWWW.', '..WWWPPWWW..', '...WWKKWW...', '....WWWW....', '............']},
+  octopus:{name:'Octopus', bg:'#2a1f40', p:{P:'#b07cff', D:'#7d4fd6', W:'#ffffff', K:'#160c26', R:'#ff8fc8'}, r:[
+    '....PPPP....', '..PPPPPPPP..', '.PPPPPPPPPP.', '.PPWKPPWKPP.', '.PPKKPPKKPP.', '.PPPPPPPPPP.',
+    '.PPRPPPPRPP.', '.PPPPPPPPPP.', '.D.P.PP.P.D.', 'D..P.DD.P..D', '...D....D...', '............']},
+  shark:{name:'Shark', bg:'#1a2a3e', p:{B:'#5a9be6', D:'#3a6fb4', W:'#eef6ff', K:'#0c1626'}, r:[
+    '.....DD.....', '....DBBD....', '..BBBBBBBB..', '.BBBBBBBBBB.', 'BBKBBBBBBKBB', 'BBBBBBBBBBBB',
+    'BWWWWWWWWWWB', 'BWKKKKKKKKWB', '.WWWWWWWWWW.', '..WWWWWWWW..', '...DDDDDD...', '............']}
 };
 const ANIMAL_IDS = Object.keys(ANIMALS);
 const hashId = s => [...String(s)].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7);
@@ -1407,12 +1460,69 @@ function gameStreaks() {
   return out;
 }
 
+// ---- motion: numbers count up, leaderboard rows slam into place
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let CNT = {}; try { CNT = JSON.parse(localStorage.getItem('dl-cnt') || '{}'); } catch {}
+function saveCnt() { try { const o = {}; for (const [k, v] of Object.entries(CNT)) if (k.startsWith(today)) o[k] = v; CNT = o; localStorage.setItem('dl-cnt', JSON.stringify(o)); } catch {} }
+const shown = el => !!el.offsetParent || el.getClientRects().length > 0;
+function burst(el, n = 14) {
+  const r = el.getBoundingClientRect(), cx0 = r.left + r.width / 2, cy0 = r.top + r.height / 2, cols = ['#ffcc4d', '#ff9a3c', '#8ff0c0', '#fff'];
+  for (let i = 0; i < n; i++) {
+    const s = document.createElement('i'); s.className = 'spark'; s.style.left = cx0 + 'px'; s.style.top = cy0 + 'px'; s.style.background = cols[i % cols.length];
+    document.body.appendChild(s);
+    const a = i / n * Math.PI * 2 + Math.random() * .4, d = 34 + Math.random() * 34;
+    s.animate([{transform:'translate(-50%,-50%) scale(1)', opacity:1}, {transform:`translate(calc(-50% + ${Math.cos(a) * d}px), calc(-50% + ${Math.sin(a) * d}px)) scale(.4)`, opacity:0}], {duration:700 + Math.random() * 300, easing:'cubic-bezier(.2,.7,.3,1)'}).onfinish = () => s.remove();
+  }
+}
+function countUp(el, from, to) {
+  const diff = to - from; if (calm || diff <= 0) { el.textContent = to; return; }
+  const lvl = diff >= 80 ? 3 : diff >= 40 ? 2 : 1, dur = Math.min(1700, 350 + diff * 13), t0 = performance.now();
+  el.classList.add('cnt', 'lv' + lvl);
+  const tick = now => {
+    const k = Math.min(1, (now - t0) / dur), v = Math.round(from + diff * (1 - (1 - k) ** 2));
+    el.textContent = v; el.style.transform = `scale(${1 + k * .1 * lvl})`;
+    if (k < 1) return requestAnimationFrame(tick);
+    el.textContent = to; el.style.transform = '';
+    el.animate([{transform:`scale(${1 + .1 * lvl})`}, {transform:'scale(.94)'}, {transform:'scale(1)'}], {duration:380, easing:'ease-out'});
+    if (lvl === 3) { burst(el); el.closest('.gcard,.lb,.hirow')?.animate([{transform:'translateX(0)'}, {transform:'translateX(-3px)'}, {transform:'translateX(3px)'}, {transform:'none'}], {duration:260}); }
+    setTimeout(() => el.classList.remove('lv1', 'lv2', 'lv3'), 1200);
+  };
+  el.textContent = from; requestAnimationFrame(tick);
+}
+function animateCounters() {
+  let dirty = false;
+  for (const el of document.querySelectorAll('[data-cnt]')) {
+    if (!shown(el)) continue;
+    const key = today + ':' + el.dataset.cnt, v = +el.dataset.v || 0, prev = CNT[key];
+    if (prev === undefined || v < prev) { CNT[key] = v; dirty = true; continue; }
+    if (v > prev && !el.dataset.done) { el.dataset.done = 1; countUp(el, prev, v); CNT[key] = v; dirty = true; }
+  }
+  for (const board of document.querySelectorAll('.board[data-lg]')) {
+    if (!shown(board)) continue;
+    const rows = [...board.querySelectorAll('.lb')], order = rows.map(r => r.dataset.id), key = today + ':ord:' + board.dataset.lg, prev = CNT[key];
+    if (board.dataset.ord === order.join()) continue;
+    board.dataset.ord = order.join(); CNT[key] = order; dirty = true;
+    if (!prev || calm || prev.join() === order.join()) continue;
+    rows.forEach((row, j) => {
+      const i = prev.indexOf(row.dataset.id); if (i < 0 || i === j || !rows[i]) return;
+      const dy = rows[i].offsetTop - row.offsetTop;
+      if (i > j) { row.style.zIndex = 3; row.classList.add('climb');
+        row.animate([{transform:`translateY(${dy}px)`}, {transform:`translateY(${dy}px)`, offset:.5}, {transform:'translateY(-10px) scale(1.04)', offset:.8}, {transform:'translateY(2px) scale(1)', offset:.9}, {transform:'none'}], {duration:1700, easing:'cubic-bezier(.3,.7,.2,1)'}).onfinish = () => { row.style.zIndex = ''; setTimeout(() => row.classList.remove('climb'), 900); };
+      } else {
+        row.animate([{transform:`translateY(${dy}px)`}, {transform:`translateY(${dy}px)`, offset:.66}, {transform:'translateY(8px) rotate(-.8deg)', offset:.8}, {transform:'translateY(-2px)', offset:.9}, {transform:'none'}], {duration:1700, easing:'ease-out'});
+      }
+    });
+  }
+  if (dirty) saveCnt();
+}
+
 function render() {
   $('signout').hidden = !myId;
   renderWho(); renderPicker(); renderHome(); renderOnboard(); renderOptions(); renderMe(); renderNews();
   if (players[myId]) { renderZoo($('zoo'), zooPick || animalOf(myId)); renderZoo($('optzoo'), animalOf(myId)); }
   for (const e of document.querySelectorAll('[data-pix]:empty')) e.innerHTML = pix(e.dataset.pix, 36);
   checkNewMedals();
+  requestAnimationFrame(animateCounters);
   if (curLeague()) renderLeague();
   route();
 }
