@@ -135,3 +135,28 @@ end $$;
 grant usage on schema public to authenticated;
 grant select, insert, update, delete on all tables in schema public to authenticated;
 grant usage, select on all sequences in schema public to authenticated;
+
+-- Finished weeks (seasons). Saved once by a league member after the week ends, then never changed,
+-- so later multiplier changes can't rewrite old daily winners or season champions.
+create table if not exists public.seasons (
+  league text not null references public.leagues(code) on delete cascade,
+  week date not null check (extract(isodow from week) = 1),
+  winners uuid[] not null default '{}',
+  wins jsonb not null default '{}',
+  pts jsonb not null default '{}',
+  days jsonb not null default '{}',
+  top_wins int not null default 0,
+  saved_by uuid default auth.uid() references public.profiles(id) on delete set null,
+  saved_at timestamptz not null default now(),
+  primary key (league, week),
+  -- only after the week's Sunday has ended somewhere on Earth
+  check (week + 7 <= (now() at time zone 'utc')::date + 1)
+);
+alter table public.seasons enable row level security;
+drop policy if exists "read seasons" on public.seasons;
+create policy "read seasons" on public.seasons for select to authenticated using (true);
+drop policy if exists "lock season" on public.seasons;
+create policy "lock season" on public.seasons for insert to authenticated
+  with check (saved_by = auth.uid() and exists (select 1 from public.members m where m.league = seasons.league and m.player = auth.uid()));
+grant select, insert on public.seasons to authenticated;
+do $$ begin alter publication supabase_realtime add table public.seasons; exception when duplicate_object then null; end $$;

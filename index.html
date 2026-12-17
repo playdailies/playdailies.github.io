@@ -249,7 +249,7 @@ section[hidden],[hidden]{display:none!important}
       <li><b>The Mini:</b> 30s or less 100, 1 min 80, 1:30 60, 2:30 40, slower 20.</li>
       <li><b>Games a league adds:</b> your score out of the best possible, as a percent.</li>
     </ul>
-    <p>Each league picks its games when it's built, and only those count there. Every day, the highest score wins the day, and winning days in a row builds a win streak. Every week (Monday to Sunday) is a season: whoever wins the most days takes the season. If that ties, the most points that week breaks it, and if it still ties, both share it. Season wins stay on your profile in that league for good.</p>
+    <p>Each league picks its games when it's built, and only those count there. Every day, the highest score wins the day, and winning days in a row builds a win streak. Every week (Monday to Sunday) is a season: whoever wins the most days takes the season. If that ties, the most points that week breaks it, and if it still ties, both share it. Season wins stay on your profile in that league for good. Once a week ends, its daily winners and season champion are locked in, so later changes can't rewrite them.</p>
     <h2>What we check, and what we can't</h2>
     <p>Share text is plain text, so only the game's maker could prove it's real. We check that it's today's puzzle by your time zone, that the score matches the grid, and that each game is entered once a day. A good paste locks in right away and can't be changed. Games a league adds itself only get their score read. We can't tell if someone looked up answers or typed a fake share. It's a friends league, so it runs on trust.</p>
     <h2>Privacy</h2>
@@ -443,25 +443,59 @@ const MULTS = [0.5, 1, 1.5, 2];
 const gameInfo = (l, id) => GAME[id] || (l?.custom?.[id] ? {id, custom:true, ...l.custom[id]} : null);
 const multOf = (l, id) => +(l?.mult?.[id] ?? 1) || 1;
 const lp = (l, id, r) => Math.round((r?.pts || 0) * multOf(l, id));
-let dataV = 0, histCache = null;
+let dataV = 0, histCache = null, locked = {};
+const tried = new Set();
 // Daily winners, win streaks and weekly seasons, worked out from every saved result.
 function histOf(l) {
   if (histCache && histCache.code === l.code && histCache.v === dataV && histCache.today === today) return histCache.h;
   const mem = membersOf(l.code);
   let start = l.created || today;
   for (const id of mem) for (const k of Object.keys(days[id] || {})) if (k < start) start = k;
-  const won = {};
-  for (let k = start; k < today; k = addDays(k, 1)) {
-    const rows = tally(l, [k]).filter(r => r.tot > 0); if (!rows.length) continue;
-    won[k] = {ids:rows.filter(r => r.tot === rows[0].tot).map(r => r.id), tot:rows[0].tot};
+  const saved = locked[l.code] || {};
+  for (const w of Object.keys(saved)) if (w < start) start = w;
+  const won = liveWon(l, start);
+  for (const s of Object.values(saved)) {
+    for (const k of weekKeys(s.week)) delete won[k];
+    for (const [k, v] of Object.entries(s.days || {})) won[k] = {ids:v.ids || [], tot:v.tot || 0};
   }
   const seasons = [];
   for (let w = mondayOf(start); addDays(w, 6) < today; w = addDays(w, 7)) {
-    const s = seasonOf(l, w, won); if (s.winners.length) seasons.push(s);
+    const sv = saved[w];
+    const s = sv ? {week:w, winners:sv.winners || [], wins:sv.wins || {}, pts:sv.pts || {}, max:sv.top_wins || 0, locked:true} : seasonOf(l, w, won);
+    if (s.winners.length) seasons.push(s);
   }
   const h = {won, seasons, start};
   histCache = {code:l.code, v:dataV, today, h};
   return h;
+}
+function liveWon(l, start, end = today) {
+  const won = {};
+  for (let k = start; k < end; k = addDays(k, 1)) {
+    const rows = tally(l, [k]).filter(r => r.tot > 0); if (!rows.length) continue;
+    won[k] = {ids:rows.filter(r => r.tot === rows[0].tot).map(r => r.id), tot:rows[0].tot};
+  }
+  return won;
+}
+// Today's date in another time zone (falls back to ours).
+const dateIn = z => { try { return z ? new Intl.DateTimeFormat('en-CA', {timeZone:z, year:'numeric', month:'2-digit', day:'2-digit'}).format(new Date()) : today; } catch { return today; } };
+// Save each finished week once, after Sunday has ended for every member. Saved weeks never change.
+async function lockWeeks() {
+  for (const l of myLeagues()) {
+    const mem = membersOf(l.code), saved = locked[l.code] || {};
+    let start = l.created || today;
+    for (const id of mem) for (const k of Object.keys(days[id] || {})) if (k < start) start = k;
+    for (let w = mondayOf(start); addDays(w, 6) < today; w = addDays(w, 7)) {
+      const key = l.code + w, next = addDays(w, 7);
+      if (saved[w] || tried.has(key)) continue;
+      if (!mem.every(id => dateIn(players[id]?.tz) >= next)) continue;
+      tried.add(key);
+      const won = liveWon(l, w, next), s = seasonOf(l, w, won);
+      if (!Object.keys(won).length) continue;
+      const {error} = await sb.from('seasons').insert({league:l.code, week:w, winners:s.winners, wins:s.wins, pts:s.pts, days:won, top_wins:s.max});
+      if (error && error.code !== '23505') { console.warn(error); continue; }
+      soon();
+    }
+  }
 }
 function seasonOf(l, w, won) {
   const ks = weekKeys(w), wins = {};
@@ -662,7 +696,7 @@ function renderStandings(l, td) {
       rows.map(r => `<tr class="${r.id === myId ? 'me' : ''}"><td class="pos">${pos(r)}</td><td>${pl(r.id)}<span class="sub">${r.s >= 2 ? `🔥 ${r.s}-day win streak · ` : ''}${r.p} pts this week</span></td><td class="n"><b>${r.w}</b></td><td class="n">${r.t}</td></tr>`).join('')
     }</tbody></table>
     <p class="small">Today's winner is decided at midnight. ${today === sunday ? 'The season ends tonight.' : `The season ends when Sunday, ${esc(shortD(sunday))} ends.`} Most days won takes the season. A tie goes to the most points this week.</p>` +
-    (last ? `<div class="champ"><div class="small">Last season's champion · week of ${esc(shortD(last.week))}</div><div class="big">🏆 ${names(last.winners)}</div><div class="small">${last.max} ${last.max === 1 ? 'day' : 'days'} won</div></div>` : '');
+    (last ? `<div class="champ"><div class="small">Last season's champion · week of ${esc(shortD(last.week))}</div><div class="big">🏆 ${names(last.winners)}</div><div class="small">${last.max} ${last.max === 1 ? 'day' : 'days'} won${last.locked ? ' · locked in' : ' · locks in once Sunday ends for everyone'}</div></div>` : '');
 }
 
 function renderScoreboard(l, td) {
@@ -679,7 +713,7 @@ function renderMembers(l) {
   $('t-members').innerHTML = `<h2 style="margin-top:0">Invite friends</h2><div class="code">${esc(l.code)}</div>
     <div class="stack" style="margin-top:12px"><button class="btn full" data-copy="${esc(l.code)}">Copy invite message</button></div>
     <h2>Games in this league</h2><div class="stack">${gamesOf(l).map(g => `<div class="gtop">${icon(g.id, l)}<div class="nm">${esc(g.name)}</div><div class="score">${l.owner === myId ? `<select data-smu="${g.id}" aria-label="${esc(g.name)} points worth">${MULTS.map(x => `<option value="${x}"${multOf(l, g.id) == x ? ' selected' : ''}>${x}×</option>`).join('')}</select>` : `<b>${multOf(l, g.id)}×</b>`}</div></div>`).join('')}</div>
-    ${l.owner === myId ? '<p class="small">As commissioner you can change how much each game is worth. Changing it recalculates past days and seasons too, so it is best to settle it in the first week.</p>' : ''}
+    ${l.owner === myId ? '<p class="small">As commissioner you can change how much each game is worth. Changes count from the current week on. Finished weeks are locked in and never change.</p>' : ''}
     <h2>Winners</h2><p>Every day the top score wins the day. Every week (Monday to Sunday) is a season: most days won takes it, and season wins stay on your profile.</p>
     <h2>Players</h2><ul class="plain">${membersOf(l.code).map(id => `<li><span>${pl(id)}${id === l.owner ? ' <span class="small">· commissioner</span>' : ''}</span><span class="small">${streakOf(players[id])} day streak</span></li>`).join('')}</ul>
     <h2>Your name</h2><div class="row"><input type="text" id="rn" maxlength="24" value="${esc(players[myId]?.name || '')}"><button class="btn sm ghost" id="rename">Save</button></div><p class="msg" id="rnmsg"></p>
@@ -834,19 +868,22 @@ async function load() {
     const q = await Promise.all([
       sb.from('profiles').select('*'), sb.from('leagues').select('*'), sb.from('members').select('league,player'),
       allRows(() => sb.from('results').select('*').order('date').order('player').order('game')),
-      sb.from('reactions').select('*').gte('date', sinceSocial).limit(5000), sb.from('comments').select('*').gte('date', sinceSocial).order('at').limit(2000)]);
+      sb.from('reactions').select('*').gte('date', sinceSocial).limit(5000), sb.from('comments').select('*').gte('date', sinceSocial).order('at').limit(2000),
+      allRows(() => sb.from('seasons').select('*').order('league').order('week'))]);
     const err = q.find(x => x.error); if (err) throw err.error;
-    const [pr, lg, mb, rs, rx, cm] = q.map(x => x.data);
+    const [pr, lg, mb, rs, rx, cm, ss] = q.map(x => x.data);
     const P = {};
     for (const p of pr) P[p.id] = {name:p.name, tz:p.tz, streak:p.streak, best:p.best, lastDate:p.last_date || '', joined:p.joined, leagues:[], owned:{}};
     for (const l of lg) if (P[l.owner]) P[l.owner].owned[l.code] = {name:l.name, games:l.games, mult:l.mult || {}, custom:l.custom || {}, period:l.period, created:l.created};
     for (const x of mb) P[x.player]?.leagues.push(x.league);
     const D = {};
     for (const r of rs) { const d = ((D[r.player] = D[r.player] || {})[r.date] = D[r.player][r.date] || {date:r.date, results:{}}); d.results[r.game] = {label:r.label, pts:r.pts, rank:+r.rank, num:r.num, grid:r.grid, solved:r.solved, at:Date.parse(r.at)}; }
-    players = P; days = D; social = {reacts:rx, notes:cm}; loaded = true; dataV++; setStatus('');
+    const L = {}; for (const s of ss) (L[s.league] = L[s.league] || {})[s.week] = s;
+    players = P; days = D; social = {reacts:rx, notes:cm}; locked = L; loaded = true; dataV++; setStatus('');
   } catch (e) { console.warn(e); setStatus("Couldn't load Dailies. Check your connection; it will retry."); }
   loading = false; render();
   if (again) { again = false; load(); }
+  else if (loaded) lockWeeks();
 }
 let reloadT = null;
 const soon = () => { clearTimeout(reloadT); reloadT = setTimeout(load, 400); };
