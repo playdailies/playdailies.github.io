@@ -165,3 +165,49 @@ do $$ begin alter publication supabase_realtime add table public.seasons; except
 alter table public.profiles add column if not exists games text[] not null default '{}';
 alter table public.profiles drop constraint if exists profiles_games_size;
 alter table public.profiles add constraint profiles_games_size check (cardinality(games) <= 30);
+
+-- Privacy: you can only see yourself and people who share a league with you.
+-- Leagues, members and seasons are visible only to that league's members (and its owner).
+create index if not exists members_player_idx on public.members (player);
+
+create or replace function public.my_leagues() returns text[]
+language sql stable security definer set search_path = public as $$
+  select coalesce(array_agg(league), '{}') from members where player = auth.uid();
+$$;
+
+create or replace function public.my_mates() returns uuid[]
+language sql stable security definer set search_path = public as $$
+  select array_append(coalesce(array_agg(distinct b.player), '{}'), auth.uid())
+  from members a join members b on b.league = a.league
+  where a.player = auth.uid();
+$$;
+
+-- Lets someone with an invite code see the league's name and games before joining.
+create or replace function public.league_preview(lg text)
+returns table (code text, name text, games text[], custom jsonb, players int)
+language sql stable security definer set search_path = public as $$
+  select l.code, l.name, l.games, l.custom, (select count(*)::int from members m where m.league = l.code)
+  from leagues l where l.code = upper(lg);
+$$;
+
+revoke execute on function public.my_leagues() from public, anon;
+revoke execute on function public.my_mates() from public, anon;
+revoke execute on function public.league_preview(text) from public, anon;
+grant execute on function public.my_leagues() to authenticated;
+grant execute on function public.my_mates() to authenticated;
+grant execute on function public.league_preview(text) to authenticated;
+
+drop policy if exists "read profiles" on public.profiles;
+create policy "read profiles" on public.profiles for select to authenticated using (id = any (coalesce((select public.my_mates()), '{}')));
+drop policy if exists "read leagues" on public.leagues;
+create policy "read leagues" on public.leagues for select to authenticated using (owner = (select auth.uid()) or code = any (coalesce((select public.my_leagues()), '{}')));
+drop policy if exists "read members" on public.members;
+create policy "read members" on public.members for select to authenticated using (league = any (coalesce((select public.my_leagues()), '{}')));
+drop policy if exists "read results" on public.results;
+create policy "read results" on public.results for select to authenticated using (player = any (coalesce((select public.my_mates()), '{}')));
+drop policy if exists "read reactions" on public.reactions;
+create policy "read reactions" on public.reactions for select to authenticated using (target = any (coalesce((select public.my_mates()), '{}')));
+drop policy if exists "read comments" on public.comments;
+create policy "read comments" on public.comments for select to authenticated using (target = any (coalesce((select public.my_mates()), '{}')));
+drop policy if exists "read seasons" on public.seasons;
+create policy "read seasons" on public.seasons for select to authenticated using (league = any (coalesce((select public.my_leagues()), '{}')));

@@ -634,7 +634,8 @@ let cur = null; try { cur = localStorage.getItem('dl-league'); } catch {}
 let pend = {}, busy = {}, open = {}, lastInvite = null;
 let build = null, profId = null;
 
-const allLeagues = () => { const o = {}; for (const [id, p] of Object.entries(players)) for (const [c, l] of Object.entries(p.owned || {})) o[c] = {...l, code:c, owner:id}; return o; };
+let leagueMap = {}, previews = {};
+const allLeagues = () => leagueMap;
 const myLeagues = () => { const a = allLeagues(); return (players[myId]?.leagues || []).filter(c => a[c]).map(c => a[c]); };
 const membersOf = c => Object.keys(players).filter(id => (players[id].leagues || []).includes(c));
 const curLeague = () => myLeagues().find(l => l.code === cur) || null;
@@ -675,7 +676,8 @@ function route() {
   const me = players[myId], ls = myLeagues();
   let v = h;
   if (/^join-[A-Za-z0-9]{6}$/.test(v)) {
-    const c = v.slice(5).toUpperCase(), l = allLeagues()[c];
+    const c = v.slice(5).toUpperCase(), l = allLeagues()[c] || previews[c];
+    if (!l && previews[c] === undefined) preview(c);
     if (me && (me.leagues || []).includes(c)) { setCur(c); history.replaceState(null, '', '#play'); v = 'play'; }
     else { joinCode = c; v = 'join'; if ($('jc').value !== c) $('jc').value = c; $('joinh').textContent = l ? `Join ${l.name}` : 'Join a league'; }
   }
@@ -684,7 +686,7 @@ function route() {
   if (LEAGUE_TABS.includes(v)) { if (!curLeague()) { if (ls[0]) setCur(ls[0].code); else v = 'new'; } }
   if (v === 'invite' && !lastInvite) v = 'home';
   if (!['home', 'pick', 'me', 'options', 'new', 'join', 'invite', 'about', ...LEAGUE_TABS].includes(v)) v = myGames().length ? 'home' : 'pick';
-  $('newme').hidden = !!me; $('joinme').hidden = !!me; $('jcrow').hidden = !!(joinCode && allLeagues()[joinCode] && v === 'join');
+  $('newme').hidden = !!me; $('joinme').hidden = !!me; $('jcrow').hidden = !!(joinCode && (allLeagues()[joinCode] || previews[joinCode]) && v === 'join');
   show(LEAGUE_TABS.includes(v) ? 'league' : v, v);
 }
 function show(v, tab) {
@@ -1072,12 +1074,12 @@ async function load() {
     const [pr, lg, mb, rs, rx, cm, ss] = q.map(x => x.data);
     const P = {};
     for (const p of pr) P[p.id] = {picks:p.games || [], name:p.name, tz:p.tz, streak:p.streak, best:p.best, lastDate:p.last_date || '', joined:p.joined, leagues:[], owned:{}};
-    for (const l of lg) if (P[l.owner]) P[l.owner].owned[l.code] = {name:l.name, games:l.games, mult:l.mult || {}, custom:l.custom || {}, period:l.period, created:l.created};
+    const LG = {}; for (const l of lg) LG[l.code] = {code:l.code, owner:l.owner, name:l.name, games:l.games, mult:l.mult || {}, custom:l.custom || {}, period:l.period, created:l.created};
     for (const x of mb) P[x.player]?.leagues.push(x.league);
     const D = {};
     for (const r of rs) { const d = ((D[r.player] = D[r.player] || {})[r.date] = D[r.player][r.date] || {date:r.date, results:{}}); d.results[r.game] = {label:r.label, pts:r.pts, rank:+r.rank, num:r.num, grid:r.grid, solved:r.solved, at:Date.parse(r.at)}; }
     const L = {}; for (const s of ss) (L[s.league] = L[s.league] || {})[s.week] = s;
-    players = P; days = D; social = {reacts:rx, notes:cm}; locked = L; loaded = true; dataV++; setStatus('');
+    leagueMap = LG; players = P; days = D; social = {reacts:rx, notes:cm}; locked = L; loaded = true; dataV++; setStatus('');
   } catch (e) { console.warn(e); setStatus("Couldn't load Dailies. Check your connection; it will retry."); }
   loading = false; render();
   if (again) { again = false; load(); }
@@ -1115,8 +1117,9 @@ async function makeLeague() {
   $('mklg').disabled = true;
   try {
     if (await ensureMe('nm1', 'age1', msg)) {
-      const code = genCode();
-      let r = await sb.from('leagues').insert({code, name, owner:myId, games, mult, custom, period:'day', created:today}); if (r.error) throw r.error;
+      let code, r;
+      for (let i = 0; i < 6; i++) { code = genCode(); r = await sb.from('leagues').insert({code, name, owner:myId, games, mult, custom, period:'day', created:today}); if (r.error?.code !== '23505') break; }
+      if (r.error) throw r.error;
       r = await sb.from('members').insert({league:code, player:myId}); if (r.error) throw r.error;
       await load();
       setCur(code); lastInvite = code; $('lgname').value = ''; build = null; $('lgpick').dataset.h = '';
@@ -1127,11 +1130,18 @@ async function makeLeague() {
   $('mklg').disabled = false;
 }
 
+async function preview(c) {
+  if (!c || previews[c] !== undefined) return previews[c];
+  previews[c] = null;
+  const {data, error} = await sb.rpc('league_preview', {lg:c});
+  previews[c] = !error && data?.[0] ? data[0] : false;
+  render(); return previews[c];
+}
 async function joinLeague() {
   const msg = $('joinmsg'); msg.textContent = '';
   const c = ($('jc').value.trim() || joinCode || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
   if (c.length !== 6) { msg.textContent = 'League codes are 6 letters and numbers.'; return; }
-  const l = allLeagues()[c];
+  const l = allLeagues()[c] || (previews[c] = undefined, await preview(c));
   if (!l) { msg.textContent = 'No league has that code. Check it and try again.'; return; }
   try {
     if (!(await ensureMe('nm2', 'age2', msg))) return;
