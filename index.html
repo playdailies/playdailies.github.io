@@ -237,7 +237,7 @@ section[hidden],[hidden]{display:none!important}
     <p class="small">Test version. Each game belongs to its own maker (Wordle, Connections, Strands and The Mini to The New York Times; Krillion and Draw the Plot to their creators). We're not connected to any of them.</p>
   </section>
 </main>
-<footer><div class="col"><a href="#home">Leagues</a><a href="#about">How it works</a><button class="btn sm ghost" id="signout" style="float:right">Sign out</button></div></footer>
+<footer><div class="col"><a href="#home">Leagues</a><a href="#about">How it works</a><button class="btn sm ghost" id="signout" style="float:right" hidden>Sign out</button></div></footer>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
 <script>
@@ -715,6 +715,7 @@ function recordsHTML(l) {
 }
 
 function render() {
+  $('signout').hidden = !myId;
   renderWho(); renderPicker(); renderHome();
   if (curLeague()) renderLeague();
   route();

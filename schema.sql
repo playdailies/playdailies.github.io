@@ -129,3 +129,9 @@ do $$ declare t text; begin
     exception when duplicate_object then null; end;
   end loop;
 end $$;
+
+-- Newer Supabase projects don't give signed-in users access to tables automatically.
+-- The row-level security policies above still decide which rows each person can see or change.
+grant usage on schema public to authenticated;
+grant select, insert, update, delete on all tables in schema public to authenticated;
+grant usage, select on all sequences in schema public to authenticated;
