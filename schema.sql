@@ -225,3 +225,7 @@ begin
   end if;
   return new;
 end $$;
+-- Each player's chosen animal (profile picture)
+alter table public.profiles add column if not exists avatar text;
+alter table public.profiles drop constraint if exists profiles_avatar_ok;
+alter table public.profiles add constraint profiles_avatar_ok check (avatar is null or avatar in ('fox','cat','owl','frog','bunny','bear','penguin','raccoon'));
