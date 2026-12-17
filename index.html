@@ -12,6 +12,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Dailies">
 <title>Dailies · daily games with your friends</title>
+<meta name="dl-version" content="2026-12-17">
 <meta name="description" content="Play Wordle, Connections, Krillion and more, then see who won today. Free friend leagues with streaks, seasons and pixel animals.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Dailies">
@@ -438,6 +439,17 @@ section[hidden],[hidden]{display:none!important}
 .vopt .vbar{height:4px;border-radius:2px;background:#ffcc4d;margin-top:4px}
 .votebox select{width:100%}
 .discd{margin-top:14px}.discd>summary .small{font-weight:400}
+
+/* v12: report a bug */
+.bugbtn{position:fixed;left:18px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:40;display:grid;justify-items:center;gap:1px;background:none;border:0;padding:0;cursor:pointer;color:#fff}
+.bugbtn .pix{width:40px;height:40px;filter:drop-shadow(0 2px 0 rgba(0,0,0,.35));transition:transform .15s}
+.bugbtn:hover .pix{transform:rotate(-10deg) scale(1.08)}
+.bugbtn .lbl{font:600 11px 'Space Grotesk',sans-serif;color:#f3f5ff;text-shadow:0 1px 2px rgba(0,0,0,.85),0 0 8px rgba(0,0,0,.6)}
+@media (max-width:899px){.bugbtn{position:absolute;bottom:auto;top:calc(76px + env(safe-area-inset-top));left:14px;z-index:5}.bugbtn .pix{width:34px;height:34px}}
+@media (min-width:900px){.bugbtn{left:28px;bottom:96px}}
+.bugform{width:100%;display:grid;gap:10px;text-align:left}.bugform textarea{min-height:110px}
+.bugkinds{display:flex;flex-wrap:wrap;gap:6px}.bugkinds button{border-radius:999px;padding:7px 12px;font:600 13px 'Space Grotesk',sans-serif;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.16);color:#fff;cursor:pointer}
+.bugkinds button[aria-pressed=true]{background:rgba(255,204,77,.16);border-color:#ffcc4d}
 </style>
 </head>
 <body>
@@ -498,7 +510,7 @@ section[hidden],[hidden]{display:none!important}
       <li><span class="wpix" data-pix="rocket"></span><div><b>Pick your daily games</b><span>Wordle, Connections, Krillion and more, or add any daily game you like.</span></div></li>
       <li><span class="wpix" data-pix="star"></span><div><b>Play, then paste</b><span>Tap Play to open the real game. When you finish, copy your result and paste it here. We read the score for you.</span></div></li>
       <li><span class="wpix" data-pix="trophy"></span><div><b>Beat your friends, for fun</b><span>Start or join a league. Top score wins the day, and most days won takes the week.</span></div></li>
-      <li><span class="wpix" data-pix="flame"></span><div><b>Keep your streak</b><span>Play every day. Your animal levels up at 5, 10, 30, 50 and 100 days.</span></div></li>
+      <li><span class="wpix" data-pix="flame"></span><div><b>Keep your streak</b><span>Play every day. Your animal levels up, earns streak freezes 🧊 for days you miss, and opens presents with mystery hats.</span></div></li>
     </ol>
     <h2>Pick your animal</h2>
     <div class="zoo" id="zoo"></div>
@@ -630,6 +642,7 @@ section[hidden],[hidden]{display:none!important}
 <aside id="railL" class="rail l" aria-label="League news"></aside><aside id="railR" class="rail r" aria-label="Live today"></aside>
 <div id="toast" class="toast" role="status" hidden></div>
 <button id="gift" class="gift" hidden></button>
+<button id="bugbtn" class="bugbtn" hidden aria-label="Report a bug"></button>
 <div id="gmodal" class="gmodal" hidden></div>
 <footer id="foot" hidden><div class="col"><nav class="quick"><a href="#home">Today</a><a href="#me">Stats</a><a href="#options">Options</a></nav></div></footer>
 
@@ -1514,6 +1527,7 @@ function renderProfile(l) {
 
 // ---- league news: side panels on wide screens, pop-ups on phones
 const PIX = {
+  bug:{p:{G:'#5fd17a', D:'#2f8f4a', K:'#14101f', W:'#ffffff', A:'#c9cde0'}, r:['.A.....A.', '..A...A..', '...GGG...', '..GWGWG..', '.KGKGKGK.', 'KDGGDGGDK', '.GGDGDGG.', 'KDGGDGGDK', '..DGDGD..', '.K..K..K.']},
   gift:{p:{R:'#ff5f7a', D:'#c23b55', Y:'#ffcc4d', O:'#d9a22a'}, r:['..YY.YY..', '...YYY...', 'RRRRYRRRR', 'RRRRYRRRR', 'DDDDODDDD', '.RRRYRRR.', '.RRRYRRR.', '.RRRYRRR.', '.DDDODDD.']},
   trophy:{p:{Y:'#ffcc4d', O:'#b08a2e', W:'#fff6d6'}, r:['..YYYYY..', 'YYYWYYYYY', 'Y.YWYYY.Y', 'Y.YYYYY.Y', '.YYYYYYY.', '..YYYYY..', '...YYY...', '...YYY...', '..OOOOO..', '.OOOOOOO.']},
   crown:{p:{Y:'#ffcc4d', O:'#b08a2e', R:'#ff5f7a', B:'#7ad7ff'}, r:['.........', 'Y...Y...Y', 'YY.YYY.YY', 'YYYYYYYYY', 'YYYYYYYYY', 'YRYYBYYRY', 'YYYYYYYYY', 'OOOOOOOOO', '.........']},
@@ -1720,6 +1734,36 @@ async function addVotedGames() {
   }
 }
 
+
+// ---- report a bug: goes to a private table only we can read in Supabase
+const BUG_KINDS = {broken:'Something broke', score:'Score was wrong', looks:'Looks off', idea:'Idea'};
+let bugKind = 'broken', bugSentAt = 0;
+function renderBugBtn() {
+  const el = $('bugbtn'), on = !!(myId && loaded && players[myId]) && $('v-auth').hidden && $('v-welcome').hidden;
+  el.hidden = !on; if (on && !el.innerHTML) el.innerHTML = `<span class="box">${pix('bug', 40)}</span><span class="lbl">Bug?</span>`;
+}
+function openBugSheet(done) {
+  const m = $('gmodal');
+  m.innerHTML = `<div class="in" role="dialog" aria-modal="true" aria-label="Report a bug"><button class="x" data-gclose="1" aria-label="Close">×</button>
+    ${pix('bug', 64)}${done ? `<h2>Thanks! We got it</h2><p class="small">We read every report. If it's a bug, we'll fix it.</p><button class="btn" data-gclose="1">Back to Dailies</button>` :
+    `<h2>Report a bug</h2><p class="small">Tell us what happened. We'll see which screen you were on and what device you use, nothing else.</p>
+    <div class="bugform"><div class="bugkinds">${Object.entries(BUG_KINDS).map(([k, t]) => `<button data-bugkind="${k}" aria-pressed="${k === bugKind}">${esc(t)}</button>`).join('')}</div>
+    <textarea id="bugtext" maxlength="1000" placeholder="I tapped Paste on Wordle and nothing happened…"></textarea>
+    <button class="btn full" id="bugsend">Send report</button><p class="msg" id="bugmsg"></p></div>`}</div>`;
+  m.hidden = false; if (!done) setTimeout(() => $('bugtext')?.focus(), 50);
+}
+async function sendBug(b) {
+  const t = ($('bugtext').value || '').trim();
+  if (t.length < 5) { $('bugmsg').textContent = 'Tell us a little about what happened.'; return; }
+  if (Date.now() - bugSentAt < 30000) { $('bugmsg').textContent = 'Thanks! Give it a few seconds before sending another.'; return; }
+  b.disabled = true;
+  const info = {screen:(location.hash || '#home').slice(0, 40), w:innerWidth, h:innerHeight, ua:navigator.userAgent.slice(0, 200), v:document.querySelector('meta[name="dl-version"]')?.content || ''};
+  const {error} = await sb.from('bug_reports').insert({kind:bugKind, body:t.slice(0, 1000), info});
+  b.disabled = false;
+  if (error) { $('bugmsg').textContent = writeErr(error); return; }
+  bugSentAt = Date.now(); openBugSheet(true);
+}
+
 // ---- hats: presents you unlock one at a time, each a bit harder than the last
 const HATS = [
   {k:'party', name:'Party hat', v:'played', need:1, goal:'Play your first game', p:{P:'#ff5f9e', Y:'#ffcc4d', W:'#ffffff'}, r:['.....YY.....', '.....PP.....', '....PWWP....', '....PPPP....', '...PWPPWP...', '...PPPPPP...']},
@@ -1911,7 +1955,7 @@ function updateActors() {
 }
 function render() {
   $('signout').hidden = !myId;
-  renderWho(); renderPicker(); renderHome(); renderDiscover(); renderGift(); renderOnboard(); renderOptions(); renderMe(); renderNews();
+  renderWho(); renderPicker(); renderHome(); renderDiscover(); renderGift(); renderBugBtn(); renderOnboard(); renderOptions(); renderMe(); renderNews();
   if (players[myId]) { renderZoo($('zoo'), zooPick || animalOf(myId)); renderZoo($('optzoo'), animalOf(myId)); }
   for (const e of document.querySelectorAll('[data-pix]:empty')) e.innerHTML = pix(e.dataset.pix, 36);
   checkNewMedals();
@@ -2103,6 +2147,7 @@ document.addEventListener('pointermove', e => {
   const on = !e.target.closest(POKE_SKIP) && !!window.DL_POKE(e.clientX, e.clientY, true);
   document.documentElement.style.cursor = on ? 'pointer' : '';
 }, {passive:true});
+document.addEventListener('input', e => { if (e.target.id === 'bugtext' && $('bugmsg')) $('bugmsg').textContent = ''; });
 document.addEventListener('change', e => { if (e.target.id === 'votepick' && e.target.value) { const v = e.target.value; e.target.blur(); castVote(v); } });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('gmodal').hidden) { $('gmodal').hidden = true; giftStage = null; } });
 document.addEventListener('keydown', e => {
@@ -2115,9 +2160,12 @@ document.addEventListener('click', async e => {
   if (e.target.closest('[data-addgame]')) { setTimeout(() => { const d = $('addmine'); if (d) { d.open = true; d.scrollIntoView({behavior:'smooth', block:'center'}); setTimeout(() => $('pname')?.focus({preventScroll:true}), 400); } }, 120); }
   const nx = e.target.closest('[data-next]'); if (nx) { open[nx.dataset.next] = true; setTimeout(render, 50); return; }
   if (e.target.closest('#gift')) { openGiftSheet(); return; }
+  if (e.target.closest('#bugbtn')) { openBugSheet(); return; }
   if (e.target.id === 'gmodal' || e.target.closest('[data-gclose]')) { $('gmodal').hidden = true; giftStage = null; return; }
   const b = e.target.closest('button'); if (!b) return;
   if (b.id === 'giftopen') { openGift(b); return; }
+  if (b.dataset.bugkind) { bugKind = b.dataset.bugkind; for (const x of document.querySelectorAll('[data-bugkind]')) x.setAttribute('aria-pressed', x === b); return; }
+  if (b.id === 'bugsend') { sendBug(b); return; }
   if (b.dataset.chat) { sendChat(b.dataset.chat, b); return; }
   if (b.dataset.vote) { castVote(b.dataset.vote); return; }
   if (b.dataset.wear !== undefined && !b.disabled) { wearHat(b.dataset.wear); return; }

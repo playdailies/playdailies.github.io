@@ -340,3 +340,23 @@ create policy "lock season" on public.seasons for insert to authenticated
     and exists (select 1 from public.members m where m.league = seasons.league and m.player = auth.uid())
     and week + 7 <= (now() at time zone 'utc')::date + 1
     and winners <@ coalesce((select array_agg(m.player) from public.members m where m.league = seasons.league), '{}'));
+
+-- v12: bug reports. Players can send them; nobody can read them through the site (only us, in the Supabase dashboard).
+create table if not exists public.bug_reports (
+  id bigint generated always as identity primary key,
+  player uuid not null default auth.uid() references public.profiles(id) on delete cascade,
+  kind text not null check (kind in ('broken','score','looks','idea')),
+  body text not null check (char_length(body) between 1 and 1000),
+  info jsonb not null default '{}' check (pg_column_size(info) < 2000),
+  at timestamptz not null default now()
+);
+alter table public.bug_reports enable row level security;
+grant insert on public.bug_reports to authenticated;
+create or replace function public.my_bug_count() returns int language sql stable security definer set search_path = public as $$
+  select count(*)::int from public.bug_reports where player = auth.uid() and at > now() - interval '1 day'
+$$;
+revoke execute on function public.my_bug_count() from public, anon;
+grant execute on function public.my_bug_count() to authenticated;
+drop policy if exists "send bug report" on public.bug_reports;
+create policy "send bug report" on public.bug_reports for insert to authenticated
+  with check (player = auth.uid() and public.my_bug_count() < 20);
