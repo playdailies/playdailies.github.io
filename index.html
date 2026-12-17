@@ -451,6 +451,10 @@ section[hidden],[hidden]{display:none!important}
 .bugkinds{display:flex;flex-wrap:wrap;gap:6px}.bugkinds button{border-radius:999px;padding:7px 12px;font:600 13px 'Space Grotesk',sans-serif;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.16);color:#fff;cursor:pointer}
 .bugkinds button[aria-pressed=true]{background:rgba(255,204,77,.16);border-color:#ffcc4d}
 .typed{display:grid;gap:6px;margin-top:10px}.typed .row{display:flex;gap:8px}.typed input,.typed select{flex:1;min-width:0;background:#0c0a1f;color:#fff;border:1px solid #3a3470;border-radius:12px;padding:10px 12px;font:500 16px 'Space Grotesk',sans-serif;-moz-appearance:textfield}.typed input::-webkit-inner-spin-button{-webkit-appearance:none}.typed .small{font-family:'Space Grotesk',sans-serif}
+.lgstrip{display:flex;gap:8px;margin:0 0 12px;overflow-x:auto;scrollbar-width:none;scroll-snap-type:x mandatory}.lgstrip::-webkit-scrollbar{display:none}.lgchip{display:flex;align-items:center;gap:10px;padding:9px 12px;text-decoration:none;color:inherit;margin:0 0 12px}.lgstrip .lgchip{margin:0;flex:1 0 auto;min-width:min(250px,78%);scroll-snap-align:start}.lgstrip .lgmore{flex:none;align-self:center;padding:0 6px}
+.lgchip .ln{flex:1;min-width:0}.lgchip .ln b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lgchip .ln span{font-size:12px;color:var(--mut);white-space:nowrap}
+.lgchip .go{font-size:24px;color:#ffcc4d;line-height:1}.lgchip:hover{border-color:rgba(255,204,77,.5)}.lgmore{font-size:13px;color:var(--mut);justify-self:end;text-decoration:none}
+#foot .quick a{padding:10px 6px}
 </style>
 </head>
 <body>
@@ -493,14 +497,12 @@ section[hidden],[hidden]{display:none!important}
   <section id="v-home" hidden>
     <div id="hi"></div>
     <div id="streakbox"></div>
+    <div id="lgstrip"></div>
     <div id="todaybar"></div>
     <div id="mycards"><div class="sechead" id="hd-lg"></div><div id="cards-lg" class="stack"></div><div class="sechead" id="hd-solo"></div><div id="cards-solo" class="stack"></div></div>
     <div class="addrow"><a class="addbox" href="#options" data-addgame="1"><span class="plus">+</span><span><b>Add a game</b><span>One you already play</span></span></a>
     <a class="addbox disc" href="#discover"><span class="plus">✦</span><span><b>Discover</b><span>New daily games to try</span></span></a></div>
     <div id="featbox"></div>
-    <h2 class="sect">Your leagues</h2>
-    <div class="stack" id="lglist"></div>
-    <div class="duo"><a class="btn ghost" href="#new">Start a league</a><a class="btn ghost" href="#join">Join with a code</a></div>
     <div id="invitebox"></div>
   </section>
 
@@ -526,6 +528,12 @@ section[hidden],[hidden]{display:none!important}
     <p class="small">Got a league code from a friend? <a href="#join">Join their league</a> and their games are added for you.</p>
   </section>
 
+  <section id="v-leagues" hidden>
+    <h1>Your leagues</h1>
+    <p class="small" style="margin-top:-4px">Tap a league to see today's race, the season, and the chat.</p>
+    <div class="stack" id="lglist"></div>
+    <div class="duo" style="margin-top:12px"><a class="btn ghost" href="#new">Start a league</a><a class="btn ghost" href="#join">Join with a code</a></div>
+  </section>
   <section id="v-me" hidden><div id="mebox"></div></section>
 
   <section id="v-options" hidden>
@@ -645,7 +653,7 @@ section[hidden],[hidden]{display:none!important}
 <button id="gift" class="gift" hidden></button>
 <button id="bugbtn" class="bugbtn" hidden aria-label="Report a bug"></button>
 <div id="gmodal" class="gmodal" hidden></div>
-<footer id="foot" hidden><div class="col"><nav class="quick"><a href="#home">Today</a><a href="#me">Stats</a><a href="#options">Options</a></nav></div></footer>
+<footer id="foot" hidden><div class="col"><nav class="quick"><a href="#home">Today</a><a href="#leagues">Leagues</a><a href="#me">Stats</a><a href="#options">Options</a></nav></div></footer>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
 <script>
@@ -989,17 +997,17 @@ function route() {
   if (LEAGUE_TABS.includes(v)) { if (!curLeague()) { if (ls[0]) setCur(ls[0].code); else v = 'new'; } }
   if (v === 'invite' && !lastInvite) v = 'home';
   if (v === 'discover') { show('options', 'options'); setTimeout(() => { if ($('disch')) $('disch').open = true; } , 0); setTimeout(() => $('disch')?.scrollIntoView({behavior:calm ? 'auto' : 'smooth', block:'start'}), 60); return; }
-  if (!['home', 'welcome', 'pick', 'me', 'options', 'new', 'join', 'invite', 'about', ...LEAGUE_TABS].includes(v)) v = myGames().length ? 'home' : 'pick';
+  if (!['home', 'leagues', 'welcome', 'pick', 'me', 'options', 'new', 'join', 'invite', 'about', ...LEAGUE_TABS].includes(v)) v = myGames().length ? 'home' : 'pick';
   $('newme').hidden = !!me; $('joinme').hidden = !!me; $('jcrow').hidden = !!(joinCode && (allLeagues()[joinCode] || previews[joinCode]) && v === 'join');
   show(LEAGUE_TABS.includes(v) ? 'league' : v, v);
 }
 let lastShown = '';
 function show(v, tab) {
   if (v + tab !== lastShown) { lastShown = v + tab; const s = $('v-' + v); if (s && !calm) { s.classList.remove('enter'); void s.offsetWidth; s.classList.add('enter'); } }
-  for (const s of ['auth', 'welcome', 'home', 'pick', 'me', 'options', 'new', 'invite', 'join', 'league', 'about']) $('v-' + s).hidden = s !== v;
+  for (const s of ['auth', 'welcome', 'home', 'leagues', 'pick', 'me', 'options', 'new', 'invite', 'join', 'league', 'about']) $('v-' + s).hidden = s !== v;
   $('foot').hidden = !myId || v === 'auth';
   setTimeout(updateActors); if (typeof renderGift === 'function' && myId && players[myId]) renderGift();
-  for (const a of document.querySelectorAll('.quick a')) a.toggleAttribute('aria-current', a.getAttribute('href') === '#' + v);
+  for (const a of document.querySelectorAll('.quick a')) a.toggleAttribute('aria-current', a.getAttribute('href') === '#' + (v === 'league' ? 'leagues' : v));
   if (v === 'league') {
     for (const t of LEAGUE_TABS) $('t-' + t).hidden = t !== tab;
     for (const a of $('tabs').children) a.toggleAttribute('aria-current', a.getAttribute('href') === '#' + tab);
@@ -1049,6 +1057,10 @@ function renderHome() {
   renderCards($('cards-solo'), solo, mine, gs);
   renderInvite();
   const ls = myLeagues();
+  const strip = ls.length ? `<div class="lgstrip">${ls.slice(0, 3).map(l => { const td = tally(l, [today]), me = td.find(r => r.id === myId), y = histOf(l).won[addDays(today, -1)];
+      return `<a class="lgchip gcard" href="#play" data-lg="${esc(l.code)}">${pix('trophy', 22)}<span class="ln"><b>${esc(l.name)}</b><span>${me?.tot ? `You're ${ord(rankOf(td, myId))} today` : 'Not on the board yet'}${y?.ids.includes(myId) ? ' · 🏆 won yesterday' : ''}</span></span><span class="go">›</span></a>`; }).join('')}${ls.length > 3 ? `<a class="lgmore" href="#leagues">All ${ls.length} leagues ›</a>` : ''}</div>`
+    : `<a class="lgchip gcard" href="#new">${pix('rocket', 22)}<span class="ln"><b>Play with friends</b><span>Start a league or join one with a code</span></span><span class="go">›</span></a>`;
+  if ($('lgstrip').dataset.h !== strip) { $('lgstrip').innerHTML = strip; $('lgstrip').dataset.h = strip; }
   $('lglist').innerHTML = ls.map(l => {
     const td = tally(l, [today]), mem = membersOf(l.code), me = td.find(r => r.id === myId);
     const left = mem.filter(id => !l.games.every(g => days[id]?.[today]?.results?.[g]));
