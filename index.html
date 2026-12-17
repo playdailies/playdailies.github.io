@@ -137,6 +137,16 @@ section[hidden],[hidden]{display:none!important}
       <label class="check" id="agerow"><input type="checkbox" id="age0"> I'm 13 or older</label>
       <button class="btn full" id="authgo">Create account</button>
       <p class="msg" id="authmsg"></p>
+      <button class="btn sm ghost" id="forgot" hidden>Forgot password?</button>
+    </div>
+  </section>
+
+  <section id="v-reset" hidden>
+    <h1>Set a new password</h1>
+    <div class="stack">
+      <input type="password" id="pwnew" placeholder="New password (8+ characters)" autocomplete="new-password" style="width:100%;font-size:16px;border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--bg)">
+      <button class="btn full" id="resetgo">Save new password</button>
+      <p class="msg" id="resetmsg"></p>
     </div>
   </section>
 
@@ -455,6 +465,7 @@ const ord = n => typeof n !== 'number' ? n : n + (['th', 'st', 'nd', 'rd'][(n % 
 const LEAGUE_TABS = ['play', 'feed', 'standings', 'scoreboard', 'members'];
 let joinCode = null;
 function route() {
+  if (recovering) { showReset(); return; }
   const h = (location.hash || '').slice(1);
   if (!myId) { if (/^join-/.test(h)) try { sessionStorage.setItem('dl-join', h); } catch {} show(h === 'about' ? 'about' : 'auth'); return; }
   if (!loaded) { show(h === 'about' ? 'about' : ''); return; }
@@ -886,6 +897,7 @@ function renderAuth() {
   $("upfields").hidden = authMode !== "up"; $("agerow").hidden = authMode !== "up";
   $('authgo').textContent = authMode === 'up' ? 'Create account' : 'Sign in';
   $('pw').autocomplete = authMode === 'up' ? 'new-password' : 'current-password';
+  $('forgot').hidden = authMode !== 'in';
 }
 async function doAuth() {
   const msg = $('authmsg'); msg.textContent = '';
@@ -919,14 +931,40 @@ async function afterAuth(session, name) {
   if (j) location.hash = '#' + j; else render();
 }
 
+var recovering = /type=recovery/.test(location.hash);
+function showReset() { for (const s of document.querySelectorAll('main > section')) s.hidden = s.id !== 'v-reset'; setStatus(''); }
+$('forgot').addEventListener('click', async () => {
+  const msg = $('authmsg'), email = $('em').value.trim();
+  if (!/^\S+@\S+\.\S+$/.test(email)) { msg.textContent = 'Type your email above, then tap Forgot password.'; return; }
+  $('forgot').disabled = true;
+  const {error} = await sb.auth.resetPasswordForEmail(email, {redirectTo: location.origin + '/'});
+  $('forgot').disabled = false;
+  msg.textContent = error ? (error.message || 'Could not send the email. Try again in a bit.') : 'Check your email for a link to set a new password.';
+});
+$('resetgo').addEventListener('click', async () => {
+  const msg = $('resetmsg'), password = $('pwnew').value;
+  if (password.length < 8) { msg.textContent = 'Passwords need at least 8 characters.'; return; }
+  $('resetgo').disabled = true;
+  const {error} = await sb.auth.updateUser({password});
+  $('resetgo').disabled = false;
+  if (error) { msg.textContent = error.message || 'Could not save. Try again.'; return; }
+  recovering = false; msg.textContent = 'Saved.';
+  const {data:{session}} = await sb.auth.getSession();
+  location.hash = '#home'; if (session) await afterAuth(session); else render();
+});
+
 (async () => {
   renderAuth();
   if (!window.supabase) { setStatus("Couldn't load. Check your connection and reload."); return; }
   sb = window.supabase.createClient(SB_URL, SB_KEY);
+  sb.auth.onAuthStateChange((ev, s) => {
+    if (ev === 'PASSWORD_RECOVERY') { recovering = true; setTimeout(showReset, 0); return; }
+    if (ev === 'SIGNED_IN' && s && !myId && !recovering) afterAuth(s);
+  });
   const {data:{session}} = await sb.auth.getSession();
   setStatus('');
+  if (recovering) { showReset(); return; }
   if (session) await afterAuth(session); else render();
-  sb.auth.onAuthStateChange((ev, s) => { if (ev === 'SIGNED_IN' && s && !myId) afterAuth(s); });
   sb.channel('dailies').on('postgres_changes', {event:'*', schema:'public'}, soon).subscribe();
   setInterval(load, 60000);
 })();
