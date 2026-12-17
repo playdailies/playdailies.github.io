@@ -450,7 +450,7 @@ section[hidden],[hidden]{display:none!important}
 .bugform{width:100%;display:grid;gap:10px;text-align:left}.bugform textarea{min-height:110px}
 .bugkinds{display:flex;flex-wrap:wrap;gap:6px}.bugkinds button{border-radius:999px;padding:7px 12px;font:600 13px 'Space Grotesk',sans-serif;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.16);color:#fff;cursor:pointer}
 .bugkinds button[aria-pressed=true]{background:rgba(255,204,77,.16);border-color:#ffcc4d}
-.typed{display:grid;gap:6px;margin-top:10px}.typed .row{display:flex;gap:8px}.typed input{flex:1;min-width:0;background:#0c0a1f;color:#fff;border:1px solid #3a3470;border-radius:12px;padding:10px 12px;font:500 16px 'Space Grotesk',sans-serif;-moz-appearance:textfield}.typed input::-webkit-inner-spin-button{-webkit-appearance:none}.typed .small{font-family:'Space Grotesk',sans-serif}
+.typed{display:grid;gap:6px;margin-top:10px}.typed .row{display:flex;gap:8px}.typed input,.typed select{flex:1;min-width:0;background:#0c0a1f;color:#fff;border:1px solid #3a3470;border-radius:12px;padding:10px 12px;font:500 16px 'Space Grotesk',sans-serif;-moz-appearance:textfield}.typed input::-webkit-inner-spin-button{-webkit-appearance:none}.typed .small{font-family:'Space Grotesk',sans-serif}
 </style>
 </head>
 <body>
@@ -750,8 +750,6 @@ function parseKrillion(t, today) {
   return {...base, ok:true, solved:true, num, grid:row.join(''), depth:pts * 10, pts:Math.round(pts / 7), label:pts + ' / 700', rank:-pts};
 }
 
-// Games whose share button doesn't copy text on some phones: let people type the score instead.
-const TYPED = {plot:{max:5000, hint:'Share button opens email instead? Type your score:', ph:'Score out of 5,000', text:v => `Draw the Plot ${v} / 5,000`}};
 function parseDrawPlot(t, today) {
   if (!/draw\s*the\s*plot|drawtheplot/i.test(t)) return null;
   const base = {game:'plot'};
@@ -1148,7 +1146,7 @@ function renderCards(el, list, mine, gs) {
       c = document.createElement('div'); c.className = 'gcard'; c.dataset.g = g.id;
       c.innerHTML = `<div class="gtop">${icon(g.id, g.league ? allLeagues()[g.league] : {custom:{[g.id]:g}})}<div><div class="nm">${esc(g.name)}</div><div class="st"></div></div><div class="slot"></div></div>
         <div class="counted" hidden></div>
-        <div class="pastebox" hidden><textarea id="ta-${g.id}" placeholder="Paste your ${esc(g.name)} share here"></textarea>${TYPED[g.id] ? `<div class="typed"><span class="small">${esc(TYPED[g.id].hint)}</span><div class="row"><input type="number" inputmode="numeric" min="0" max="${TYPED[g.id].max}" id="ty-${g.id}" placeholder="${esc(TYPED[g.id].ph)}"><button class="btn sm" data-typed="${g.id}">Lock in</button></div></div>` : ''}<div class="out"></div></div>`;
+        <div class="pastebox" hidden><textarea id="ta-${g.id}" placeholder="Paste your ${esc(g.name)} share here"></textarea>${typedHTML(g)}<div class="out"></div></div>`;
       c.querySelector('textarea').addEventListener('input', e => {
         const t = e.target.value.trim(), info = infoOf(g.id);
         pend[g.id] = !t ? null : info?.custom ? parseCustom(t, info) : parseShare(t, today);
@@ -1771,11 +1769,39 @@ async function sendBug(b) {
   bugSentAt = Date.now(); openBugSheet(true);
 }
 
+
+// When a game's Share button won't copy text (some open email or a share sheet), people can enter the result by hand.
+const R = (game, pts, label, rank, solved = true) => ({game, ok:true, solved, grid:'', num:null, pts, label, rank});
+const TYPED = {
+  wordle:{kind:'select', opts:[['1', 'Got it in 1'], ['2', 'in 2'], ['3', 'in 3'], ['4', 'in 4'], ['5', 'in 5'], ['6', 'in 6'], ['X', "Didn't get it"]],
+    make:v => v === 'X' ? R('wordle', 0, 'X/6', 9, false) : R('wordle', [0, 100, 90, 75, 60, 40, 20][+v], v + '/6', +v)},
+  connections:{kind:'select', opts:[['0', 'Perfect'], ['1', '1 mistake'], ['2', '2 mistakes'], ['3', '3 mistakes'], ['X', 'Missed it']],
+    make:v => v === 'X' ? R('connections', 0, 'Missed', 9, false) : R('connections', [100, 75, 50, 25][+v], +v ? v + (v === '1' ? ' mistake' : ' mistakes') : 'Perfect', +v)},
+  strands:{kind:'select', opts:[['0', 'No hints'], ['1', '1 hint'], ['2', '2 hints'], ['3', '3 hints'], ['4', '4 or more hints']],
+    make:v => R('strands', [100, 80, 60, 40, 20][+v], +v ? (v === '4' ? '4+ hints' : v + (v === '1' ? ' hint' : ' hints')) : 'No hints', +v)},
+  krillion:{kind:'num', max:700, ph:'Your score out of 700', make:v => ({...R('krillion', Math.round(v / 7), v + ' / 700', -v), depth:v * 10})},
+  plot:{kind:'num', max:5000, ph:'Your score out of 5,000', make:v => R('plot', Math.round(v / 50), v.toLocaleString() + ' / 5,000', -v)},
+  mini:{kind:'time', ph:'Your time, like 1:24', make:v => { const p = v.match(/^(\d{1,2}):([0-5]\d)$/); if (!p) return {game:'mini', ok:false, error:'Type your time like 1:24.'};
+    const secs = +p[1] * 60 + +p[2]; if (secs < 5) return {game:'mini', ok:false, error:'Under 5 seconds is not a real solve time.'};
+    return {...R('mini', secs <= 30 ? 100 : secs <= 60 ? 80 : secs <= 90 ? 60 : secs <= 150 ? 40 : 20, fmtTime(secs), secs), secs}; }}
+};
+function typedFor(g) {
+  if (TYPED[g.id]) return TYPED[g.id];
+  const info = infoOf(g.id); if (!info?.custom) return null;
+  return {kind:'num', max:+info.max, ph:`Your score (${info.lower ? 'lower is better' : 'out of ' + (+info.max).toLocaleString()})`, make:v => parseCustom(String(v), info)};
+}
+function typedHTML(g) {
+  const t = typedFor(g); if (!t) return '';
+  const ctl = t.kind === 'select' ? `<select id="ty-${g.id}" aria-label="Your ${esc(g.name)} result"><option value="">Pick your result…</option>${t.opts.map(([v, l]) => `<option value="${v}">${esc(l)}</option>`).join('')}</select>`
+    : `<input type="${t.kind === 'num' ? 'number' : 'text'}" inputmode="${t.kind === 'num' ? 'numeric' : 'text'}" id="ty-${g.id}" placeholder="${esc(t.ph)}" aria-label="${esc(t.ph)}"${t.kind === 'num' ? ` min="0" max="${t.max}"` : ''}>`;
+  return `<div class="typed"><span class="small">Share button won't copy? Enter your result instead:</span><div class="row">${ctl}<button class="btn sm" data-typed="${esc(g.id)}">Lock in</button></div></div>`;
+}
 function typedScore(gid) {
-  const t = TYPED[gid], el = $('ty-' + gid); if (!t || !el) return;
-  const v = Math.round(+el.value);
-  if (el.value === '' || !(v >= 0 && v <= t.max)) { pend[gid] = {game:gid, ok:false, error:`Type a number from 0 to ${t.max.toLocaleString()}.`}; renderHome(); return; }
-  pend[gid] = parseShare(t.text(v), today);
+  const g = myGames().find(x => x.id === gid), t = g && typedFor(g), el = $('ty-' + gid); if (!t || !el) return;
+  const raw = (el.value || '').trim();
+  if (t.kind === 'select' && !raw) pend[gid] = {game:gid, ok:false, error:'Pick your result first.'};
+  else if (t.kind === 'num' && (raw === '' || !(+raw >= 0 && +raw <= t.max))) pend[gid] = {game:gid, ok:false, error:`Type a number from 0 to ${t.max.toLocaleString()}.`};
+  else pend[gid] = t.make(t.kind === 'num' ? Math.round(+raw) : raw);
   if (pend[gid]?.ok && pend[gid].game === gid) lockIn(gid); else renderHome();
 }
 
