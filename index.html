@@ -334,6 +334,35 @@ footer a{margin-right:14px}
 .gcell .grid{font-size:15px}
 .tag{display:inline-block;background:var(--card);border-radius:999px;padding:2px 10px;margin:2px;font-size:13px}
 section[hidden],[hidden]{display:none!important}
+
+/* v6: readable small text over the sky, profile pill, life score, discover, pokes */
+[data-style=deep] #hi .small,[data-style=deep] .smsg{color:#f3f5ff;text-shadow:0 1px 2px rgba(0,0,0,.8),0 0 10px rgba(0,0,0,.6)}
+.smsg{font-size:14px;font-weight:500}
+[data-style=deep] #hi .cd{color:#ffcc4d;font-weight:700}
+.mepill{display:inline-flex;align-items:center;gap:7px;padding:4px 10px 4px 5px;border-radius:10px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);text-decoration:none;color:#fff;font-size:14px}
+.mepill:hover{background:rgba(255,255,255,.14)}.mepill b{color:#fff;max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mepill .fl,.mepill .ls{font:700 13px 'Space Mono',monospace;display:inline-flex;align-items:center;gap:3px}
+.mepill .fl{color:#ffcc4d}.mepill .ls{color:#7ee8ff}.gem{image-rendering:pixelated;flex:none}
+@media (max-width:460px){.mepill b{display:none}.mepill{gap:6px}}
+.lifeline{display:flex;align-items:center;gap:12px;padding:10px 14px;margin:-2px 0 12px;text-decoration:none;color:inherit}
+.lifeline .lv b{display:block;font:700 22px/1 'Space Mono',monospace;color:#7ee8ff}.lifeline .lv span{font-size:12px;color:var(--mut)}
+.lifeline .lr{flex:1;min-width:0;display:grid;gap:5px;text-align:right}.lifeline .rk{font:700 12px 'Space Mono',monospace;letter-spacing:.12em;text-transform:uppercase;color:#cfe9ff}
+.lifeline .lbar{height:6px;border-radius:3px;background:rgba(255,255,255,.1);overflow:hidden}.lifeline .lbar i{display:block;height:100%;background:linear-gradient(90deg,#4fc3ff,#b48cff);border-radius:3px}
+.lifeline .lr .small{font-size:12px}.lifeline .go{color:var(--mut);font-size:20px}
+.addrow{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}.addrow .addbox{margin-top:0}
+.addbox.disc{border-color:rgba(126,232,255,.45);background:rgba(126,232,255,.04)}.addbox.disc:hover{background:rgba(126,232,255,.09)}.addbox.disc .plus{background:#7ee8ff;color:#06202a;font-size:19px}
+@media (max-width:420px){.addrow .addbox{gap:10px;padding:12px}.addrow .addbox .plus{width:34px;height:34px}}
+.feat{margin-top:10px;padding:14px;display:grid;gap:10px}
+.feat .ft{display:flex;align-items:center;gap:12px}.feat .tag{font:700 11px 'Space Mono',monospace;letter-spacing:.14em;text-transform:uppercase;color:#7ee8ff}
+.feat .nm{font-weight:700;font-size:17px}.feat p{margin:0;font-size:14px;color:var(--mut)}.feat .acts{display:flex;gap:8px;flex-wrap:wrap}
+.disc-list{display:grid;gap:8px}.disc-list .optrow{flex-wrap:wrap;align-items:flex-start}.disc-list .optrow>span:nth-child(2){flex:1 1 0;min-width:0}
+.disc-list .optrow .small{display:block;font-family:'Space Grotesk',sans-serif;font-size:13.5px;line-height:1.35;margin-top:2px}
+.disc-list .optrow .acts{margin-left:auto;display:flex;gap:6px;flex:none;align-self:center}
+@media (max-width:560px){.disc-list .optrow .acts{width:100%;justify-content:flex-end;padding-left:52px}}
+.pokebub{position:fixed;z-index:50;transform:translate(-50%,-100%);pointer-events:none;background:#0c0a1fee;border:1px solid #4a4380;color:#fff;font-size:13px;padding:6px 10px;border-radius:10px;white-space:nowrap;animation:pokeup 1.9s ease forwards}
+.pokebub b{color:#ffcc4d}
+@keyframes pokeup{0%{opacity:0;margin-top:6px}12%{opacity:1;margin-top:0}75%{opacity:1}100%{opacity:0;margin-top:-10px}}
+.recap{font-size:13.5px;margin-top:4px}
 </style>
 </head>
 <body>
@@ -378,7 +407,9 @@ section[hidden],[hidden]{display:none!important}
     <div id="streakbox"></div>
     <div id="todaybar"></div>
     <div id="mycards"><div class="sechead" id="hd-lg"></div><div id="cards-lg" class="stack"></div><div class="sechead" id="hd-solo"></div><div id="cards-solo" class="stack"></div></div>
-    <a class="addbox" href="#options" data-addgame="1"><span class="plus">+</span><span><b>Add a game</b><span>Track any daily game you play</span></span></a>
+    <div class="addrow"><a class="addbox" href="#options" data-addgame="1"><span class="plus">+</span><span><b>Add a game</b><span>One you already play</span></span></a>
+    <a class="addbox disc" href="#discover"><span class="plus">✦</span><span><b>Discover</b><span>New daily games to try</span></span></a></div>
+    <div id="featbox"></div>
     <h2 class="sect">Your leagues</h2>
     <div class="stack" id="lglist"></div>
     <div class="duo"><a class="btn ghost" href="#new">Start a league</a><a class="btn ghost" href="#join">Join with a code</a></div>
@@ -423,6 +454,9 @@ section[hidden],[hidden]{display:none!important}
         <p class="small">We read the score from its share text. For games we don't know, it's on the honor system.</p>
         <button class="btn" id="padd">Add game</button><p class="msg" id="pmsg"></p>
       </div></details>
+    <h2 id="disch">Discover games</h2>
+    <p class="small" style="margin-top:-4px">Daily games people love that you may not know yet. Add one and it shows up on your Today screen. A new pick is featured every day.</p>
+    <div class="disc-list stack" id="disc"></div>
     <h2>Your animal</h2>
     <div class="zoo" id="optzoo"></div>
     <h2>Your name</h2>
@@ -857,6 +891,7 @@ function route() {
   if (!v || v === 'home') v = myGames().length ? 'home' : 'pick';
   if (LEAGUE_TABS.includes(v)) { if (!curLeague()) { if (ls[0]) setCur(ls[0].code); else v = 'new'; } }
   if (v === 'invite' && !lastInvite) v = 'home';
+  if (v === 'discover') { show('options', 'options'); setTimeout(() => $('disch')?.scrollIntoView({behavior:calm ? 'auto' : 'smooth', block:'start'}), 60); return; }
   if (!['home', 'welcome', 'pick', 'me', 'options', 'new', 'join', 'invite', 'about', ...LEAGUE_TABS].includes(v)) v = myGames().length ? 'home' : 'pick';
   $('newme').hidden = !!me; $('joinme').hidden = !!me; $('jcrow').hidden = !!(joinCode && (allLeagues()[joinCode] || previews[joinCode]) && v === 'join');
   show(LEAGUE_TABS.includes(v) ? 'league' : v, v);
@@ -873,12 +908,22 @@ function show(v, tab) {
     for (const a of $('tabs').children) a.toggleAttribute('aria-current', a.getAttribute('href') === '#' + tab);
   }
 }
-addEventListener('hashchange', () => { render(); scrollTo(0, 0); });
+addEventListener('hashchange', () => { document.querySelectorAll('.pokebub').forEach(x => x.remove()); render(); scrollTo(0, 0); });
 function setStatus(t) { $('status').hidden = !t; $('status').textContent = t || ''; }
 
+const gem = s => `<svg class="gem" width="${s}" height="${s}" viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true"><path fill="#2f8fd6" d="M1 2h6v1h1v1h-1v1h-1v1h-1v1h-2v-1h-1v-1h-1v-1h-1v-1h1z"/><path fill="#7ee8ff" d="M2 1h4v1h1v1h-6v-1h1z"/><path fill="#d6fbff" d="M2 2h1v1h-1zM3 4h1v1h-1z"/></svg>`;
+let lifeMemo = {k:'', v:null};
+function myLife() {
+  const k = JSON.stringify([myId, Object.keys(days[myId] || {}).length, players[myId]?.best, myLeagues().length, today, Object.values(days[myId]?.[today]?.results || {}).map(r => r.pts)]);
+  if (lifeMemo.k !== k) { lifeMemo = {k, v:lifeScore(myTotals())}; }
+  return lifeMemo.v;
+}
 function renderWho() {
   const p = players[myId];
-  $('who').innerHTML = p ? `<a href="#me" class="pl" style="text-decoration:none">${av(myId, 28)}<b>${esc(p.name)}</b></a><span>🔥 ${streakOf(p)}</span>` : '';
+  if (!p) { $('who').innerHTML = ''; return; }
+  const life = myLife().total;
+  const html = `<a href="#me" class="mepill" aria-label="Your profile: ${esc(p.name)}, ${streakOf(p)} day streak, life score ${life}">${av(myId, 26)}<b>${esc(p.name)}</b><span class="fl">🔥${streakOf(p)}</span><span class="ls">${gem(14)}${life.toLocaleString()}</span></a>`;
+  if ($('who').dataset.h !== html) { $('who').innerHTML = html; $('who').dataset.h = html; }
 }
 
 function renderHome() {
@@ -891,11 +936,11 @@ function renderHome() {
   const prog = lg.length ? `${ln} of ${lg.length} league ${lg.length === 1 ? 'game' : 'games'}${solo.length ? ` · ${sn} of ${solo.length} extra` : ''}` : `${n} of ${gs.length} played`;
   const score = gs.reduce((s, g) => s + (mine[g.id]?.pts || 0), 0);
   $('hi').innerHTML = `<div class="hirow"><div><div class="small">${esc(dayName(today))}</div><h1>${title}</h1></div>${n ? `<div class="score2"><b data-cnt="score" data-v="${score}">${score}</b><span>today's score</span></div>` : ''}</div>
-    <div class="small">${n === gs.length && gs.length ? 'See you tomorrow. ' : ''}New puzzles in <span class="cd">${untilMidnight()}</span></div>`;
+    <div class="small">${n === gs.length && gs.length ? 'See you tomorrow. ' : ''}New puzzles in <span class="cd">${untilMidnight()}</span></div>${!n ? recapHTML() : ''}`;
   const lit = Object.keys(mine).length > 0, st = streakOf(p), wk = weekKeys(week);
   const sb = `<div class="streak2 gcard ${lit ? 'lit' : 'cold'}">${pix('flame', 40).replace('class="pix"', 'class="pix flm"')}<div class="num"><b>${st}</b><span>day streak</span></div>
     <div class="wk">${wk.map(k => `<div>${'MTWTFSS'[wk.indexOf(k)]}<i class="${Object.keys(days[myId]?.[k]?.results || {}).length ? 'on' : ''}${k === today ? ' now' : ''}"></i></div>`).join('')}</div></div>
-    <div class="smsg">${lit ? (st > 1 ? `Streak kept. See you tomorrow for day ${st + 1}.` : 'Streak started. Come back tomorrow to keep it going.') : st ? `Play any game today to keep your ${st}-day streak.` : 'Play any game today to start a streak.'}</div>`;
+    <div class="smsg">${lit ? (st > 1 ? `Streak kept. See you tomorrow for day ${st + 1}.` : 'Streak started. Come back tomorrow to keep it going.') : st ? `Play any game today to keep your ${st}-day streak.` : 'Play any game today to start a streak.'}</div>${lifeHTML()}`;
   if ($('streakbox').dataset.h !== sb) { $('streakbox').innerHTML = sb; $('streakbox').dataset.h = sb; }
   $('todaybar').innerHTML = gs.length ? `<div class="pips">${lg.map(g => `<i class="${mine[g.id] ? 'on' : ''}"></i>`).join('')}${solo.map(g => `<i class="${lg.length ? 'x' : ''}${mine[g.id] ? ' on' : ''}"></i>`).join('')}<span>${prog}</span></div>` +
     (next ? `<a class="btn full big${lg.length && ln === lg.length ? ' ghost' : ''}" href="${esc(next.url)}" target="_blank" rel="noopener" data-next="${esc(next.id)}">Play ${esc(next.name)} ↗${lg.length && ln === lg.length ? ' · extra' : ''}</a>`
@@ -921,6 +966,67 @@ function renderHome() {
     return `<a class="lrow" href="#play" data-lg="${esc(l.code)}"><div><b>${esc(l.name)}</b><span class="small">${esc(st)}</span></div>
       <div class="rk"><b>${me?.tot ? ord(rankOf(td, myId)) : '–'}</b><span class="small">today</span></div><span class="go">›</span></a>`;
   }).join('') || `<div class="empty"><b>Play with friends</b><span class="small">Start a league or join one with a code. Your scores count there automatically, a winner is crowned every day, and every week is a season.</span></div>`;
+}
+
+function lifeHTML() {
+  const L = myLife().total, ri = RANKS.reduce((k, r, i) => L >= r[0] ? i : k, 0), rn = RANKS[ri + 1];
+  const pc = rn ? Math.round((L - RANKS[ri][0]) / (rn[0] - RANKS[ri][0]) * 100) : 100;
+  return `<a class="lifeline gcard" href="#me" aria-label="Life score ${L}, rank ${RANKS[ri][1]}">${gem(30)}<div class="lv"><b data-cnt="life2" data-v="${L}">${L}</b><span>life score</span></div>
+    <div class="lr"><span class="rk">${RANKS[ri][1]}</span><div class="lbar"><i style="width:${pc}%"></i></div><span class="small">${rn ? `${(rn[0] - L).toLocaleString()} to ${rn[1]}` : 'Top rank'}</span></div><span class="go">›</span></a>`;
+}
+// For people coming back: one line about how yesterday went.
+function recapHTML() {
+  const y = addDays(today, -1), r = days[myId]?.[y]?.results || {}, ids = Object.keys(r); if (!ids.length) return '';
+  const pts = ids.reduce((s, g) => s + (r[g].pts || 0), 0);
+  const won = myLeagues().filter(l => histOf(l).won[y]?.ids.includes(myId)).map(l => l.name);
+  return `<div class="small recap">Yesterday: ${pts} pts across ${ids.length} ${ids.length === 1 ? 'game' : 'games'}${won.length ? ` · 🏆 you won ${esc(won.join(' and '))}` : ''}</div>`;
+}
+
+
+// Daily games people actually play that are not as famous as Wordle. Checked by hand, December 2026.
+// Scores are read from each game's share text where we can; otherwise they run on the honor system.
+const DISCOVER = [
+  {k:'loldle', name:'LoLdle', url:'https://loldle.net', tag:'Gaming', max:10, lower:true, blurb:'Guess the League of Legends champion from clues. Five modes every day.'},
+  {k:'bandle', name:'Bandle', url:'https://bandle.app', tag:'Music', max:6, lower:true, blurb:'Name the song as instruments come in one at a time, starting with the drums.'},
+  {k:'framed', name:'Framed', url:'https://framed.wtf', tag:'Movies', max:6, lower:true, blurb:'Guess the movie from a single frame. Each miss shows another one.'},
+  {k:'costcodle', name:'Costcodle', url:'https://costcodle.com', tag:'Prices', max:6, lower:true, blurb:'Guess the price of a Costco item to within 5%, in six tries.'},
+  {k:'globle', name:'Globle', url:'https://globle-game.com', tag:'Geography', max:30, lower:true, blurb:'Find the mystery country on a globe that gets hotter as you get closer.'},
+  {k:'worldle', name:'Worldle', url:'https://worldle.teuteuf.fr', tag:'Geography', max:6, lower:true, blurb:'Name the country from its outline. Each guess shows distance and direction.'},
+  {k:'contexto', name:'Contexto', url:'https://contexto.me/en/', tag:'Words', max:200, lower:true, blurb:'Find the secret word. Every guess tells you how close in meaning you are.'},
+  {k:'wordgy', name:'Wordgy', url:'https://wordgy.com', tag:'Words', max:20, lower:true, blurb:'A word chain: each word makes a phrase with the next one. Fill in the missing links.'},
+  {k:'moondle', name:'Moondle', url:'https://moondle.io', tag:'Words', max:5, lower:false, blurb:'Find the one word that fits every category. Five levels a day.'},
+  {k:'septle', name:'Septle', url:'https://septle.org', tag:'Words', max:8, lower:true, blurb:'Like Wordle, but the hidden word has seven letters.'},
+  {k:'waffle', name:'Waffle', url:'https://wafflegame.net', tag:'Words', max:5, lower:false, blurb:'Swap letters until all six words in the waffle are right. Score is stars left.'},
+  {k:'puttday', name:'putt.day', url:'https://putt.day', tag:'Sports', max:20, lower:true, blurb:'One minigolf hole a day. Sink it in as few strokes as you can.'},
+  {k:'actorle', name:'Actorle', url:'https://actorle.com', tag:'Movies', max:8, lower:true, blurb:'Guess the actor from a list of their movies with the titles hidden.'}
+];
+const discId = k => 'd-' + k;
+const hasDisc = k => !!players[myId]?.custom?.[discId(k)];
+function featured() {
+  let h = 0; for (const ch of today) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  return DISCOVER[h % DISCOVER.length];
+}
+function discRow(d, big) {
+  const id = discId(d.k), on = hasDisc(d.k), ic = icon(id, {custom:{[id]:d}});
+  const acts = `<a class="btn sm ghost" href="${esc(d.url)}" target="_blank" rel="noopener">Try ↗</a>${on ? `<button class="btn sm ghost" disabled>Added ✓</button>` : `<button class="btn sm" data-disc="${esc(d.k)}">+ Add</button>`}`;
+  if (big) return `<div class="feat gcard"><div class="ft">${ic}<div><div class="tag">Today's find · ${esc(d.tag)}</div><div class="nm">${esc(d.name)}</div></div></div><p>${esc(d.blurb)}</p><div class="acts">${acts}</div></div>`;
+  return `<div class="optrow">${ic}<span><b>${esc(d.name)}</b><span class="small">${esc(d.tag)} · ${esc(d.blurb)}</span></span><span class="acts">${acts}</span></div>`;
+}
+function renderDiscover() {
+  if (!players[myId]) return;
+  const f = featured(), feat = discRow(f, true);
+  if ($('featbox').dataset.h !== feat) { $('featbox').innerHTML = feat; $('featbox').dataset.h = feat; }
+  const list = [f, ...DISCOVER.filter(d => d !== f)].map(d => discRow(d)).join('');
+  if ($('disc').dataset.h !== list) { $('disc').innerHTML = list; $('disc').dataset.h = list; }
+}
+async function addDisc(k, b) {
+  const d = DISCOVER.find(x => x.k === k); if (!d || hasDisc(k)) return;
+  const cur = players[myId]?.custom || {};
+  if (Object.keys(cur).length >= 12) { setStatus('You can add up to 12 of your own games. Remove one in Options first.'); return; }
+  if (b) b.disabled = true;
+  const {error} = await sb.from('profiles').update({custom:{...cur, [discId(k)]:{name:d.name, url:d.url, max:d.max, lower:d.lower}}}).eq('id', myId);
+  if (error) { if (b) b.disabled = false; setStatus(writeErr(error)); return; }
+  await load();
 }
 
 // A league is quiet when nobody but you has scored its games in the last week.
@@ -1027,7 +1133,7 @@ function renderOptions() {
   const html = GAMES.map(g => { const lw = leaguesWith(g.id); return `<label class="optrow">${icon(g.id)}<span><b>${esc(g.name)}</b>${lw.length ? `<span class="small">In ${esc(lw.map(l => l.name).join(', '))}</span>` : ''}</span>
     <input type="checkbox" data-mypick="${g.id}"${picks.has(g.id) || lw.length ? ' checked' : ''}${lw.length ? ' disabled' : ''}></label>`; }).join('');
   if ($('optgames').dataset.h !== html) { $('optgames').innerHTML = html; $('optgames').dataset.h = html; }
-  const mine = Object.entries(p.custom || {}).map(([id, c]) => `<div class="optrow">${icon(id, {custom:{[id]:c}})}<span><b>${esc(c.name)}</b><span class="small">Your game · honor system</span></span><button class="btn sm ghost" data-rmmine="${esc(id)}" style="margin-left:auto">Remove</button></div>`).join('');
+  const mine = Object.entries(p.custom || {}).map(([id, c]) => `<div class="optrow">${icon(id, {custom:{[id]:c}})}<span><b>${esc(c.name)}</b><span class="small">${id.startsWith('d-') ? 'From Discover' : 'Your game'} · honor system</span></span><button class="btn sm ghost" data-rmmine="${esc(id)}" style="margin-left:auto">Remove</button></div>`).join('');
   if ($('mycustom').dataset.h !== mine) { $('mycustom').innerHTML = mine; $('mycustom').dataset.h = mine; }
   if (document.activeElement?.id !== 'rn') $('rn').value = p.name || '';
 }
@@ -1565,7 +1671,7 @@ function updateActors() {
 }
 function render() {
   $('signout').hidden = !myId;
-  renderWho(); renderPicker(); renderHome(); renderOnboard(); renderOptions(); renderMe(); renderNews();
+  renderWho(); renderPicker(); renderHome(); renderDiscover(); renderOnboard(); renderOptions(); renderMe(); renderNews();
   if (players[myId]) { renderZoo($('zoo'), zooPick || animalOf(myId)); renderZoo($('optzoo'), animalOf(myId)); }
   for (const e of document.querySelectorAll('[data-pix]:empty')) e.innerHTML = pix(e.dataset.pix, 36);
   checkNewMedals();
@@ -1732,6 +1838,27 @@ document.addEventListener('change', async e => {
   else if (t.dataset.mu) { build.mult[t.dataset.mu] = +t.value; }
   else if (t.dataset.smu) { const l = curLeague(); try { const {error} = await sb.from('leagues').update({mult:{...l.mult, [t.dataset.smu]:+t.value}}).eq('code', l.code); if (error) throw error; await load(); } catch (er) { setStatus(writeErr(er)); } }
 });
+
+// Tapping animals in the sky. Only taps on empty space count, so buttons and links work as normal.
+const POKE_SKIP = 'a,button,input,textarea,select,summary,label,details,.gcard,.lrow,.optrow,.board,.post,table,.rail,.toast';
+const POKE_LINES = ['Let\'s keep the streak going!', 'Ready for today?', 'Hi!', 'Boing!', 'Go play a game!', 'Nice to see you.'];
+document.addEventListener('pointerdown', e => {
+  if (!window.DL_POKE || e.button > 0 || e.target.closest(POKE_SKIP)) return;
+  const hit = window.DL_POKE(e.clientX, e.clientY); if (!hit) return;
+  const p = players[hit.id] || {}, st = streakOf(p), tier = TIERS[tierOf(Math.max(p.best || 0, st))];
+  const line = hit.id === myId ? POKE_LINES[Math.floor(Math.random() * POKE_LINES.length)] : `${st ? `🔥 ${st} day streak` : 'No streak yet'}${tier && tier.name !== 'Starter' ? ` · ${tier.name}` : ''}`;
+  const b = document.createElement('div'); b.className = 'pokebub';
+  b.innerHTML = `<b>${esc(hit.id === myId ? 'You' : p.name || 'Friend')}</b> ${esc(line)}`;
+  b.style.left = Math.min(innerWidth - 80, Math.max(80, hit.x)) + 'px'; b.style.top = Math.max(44, hit.y - 46) + 'px';
+  document.querySelectorAll('.pokebub').forEach(x => x.remove()); document.body.appendChild(b); setTimeout(() => b.remove(), 2000);
+});
+// A pointer cursor when you hover an animal (mouse only).
+let pokeHover = 0;
+document.addEventListener('pointermove', e => {
+  if (e.pointerType !== 'mouse' || !window.DL_POKE) return; const t = performance.now(); if (t - pokeHover < 80) return; pokeHover = t;
+  const on = !e.target.closest(POKE_SKIP) && !!window.DL_POKE(e.clientX, e.clientY, true);
+  document.documentElement.style.cursor = on ? 'pointer' : '';
+}, {passive:true});
 document.addEventListener('keydown', e => {
   const t = e.target; if (e.key !== 'Enter' || !t.dataset?.cm) return;
   e.preventDefault(); const v = t.value; t.value = ''; t.blur(); comment(t.dataset.cm, v);
@@ -1744,6 +1871,7 @@ document.addEventListener('click', async e => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.lb) { const l = curLeague(); if (l) { const k = l.code + b.dataset.lb; lbOpen[k] = !lbOpen[k]; renderLeague(); } return; }
   if (b.id === 'padd') { addMine(); return; }
+  if (b.dataset.disc) { addDisc(b.dataset.disc, b); return; }
   if (b.dataset.zoo) { if (b.closest('#optzoo')) { saveAvatar(b.dataset.zoo); } else { zooPick = b.dataset.zoo; render(); } return; }
   if (b.id === 'welcomego') { b.disabled = true; const ok = await saveAvatar(zooPick || animalOf(myId)); try { localStorage.setItem('dl-welcomed-' + myId, '1'); } catch {} b.disabled = false; if (ok) { location.hash = myGames().length ? '#home' : '#pick'; render(); } return; }
   if (b.dataset.rmmine) { removeMine(b.dataset.rmmine); return; }
@@ -2024,7 +2152,7 @@ function stepActors(dt) {
       else if (r < .55) { a.act = 'idle'; a.timer = 2 + Math.random() * 5; }
       else { a.act = 'walk'; a.tx = pickX(a.z); }
     }
-    if (a.act === 'jump' && a.timer <= 0) { a.act = 'idle'; a.timer = 1 + Math.random() * 2; }
+    if (a.act === 'jump' && a.timer <= 0) { a.big = false; a.act = 'idle'; a.timer = 1 + Math.random() * 2; }
   }
   for (const p of parts) { p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt; }
   parts = parts.filter(p => p.life > 0);
@@ -2039,7 +2167,7 @@ function drawActors(t) {
     let y = (L.ys[gx] ?? H - BOT) - sz + SM;
     if (a.act === 'walk') y -= Math.round(Math.abs(Math.sin(a.ph * 8)) * 2 * K);
     else if (a.act === 'idle') y -= Math.sin(a.ph * 2.4) > .85 ? K : 0;
-    else if (a.act === 'jump') y -= Math.round(Math.sin(Math.min(1, 1 - a.timer / .8) * Math.PI) * 12 * K);
+    else if (a.act === 'jump') y -= Math.round(Math.sin(Math.min(1, 1 - a.timer / .8) * Math.PI) * (a.big ? 20 : 12) * K);
     else if (a.act === 'climb') y = (L.ys[Math.round(tower)] ?? H - BOT) - sz + SM - Math.round(a.cy);
     const x = Math.round(a.x - sz / 2), c0x = x + sz / 2, c0y = y + sz / 2, col = AURA[a.t];
     // the streak aura travels with the animal
@@ -2072,6 +2200,21 @@ function drawActors(t) {
 }
 
 let lastT = 0, lastStep = 0, ok = false;
+// Tap an animal in the scene: it hops high and throws a few hearts.
+window.DL_POKE = (clientX, clientY, probe) => {
+  if (!ok || !actors.length) return null;
+  const r = cv.getBoundingClientRect(); if (!r.width) return null;
+  const sx = (clientX - r.left) * W / r.width, sy = (clientY - r.top) * H / r.height, pad = 4 * K;
+  let hit = null;
+  for (const a of actors) { if (a.delay > 0 || a.dx === undefined) continue;
+    if (sx >= a.dx - pad && sx <= a.dx + a.dsz + pad && sy >= a.dy - pad * 2 && sy <= a.dy + a.dsz + pad) hit = a; }
+  if (!hit || probe) return hit ? {id:hit.id} : null;
+  if (hit.act === 'climb') { hit.cdir = -1; }
+  else { hit.act = 'jump'; hit.timer = .8; hit.big = true; hit.dir = -hit.dir; }
+  for (let k = 0; k < 9; k++) parts.push({x:hit.c0x + (Math.random() - .5) * hit.dsz, y:hit.dy + Math.random() * 4 * K, vx:(Math.random() - .5) * 8 * K, vy:-(5 + Math.random() * 6) * K, life:.9 + Math.random() * .6, max:1.5, col:k % 3 ? [255, 120, 170] : [255, 204, 77]});
+  return {id:hit.id, x:r.left + hit.c0x * r.width / W, y:r.top + hit.dy * r.height / H};
+};
+
 function frame(t) {
   requestAnimationFrame(frame);
   if (document.hidden) return;
