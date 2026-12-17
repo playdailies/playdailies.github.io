@@ -383,15 +383,12 @@ section[hidden],[hidden]{display:none!important}
 .duo .lifeline .lbar{height:7px}
 .smsg{margin:0 0 12px}
 .av2 .hat{position:absolute;left:16%;width:68%;z-index:3;pointer-events:none}.av2 .hat svg{display:block;width:100%;height:auto;filter:drop-shadow(0 1px 0 rgba(0,0,0,.45))}
-.gift{position:fixed;right:14px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:40;display:flex;align-items:center;gap:8px;flex-direction:row-reverse;background:none;border:0;padding:0;cursor:pointer;color:#fff}
-.gift .box{width:54px;height:54px;border-radius:16px;display:grid;place-items:center;background:rgba(13,11,32,.92);border:1px solid rgba(255,204,77,.5);box-shadow:0 6px 20px rgba(0,0,0,.4)}
-.gift .box .pix{animation:giftshake 5s ease-in-out infinite;transform-origin:50% 90%}
-.gift .chip{font:700 12px 'Space Grotesk',sans-serif;background:rgba(13,11,32,.95);border:1px solid rgba(255,204,77,.45);padding:6px 10px;border-radius:999px;white-space:nowrap;animation:chipshow 10s ease infinite}
-.gift .chip b{color:#ffcc4d}
-.gift.ready .box{border-color:#ffcc4d;box-shadow:0 0 0 3px rgba(255,204,77,.25),0 0 24px rgba(255,204,77,.55)}
-.gift.ready .box .pix{animation:giftshake 1.6s ease-in-out infinite}.gift.ready .chip{animation:none;background:#ffcc4d;color:#1a1400;border-color:#ffcc4d}
-@media (max-width:899px){.gift{position:absolute;bottom:auto;top:calc(70px + env(safe-area-inset-top));right:16px;z-index:5}.gift .box{width:46px;height:46px;border-radius:14px}}
-@media (min-width:900px){.gift{right:24px;bottom:96px}.gift .chip{animation:none}}
+.gift{position:fixed;right:18px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:40;display:grid;justify-items:center;gap:2px;background:none;border:0;padding:0;cursor:pointer;color:#fff}
+.gift .box{display:block;line-height:0}.gift .box .pix{width:60px;height:60px;animation:giftshake 5s ease-in-out infinite;transform-origin:50% 90%;filter:drop-shadow(0 3px 0 rgba(0,0,0,.35))}
+.gift .lbl{font:600 12px 'Space Grotesk',sans-serif;color:#f3f5ff;text-shadow:0 1px 2px rgba(0,0,0,.85),0 0 8px rgba(0,0,0,.6);white-space:nowrap}
+.gift.ready .box .pix{animation:giftshake 1.8s ease-in-out infinite;filter:drop-shadow(0 3px 0 rgba(0,0,0,.35)) drop-shadow(0 0 10px rgba(255,214,102,.75))}.gift.ready .lbl{color:#ffe08a}
+@media (max-width:899px){.gift{position:absolute;bottom:auto;top:calc(66px + env(safe-area-inset-top));right:14px;z-index:5}}
+@media (min-width:900px){.gift{right:28px;bottom:96px}.gift .box .pix{width:68px;height:68px}}
 @keyframes giftshake{0%,70%,100%{transform:rotate(0)}74%{transform:rotate(-12deg) translateY(-2px)}78%{transform:rotate(11deg)}82%{transform:rotate(-9deg) translateY(-1px)}86%{transform:rotate(7deg)}90%{transform:rotate(-3deg)}94%{transform:rotate(0)}}
 @keyframes chipshow{0%,62%{opacity:0;transform:translateX(8px)}68%,92%{opacity:1;transform:none}100%{opacity:0}}
 .gmodal{position:fixed;inset:0;z-index:60;background:rgba(5,4,15,.72);display:grid;place-items:center;padding:16px;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
@@ -1214,7 +1211,7 @@ function renderMe() {
        ${rows.length ? `<ul class="plain">${rows.map(({g, info}) => `<li><span>${esc(info.name)}</span><span>🔥 <b>${gst[g]?.cur || 0}</b> <span class="small">best ${gst[g]?.best || 0}</span></span></li>`).join('')}</ul>` : '<p class="small">Play a game to start a streak.</p>'}`)}
     ${folder('trophies', 'trophy', 'Trophy room', `${earned.length} of ${meds.length}`, earned.length ? `latest: ${esc(earned[earned.length - 1].name)}` : 'none yet',
       MEDALS.map(m => `<div class="small" style="margin:4px 0 6px">${m.g}</div><div class="medals" style="margin-bottom:10px">${meds.filter(x => x.v === m.v).map(x => `<div class="medal${x.got ? ' got' : ''}">${pix(x.icon, 30)}<div><b>${esc(x.name)}</b><span>${x.got ? `${x.need} ${UNITS[x.v][x.need === 1 ? 0 : 1]}` : `${Math.min(x.have, x.need)} / ${x.need} ${UNITS[x.v][1]}`}</span>${x.got ? '' : `<div class="tbar"><i style="width:${Math.round(Math.min(1, x.have / x.need) * 100)}%"></i></div>`}</div></div>`).join('')}</div>`).join(''))}
-    ${folder('hats', 'gift', 'Hats', `${Math.min(p.opened || 0, HATS.length)} of ${HATS.length}`, nextGift() ? `next: ${esc(unitTxt(nextGift().hat.v, nextGift().hat.need))}` : 'all collected', hatsGrid())}
+    ${folder('hats', 'gift', 'Hats', `${ownedHats(myId).length} of ${HATS.length}`, nextGift() ? `next: ${esc(unitTxt(nextGift().hat.v, nextGift().hat.need))}` : 'all collected', hatsGrid())}
     ${folder('activity', 'star', 'Activity', `${played} ${played === 1 ? 'day' : 'days'}`, `${logged} games logged`,
       `<div class="heat">${heat}</div><div class="small">Last 14 days. Brighter means more games played.</div>
        <div class="stats" style="margin-top:12px">${box(played, 'days played')}${box(logged, 'games logged')}${box(logged ? Math.round(sum / logged) : 0, 'average score')}${box(perfect, 'perfect games')}</div>`)}
@@ -1635,6 +1632,7 @@ function hatSVG(k) {
   d.r.forEach((row, y) => [...row].forEach((c, x) => { if (d.p[c]) out += `<rect x="${x}" y="${y}" width="1.02" height="1.02" fill="${d.p[c]}"/>`; }));
   return `<svg viewBox="0 0 12 ${d.r.length}" shape-rendering="crispEdges" aria-hidden="true">${out}</svg>`;
 }
+const ownedHats = id => { const p = players[id] || {}; return Array.isArray(p.hats) && p.hats.length ? p.hats.filter(k => HAT[k]) : HATS.slice(0, p.opened || 0).map(x => x.k); };
 const hatOf = id => HAT[players[id]?.hat] ? players[id].hat : null;
 function hatVals() {
   const t = myTotals(), dd = days[myId] || {};
@@ -1643,7 +1641,7 @@ function hatVals() {
 }
 function nextGift() {
   const p = players[myId]; if (!p) return null;
-  const n = Math.min(p.opened || 0, HATS.length); if (n >= HATS.length) return null;
+  const n = Math.min(ownedHats(myId).length, HATS.length); if (n >= HATS.length) return null;
   const hh = HATS[n], have = hatVals()[hh.v] || 0;
   return {hat:hh, n, have:Math.min(have, hh.need), ready:have >= hh.need};
 }
@@ -1652,15 +1650,13 @@ function renderGift() {
   const g = nextGift(), el = $('gift'), onHome = !$('v-home').hidden;
   if (!g || !onHome) { el.hidden = true; return; }
   el.hidden = false; el.classList.toggle('ready', g.ready);
-  const html = `<span class="box">${pix('gift', 34)}</span><span class="chip">${g.ready ? 'Tap to open!' : `<b>${esc(unitTxt(g.hat.v, g.hat.need))}</b> to unlock`}</span>`;
+  const html = `<span class="box">${pix('gift', 34)}</span><span class="lbl">${g.ready ? 'Open me' : esc(unitTxt(g.hat.v, g.hat.need))}</span>`;
   if (el.dataset.h !== html) { el.innerHTML = html; el.dataset.h = html; }
   el.setAttribute('aria-label', g.ready ? 'A present is ready to open' : `Present: ${unitTxt(g.hat.v, g.hat.need)} to unlock`);
 }
 function hatsGrid() {
-  const p = players[myId] || {}, n = p.opened || 0, cur = hatOf(myId);
-  return `<div class="hats"><button data-wear="" aria-pressed="${!cur}"><span class="lock" style="color:#cfd3ea">∅</span>No hat</button>${HATS.map((x, i) => i < n
-    ? `<button data-wear="${x.k}" aria-pressed="${cur === x.k}"><span class="hs">${hatSVG(x.k)}</span>${esc(x.name)}</button>`
-    : `<button disabled><span class="lock">?</span><small>${i === n ? esc(x.goal) : 'Locked'}</small></button>`).join('')}</div>`;
+  const own = ownedHats(myId), cur = hatOf(myId), hidden = HATS.length - own.length;
+  return `<div class="hats"><button data-wear="" aria-pressed="${!cur}"><span class="lock" style="color:#cfd3ea">∅</span>No hat</button>${own.map(k => `<button data-wear="${k}" aria-pressed="${cur === k}"><span class="hs">${hatSVG(k)}</span>${esc(HAT[k].name)}</button>`).join('')}${Array.from({length:hidden}, () => `<button disabled><span class="lock">?</span><small>Hidden</small></button>`).join('')}</div>`;
 }
 let giftStage = null;
 function openGiftSheet(stage) {
@@ -1672,20 +1668,21 @@ function openGiftSheet(stage) {
   } else if (g && g.ready) {
     top = `<div class="big">${pix('gift', 96)}</div><h2>Your present is ready</h2><p class="small">You earned it: ${esc(g.hat.goal.toLowerCase())}.</p><button class="btn big" id="giftopen">Open it</button>`;
   } else if (g) {
-    top = `<div class="big">${pix('gift', 96)}</div><h2>Present #${g.n + 1}</h2><p class="small">Unlock it with a <b>${esc(unitTxt(g.hat.v, g.hat.need))}</b>. Inside is a hat for your animal.</p>
+    top = `<div class="big">${pix('gift', 96)}</div><h2>Present #${g.n + 1}</h2><p class="small">To open it: <b>${esc(unitTxt(g.hat.v, g.hat.need))}</b>. Inside is a mystery hat for your animal.</p>
       <div class="prog"><div class="lbar"><i style="width:${Math.round(g.have / g.hat.need * 100)}%"></i></div><div class="small" style="margin-top:6px">${g.have.toLocaleString()} of ${g.hat.need.toLocaleString()}</div></div>`;
   } else top = `<h2>Every present opened</h2><p class="small">You collected all ${HATS.length} hats. Legend.</p>`;
   const m = $('gmodal');
-  m.innerHTML = `<div class="in" role="dialog" aria-modal="true" aria-label="Presents and hats"><button class="x" data-gclose="1" aria-label="Close">×</button>${top}<h3 style="margin:8px 0 0">Your hats · ${Math.min(p.opened || 0, HATS.length)} of ${HATS.length}</h3>${hatsGrid()}</div>`;
+  m.innerHTML = `<div class="in" role="dialog" aria-modal="true" aria-label="Presents and hats"><button class="x" data-gclose="1" aria-label="Close">×</button>${top}<h3 style="margin:8px 0 0">Your hats · ${ownedHats(myId).length} of ${HATS.length}</h3>${hatsGrid()}</div>`;
   m.hidden = false;
 }
 async function openGift(btn) {
   const g = nextGift(); if (!g || !g.ready) return;
   btn.disabled = true; $('gmodal').querySelector('.big')?.classList.add('pop');
-  const {error} = await sb.from('profiles').update({opened:g.n + 1, hat:g.hat.k}).eq('id', myId);
+  const own = ownedHats(myId), left = HATS.filter(x => !own.includes(x.k)), pick = left[Math.floor(Math.random() * left.length)];
+  const {error} = await sb.from('profiles').update({hats:[...own, pick.k], opened:own.length + 1, hat:pick.k}).eq('id', myId);
   if (error) { btn.disabled = false; setStatus(writeErr(error)); return; }
   await new Promise(r => setTimeout(r, calm ? 0 : 650));
-  await load(); openGiftSheet(g.hat.k); burst?.($('gmodal').querySelector('.got'));
+  await load(); openGiftSheet(pick.k); burst?.($('gmodal').querySelector('.got'));
 }
 async function wearHat(k) {
   const {error} = await sb.from('profiles').update({hat:k || null}).eq('id', myId);
@@ -1839,7 +1836,7 @@ async function load() {
     const err = q.find(x => x.error); if (err) throw err.error;
     const [pr, lg, mb, rs, rx, cm, ss] = q.map(x => x.data);
     const P = {};
-    for (const p of pr) P[p.id] = {avatar:p.avatar || null, picks:p.games || [], custom:p.custom || {}, hat:p.hat || null, opened:p.opened || 0, name:p.name, tz:p.tz, streak:p.streak, best:p.best, lastDate:p.last_date || '', joined:p.joined, leagues:[], owned:{}};
+    for (const p of pr) P[p.id] = {avatar:p.avatar || null, picks:p.games || [], custom:p.custom || {}, hat:p.hat || null, opened:p.opened || 0, hats:p.hats || [], name:p.name, tz:p.tz, streak:p.streak, best:p.best, lastDate:p.last_date || '', joined:p.joined, leagues:[], owned:{}};
     const LG = {}; for (const l of lg) LG[l.code] = {code:l.code, owner:l.owner, name:l.name, games:l.games, mult:l.mult || {}, custom:l.custom || {}, added:l.added || {}, period:l.period, created:l.created};
     for (const x of mb) P[x.player]?.leagues.push(x.league);
     const D = {};

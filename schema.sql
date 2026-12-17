@@ -241,3 +241,8 @@ alter table public.profiles drop constraint if exists profiles_hat_check;
 alter table public.profiles add constraint profiles_hat_check check (hat is null or hat in ('party','beanie','cap','bow','phones','flowers','cowboy','tophat','viking','wizard','astro','laurel'));
 alter table public.profiles drop constraint if exists profiles_opened_check;
 alter table public.profiles add constraint profiles_opened_check check (opened between 0 and 12);
+
+-- v8: the hat inside each present is random, so keep the list of hats you own.
+alter table public.profiles add column if not exists hats text[] not null default '{}';
+alter table public.profiles drop constraint if exists profiles_hats_check;
+alter table public.profiles add constraint profiles_hats_check check (hats <@ array['party','beanie','cap','bow','phones','flowers','cowboy','tophat','viking','wizard','astro','laurel']::text[] and cardinality(hats) <= 12);
