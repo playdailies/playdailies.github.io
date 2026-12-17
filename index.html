@@ -437,6 +437,7 @@ section[hidden],[hidden]{display:none!important}
 .vopt .vc{display:flex;align-items:center;gap:2px}.vopt .vc .av2{margin-left:-6px}.vopt .cnt{font:700 14px 'Space Mono',monospace;color:#ffcc4d;min-width:18px;text-align:right}
 .vopt .vbar{height:4px;border-radius:2px;background:#ffcc4d;margin-top:4px}
 .votebox select{width:100%}
+.discd{margin-top:14px}.discd>summary .small{font-weight:400}
 </style>
 </head>
 <body>
@@ -528,9 +529,9 @@ section[hidden],[hidden]{display:none!important}
         <p class="small">We read the score from its share text. For games we don't know, it's on the honor system.</p>
         <button class="btn" id="padd">Add game</button><p class="msg" id="pmsg"></p>
       </div></details>
-    <h2 id="disch">Discover games</h2>
-    <p class="small" style="margin-top:-4px">Daily games people love that you may not know yet. Add one and it shows up on your Today screen. A new pick is featured every day.</p>
-    <div class="disc-list stack" id="disc"></div>
+    <details class="addg discd" id="disch"><summary>✦ Discover new daily games <span class="small" id="disccount"></span></summary>
+      <p class="small" style="margin:10px 0">Daily games people love that you may not know yet. Add one and it shows up on your Today screen. A new pick is featured every day.</p>
+      <div class="disc-list stack" id="disc"></div></details>
     <h2>Your animal</h2>
     <div class="zoo" id="optzoo"></div>
     <h2>Your name</h2>
@@ -971,7 +972,7 @@ function route() {
   if (!v || v === 'home') v = myGames().length ? 'home' : 'pick';
   if (LEAGUE_TABS.includes(v)) { if (!curLeague()) { if (ls[0]) setCur(ls[0].code); else v = 'new'; } }
   if (v === 'invite' && !lastInvite) v = 'home';
-  if (v === 'discover') { show('options', 'options'); setTimeout(() => $('disch')?.scrollIntoView({behavior:calm ? 'auto' : 'smooth', block:'start'}), 60); return; }
+  if (v === 'discover') { show('options', 'options'); setTimeout(() => { if ($('disch')) $('disch').open = true; } , 0); setTimeout(() => $('disch')?.scrollIntoView({behavior:calm ? 'auto' : 'smooth', block:'start'}), 60); return; }
   if (!['home', 'welcome', 'pick', 'me', 'options', 'new', 'join', 'invite', 'about', ...LEAGUE_TABS].includes(v)) v = myGames().length ? 'home' : 'pick';
   $('newme').hidden = !!me; $('joinme').hidden = !!me; $('jcrow').hidden = !!(joinCode && (allLeagues()[joinCode] || previews[joinCode]) && v === 'join');
   show(LEAGUE_TABS.includes(v) ? 'league' : v, v);
@@ -1098,6 +1099,7 @@ function renderDiscover() {
   if ($('featbox').dataset.h !== feat) { $('featbox').innerHTML = feat; $('featbox').dataset.h = feat; }
   const list = [f, ...DISCOVER.filter(d => d !== f)].map(d => discRow(d)).join('');
   if ($('disc').dataset.h !== list) { $('disc').innerHTML = list; $('disc').dataset.h = list; }
+  $('disccount').textContent = `· ${DISCOVER.filter(d => !hasDisc(d.k)).length} to try`;
 }
 async function addDisc(k, b) {
   const d = DISCOVER.find(x => x.k === k); if (!d || hasDisc(k)) return;
