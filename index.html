@@ -139,6 +139,26 @@ body:has(#foot:not([hidden])) main{padding-bottom:96px}
 .pips i.x{background:transparent;box-shadow:inset 0 0 0 1.5px #4a4380}.pips i.x.on{background:#b9a8ff;box-shadow:none}
 .lgtag{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;color:var(--mut)}.lgtag::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--acc)}
 #cards-lg .gcard:not(.done){box-shadow:inset 3px 0 0 var(--acc)}
+.news{display:flex;gap:12px;align-items:center;padding:12px 14px;margin-bottom:10px;background:#120f2ae6;border:1px solid #2a2552;border-radius:12px;text-decoration:none;backdrop-filter:blur(8px);box-shadow:0 8px 24px #0006}
+.news b{display:block;font-size:14.5px;line-height:1.25}.news span{display:block;font-size:12.5px;color:var(--mut);line-height:1.35;margin-top:2px}
+.news.big{border-color:#ffcc4d88;box-shadow:0 0 0 1px #ffcc4d33,0 8px 28px #ffcc4d1f}.news.big b{color:#ffcc4d}
+.news .pix{flex:none;image-rendering:pixelated;filter:drop-shadow(0 2px 0 #0008)}
+.rail{display:none}
+.rail h3{font:700 11px/1 'Space Mono',monospace;letter-spacing:.14em;text-transform:uppercase;color:#ffffffb0;margin:0 0 10px;text-shadow:0 1px 2px #000}
+@media(min-width:1200px){.rail{display:block;position:fixed;top:120px;width:250px;z-index:2;max-height:calc(100vh - 200px);overflow:auto}
+ .rail.l{left:calc(50% - 360px - 270px)}.rail.r{left:calc(50% + 360px + 20px)}
+ .rail .news{animation:slidein .5s ease both}.rail .news:nth-child(3){animation-delay:.08s}.rail .news:nth-child(4){animation-delay:.16s}.rail .news:nth-child(5){animation-delay:.24s}}
+@keyframes slidein{from{opacity:0;transform:translateY(8px)}}
+.toast{position:fixed;left:12px;right:12px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:9;max-width:420px;margin:0 auto;transform:translateY(20px);opacity:0;transition:transform .35s,opacity .35s}
+.toast.in{transform:none;opacity:1}.toast .news{margin:0;padding-right:40px}
+.toast .tx{position:absolute;top:6px;right:6px;width:32px;height:32px;border:0;background:none;color:var(--mut);font-size:22px;cursor:pointer}
+@media(min-width:900px){
+ html #sky{position:fixed;height:100vh}
+ html[data-style=deep] main{margin-top:96px;margin-bottom:110px;padding:28px 32px 36px;max-width:700px;background:#0c0a1fdb;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid #2a2552;border-radius:16px;box-shadow:0 20px 60px #0008}
+ html body:has(#foot:not([hidden])) main{padding-bottom:36px}
+ #foot{background:#0c0a1fcc}
+ [data-style=deep] .bar.solid{background:#0c0a1fb0}
+}
 .optrow input{width:22px;height:22px;margin-left:auto;accent-color:#ffcc4d}.optrow .small{display:block}
 :root[data-style=deep]{color-scheme:dark;--bg:#0c0a1f;--ink:#efeaff;--mut:#9d95c9;--line:#2a2552;--card:#15122e;--acc:#ffcc4d;--ok:#8ff0c0;--bad:#ff8f8f}
 [data-style=deep] body{font-family:'Space Grotesk',system-ui,sans-serif;background:#0c0a1f}
@@ -351,6 +371,8 @@ section[hidden],[hidden]{display:none!important}
     <p class="small">Test version. Each game belongs to its own maker (Wordle, Connections, Strands and The Mini to The New York Times; Krillion and Draw the Plot to their creators). We're not connected to any of them.</p>
   </section>
 </main>
+<aside id="railL" class="rail l" aria-label="League news"></aside><aside id="railR" class="rail r" aria-label="Live today"></aside>
+<div id="toast" class="toast" role="status" hidden></div>
 <footer id="foot" hidden><div class="col"><nav class="quick"><a href="#home">Today</a><a href="#me">Stats</a><a href="#options">Options</a></nav></div></footer>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
@@ -1041,9 +1063,73 @@ function renderProfile(l) {
     <p class="small">Points use this league's games and multipliers. Daily wins count finished days only.</p>`;
 }
 
+// ---- league news: side panels on wide screens, pop-ups on phones
+const PIX = {
+  trophy:{p:{Y:'#ffcc4d', O:'#b08a2e', W:'#fff6d6'}, r:['..YYYYY..', 'YYYWYYYYY', 'Y.YWYYY.Y', 'Y.YYYYY.Y', '.YYYYYYY.', '..YYYYY..', '...YYY...', '...YYY...', '..OOOOO..', '.OOOOOOO.']},
+  crown:{p:{Y:'#ffcc4d', O:'#b08a2e', R:'#ff5f7a', B:'#7ad7ff'}, r:['.........', 'Y...Y...Y', 'YY.YYY.YY', 'YYYYYYYYY', 'YYYYYYYYY', 'YRYYBYYRY', 'YYYYYYYYY', 'OOOOOOOOO', '.........']},
+  flame:{p:{R:'#ff5a3c', O:'#ff9a3c', Y:'#ffe066'}, r:['....R....', '...RR....', '..RRR.R..', '..RROR.R.', '.RROOORR.', '.ROOYOOR.', '.ROYYYOR.', '.ROYYYOR.', '..RYYYR..', '...RRR...']},
+  rocket:{p:{W:'#efeaff', B:'#7a63d6', R:'#ff5f7a', O:'#ff9a3c', Y:'#ffe066'}, r:['....W....', '...WWW...', '...WBW...', '...WWW...', '..RWWWR..', '.RRWWWRR.', '...O.O...', '...Y.Y...', '....Y....']},
+  hourglass:{p:{L:'#b9a8ff', Y:'#ffcc4d'}, r:['LLLLLLL', '.L...L.', '..LYL..', '...Y...', '..L.L..', '.LYYYL.', 'LLLLLLL']},
+  star:{p:{Y:'#ffcc4d', W:'#fff6d6'}, r:['....Y....', '....Y....', '...YYY...', 'YYYYWYYYY', '.YYYYYYY.', '..YYYYY..', '..YY.YY..', '.YY...YY.']}
+};
+const pix = (n, s = 34) => { const d = PIX[n], w = Math.max(...d.r.map(r => r.length)), hh = d.r.length;
+  let out = ''; d.r.forEach((row, y) => [...row].forEach((c, x) => { if (d.p[c]) out += `<rect x="${x}" y="${y}" width="1.02" height="1.02" fill="${d.p[c]}"/>`; }));
+  return `<svg class="pix" viewBox="0 0 ${w} ${hh}" width="${s}" height="${s}" shape-rendering="crispEdges" aria-hidden="true">${out}</svg>`; };
+
+function newsOf() {
+  const past = [], live = [], y = addDays(today, -1);
+  for (const l of myLeagues()) {
+    const mem = membersOf(l.code); if (mem.length < 2) continue;
+    const h = histOf(l), yw = h.won[y];
+    if (yw) {
+      const me = yw.ids.includes(myId), s = Math.max(...yw.ids.map(id => winStreak(h, id).cur));
+      past.push({key:`${l.code}-day-${y}`, icon:'trophy', lg:l.code, big:me, title:me ? 'You won yesterday!' : `${names(yw.ids)} won yesterday`, sub:`${l.name} · ${yw.tot} pts${s >= 2 ? ` · ${s} in a row` : ''}`});
+    }
+    const last = h.seasons.find(s => s.week === lastWeek);
+    if (last && today <= addDays(week, 2)) { const me = last.winners.includes(myId);
+      past.push({key:`${l.code}-season-${lastWeek}`, icon:'crown', lg:l.code, big:true, title:me ? 'You took the season!' : `${names(last.winners)} took the season`, sub:`${l.name} · ${last.max} ${last.max === 1 ? 'day' : 'days'} won, week of ${shortD(lastWeek)}`}); }
+    for (const id of mem) { const s = winStreak(h, id).cur;
+      if (s >= 3 && !yw?.ids.includes(id)) continue;
+      if (s >= 3) past.push({key:`${l.code}-streak-${id}-${s}`, icon:'flame', lg:l.code, title:`${id === myId ? 'You are' : nm(id) + ' is'} on fire`, sub:`${s} wins in a row in ${l.name}`}); }
+    const td = tally(l, [today]).filter(r => r.tot > 0);
+    if (td.length) { const lead = td.filter(r => r.tot === td[0].tot).map(r => r.id);
+      live.push({key:`${l.code}-lead-${today}`, icon:'rocket', lg:l.code, title:lead.includes(myId) ? "You're leading today" : `${names(lead)} ${lead.length > 1 ? 'lead' : 'leads'} today`, sub:`${l.name} · ${td[0].tot} pts so far`}); }
+    const left = mem.filter(id => !l.games.every(g => days[id]?.[today]?.results?.[g]));
+    if (left.length && left.length < mem.length) live.push({key:`${l.code}-wait-${today}`, icon:'hourglass', lg:l.code, title:left.includes(myId) ? 'They are waiting on you' : `Waiting on ${left.length === 1 ? nm(left[0]) : left.length + ' players'}`, sub:`${l.name} · ${mem.length - left.length} of ${mem.length} done`});
+  }
+  const p = players[myId];
+  if (p && [7, 14, 30, 50, 100, 365].includes(streakOf(p)) && p.lastDate === today) live.push({key:`me-streak-${streakOf(p)}`, icon:'star', title:`${streakOf(p)}-day streak!`, sub:'Every day, no misses. Keep it going'});
+  return {past, live};
+}
+const newsCard = n => `<a class="news${n.big ? ' big' : ''}" href="#play"${n.lg ? ` data-lg="${esc(n.lg)}"` : ''}>${pix(n.icon)}<div><b>${esc(n.title)}</b><span>${esc(n.sub)}</span></div></a>`;
+function renderNews() {
+  const on = myId && loaded && $('v-auth').hidden && $('v-pick').hidden;
+  const {past, live} = on ? newsOf() : {past:[], live:[]};
+  const L = past.length ? `<h3>League news</h3>${past.slice(0, 6).map(newsCard).join('')}` : '';
+  const R = live.length ? `<h3>Live today</h3>${live.slice(0, 6).map(newsCard).join('')}` : '';
+  if ($('railL').dataset.h !== L) { $('railL').innerHTML = L; $('railL').dataset.h = L; }
+  if ($('railR').dataset.h !== R) { $('railR').innerHTML = R; $('railR').dataset.h = R; }
+  if (on && !matchMedia('(min-width:1200px)').matches) toastNews([...past, ...live]);
+}
+// Phones: show each piece of news once a day as a pop-up, one at a time.
+let toastBusy = false, toastCount = 0;
+function toastNews(items) {
+  if (toastBusy || toastCount >= 2) return;
+  let seen = []; try { seen = JSON.parse(localStorage.getItem('dl-seen') || '[]'); } catch {}
+  const n = items.find(x => !seen.includes(x.key) && x.icon !== 'hourglass'); if (!n) return;
+  seen = [...seen.filter(k => k.includes(today) || k.includes(addDays(today, -1)) || k.includes(lastWeek)), n.key].slice(-60);
+  try { localStorage.setItem('dl-seen', JSON.stringify(seen)); } catch {}
+  toastBusy = true; toastCount++;
+  const t = $('toast'); t.innerHTML = newsCard(n) + '<button class="tx" aria-label="Dismiss">×</button>'; t.hidden = false;
+  requestAnimationFrame(() => t.classList.add('in'));
+  const done = () => { t.classList.remove('in'); setTimeout(() => { t.hidden = true; toastBusy = false; renderNews(); }, 350); };
+  t.querySelector('.tx').onclick = done; t.querySelector('.news').addEventListener('click', done);
+  setTimeout(done, 6000);
+}
+
 function render() {
   $('signout').hidden = !myId;
-  renderWho(); renderPicker(); renderHome(); renderOnboard(); renderOptions(); renderMe();
+  renderWho(); renderPicker(); renderHome(); renderOnboard(); renderOptions(); renderMe(); renderNews();
   if (curLeague()) renderLeague();
   route();
 }
@@ -1331,20 +1417,20 @@ const skyAt = h => { for (let i = 0; i < KEYS.length - 1; i++) { const [h0, a0, 
 const nightOf = h => h < 5 || h >= 20.5 ? 1 : h < 7 ? 1 - (h - 5) / 2 : h >= 18.5 ? (h - 18.5) / 2 : 0;
 const hourNow = () => { if (qh >= 0 && qh < 24) return qh; const d = new Date(); return d.getHours() + d.getMinutes() / 60 + d.getSeconds() / 3600; };
 
-let W = 0, H = 0, TOP = 0, stars = [], clouds = [], far = [], near = [], trees = [], tower = 0, shoot = null, seed = 7;
+let W = 0, H = 0, TOP = 0, BOT = 0, stars = [], clouds = [], far = [], near = [], trees = [], tower = 0, shoot = null, seed = 7;
 const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 const SUN = ['..###..', '.#####.', '#######', '#######', '#######', '.#####.', '..###..'];
 const MOON = ['..###..', '.##....', '##.....', '##.....', '##.....', '.##....', '..###..'];
 
 function setup() {
   const w = cv.clientWidth, h = cv.clientHeight; if (!w || !h) return false;
-  const s = Math.max(2, Math.round(w / 210));
-  W = Math.ceil(w / s); H = Math.ceil(h / s); cv.width = W; cv.height = H; TOP = Math.ceil(((document.querySelector('.bar')?.offsetHeight || 60) + 6) / s);
+  const s = Math.max(2, Math.round(w / (w >= 900 ? 300 : 210)));
+  W = Math.ceil(w / s); H = Math.ceil(h / s); cv.width = W; cv.height = H; TOP = Math.ceil(((document.querySelector('.bar')?.offsetHeight || 60) + 6) / s); BOT = w >= 900 ? Math.ceil(66 / s) : 0;
   seed = 7;
-  stars = Array.from({length:Math.round(W * H / 55)}, () => ({x:rnd() * W | 0, y:(rnd() < .2 ? rnd() * TOP : TOP + rnd() * (H - 22 - TOP)) | 0, p:rnd() * 6.3, s:.6 + rnd() * 1.6, b:rnd() < .12}));
+  stars = Array.from({length:Math.round(W * H / (BOT ? 140 : 55))}, () => ({x:rnd() * W | 0, y:(rnd() < .2 ? rnd() * TOP : TOP + rnd() * (H - 22 - TOP)) | 0, p:rnd() * 6.3, s:.6 + rnd() * 1.6, b:rnd() < (BOT ? .05 : .12)}));
   clouds = Array.from({length:Math.max(4, W / 34 | 0)}, (_, i) => ({x:rnd() * W, y:TOP - 6 + rnd() * (H * .38) | 0, w:10 + rnd() * 16 | 0, v:.5 + rnd() * .9}));
-  far = Array.from({length:W}, (_, x) => H - 17 - Math.round(4 * Math.sin(x / 13) + 3 * Math.sin(x / 5.3 + 1) + 2 * Math.sin(x / 2.7)));
-  near = Array.from({length:W}, (_, x) => H - 8 - Math.round(2.5 * Math.sin(x / 9 + 2) + 1.5 * Math.sin(x / 4.1)));
+  far = Array.from({length:W}, (_, x) => H - BOT - 17 - (BOT ? Math.round(6 * Math.sin(x / 31) + 4) : 0) - Math.round(4 * Math.sin(x / 13) + 3 * Math.sin(x / 5.3 + 1) + 2 * Math.sin(x / 2.7)));
+  near = Array.from({length:W}, (_, x) => H - BOT - 8 - Math.round(2.5 * Math.sin(x / 9 + 2) + 1.5 * Math.sin(x / 4.1)));
   trees = []; for (let x = 3; x < W - 3; x += 5 + (rnd() * 9 | 0)) trees.push({x, h:3 + (rnd() * 4 | 0)});
   tower = Math.round(W * .8);
   return true;
@@ -1364,7 +1450,7 @@ function draw(t) {
   // sun: crosses the sky from 6:15 to 19:00, drifting and flickering a little
   if (h > 6 && h < 19.25) {
     const k = (h - 6.25) / (19 - 6.25), x = Math.round(-4 + k * (W + 8)) - 3, arc = Math.sin(Math.PI * Math.min(1, Math.max(0, k)));
-    const y = Math.round(H - 20 - arc * (H - 24 - TOP) + Math.sin(t / 900) * .9) - 3;
+    const y = Math.round(H - BOT - 20 - arc * (H - BOT - 24 - TOP) + Math.sin(t / 900) * .9) - 3;
     const col = mix([255, 140, 70], [255, 228, 110], Math.min(1, arc * 1.6));
     cx.fillStyle = rgb(col, .25); px(x - 2, y + 1, 11, 5); px(x + 1, y - 2, 5, 11);
     cx.fillStyle = rgb(col); sprite(SUN, x, y);
@@ -1374,8 +1460,8 @@ function draw(t) {
   }
   // moon: rises at dusk, sets at dawn
   if (h >= 19 || h < 7) {
-    const k = ((h >= 19 ? h - 19 : h + 5) / 12), x = Math.round(-4 + k * (W + 8)) - 3, y = Math.round(H - 20 - Math.sin(Math.PI * k) * (H - 24 - TOP)) - 3;
-    cx.fillStyle = 'rgba(235,232,255,.18)'; px(x - 1, y - 1, 9, 9); cx.fillStyle = '#ebe8ff'; sprite(MOON, x, y);
+    const k = ((h >= 19 ? h - 19 : h + 5) / 12), x = Math.round(-4 + k * (W + 8)) - 3, y = Math.round(H - BOT - 20 - Math.sin(Math.PI * k) * (H - BOT - 24 - TOP)) - 3;
+    cx.fillStyle = 'rgba(235,232,255,.14)'; px(x + 1, y - 2, 5, 11); px(x - 2, y + 1, 11, 5); px(x, y - 1, 7, 9); px(x - 1, y, 9, 7); cx.fillStyle = '#ebe8ff'; sprite(MOON, x, y);
   }
   // shooting stars at night
   if (n > .6 && !shoot && Math.random() < .004) shoot = {x:Math.random() * W * .7, y:2 + Math.random() * 10, l:0};
