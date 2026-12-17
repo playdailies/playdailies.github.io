@@ -87,6 +87,16 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 tr.me td{font-weight:700}
 .pos{width:2em;color:var(--mut)}
 .sub{display:block;font-size:13px;color:var(--mut);font-weight:400}
+.stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin:8px 0 4px}
+.stats div{background:var(--card);border-radius:14px;padding:12px 14px}
+.stats b{display:block;font-size:24px;line-height:1.15}
+.stats span{font-size:13px;color:var(--mut)}
+.days7{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin:4px 0 16px}
+.days7 div{background:var(--card);border-radius:10px;padding:8px 4px;text-align:center;font-size:12px;color:var(--mut);overflow:hidden}
+.days7 b{display:block;color:var(--fg,inherit);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.days7 .now{outline:1.5px solid var(--line)}
+a.pl{color:inherit;text-decoration:none;font-weight:600}
+a.pl:hover{text-decoration:underline}
 .champ{background:var(--card);border-radius:16px;padding:16px;margin-bottom:16px}
 .champ .big{font-size:24px;font-weight:800}
 .small{font-size:14px;color:var(--mut)}
@@ -177,10 +187,9 @@ section[hidden],[hidden]{display:none!important}
       <p class="small">We can read the score from its share text, but we can't check the date or grid for games we don't know, so these run on the honor system.</p>
       <button class="btn" id="cadd">Add game</button><p class="msg" id="cmsg"></p>
     </div>
-    <div class="step"><span>3</span><b>How often is a winner crowned?</b></div>
-    <div class="seg"><button class="btn ghost" data-per="week" aria-pressed="true">Every week</button><button class="btn ghost" data-per="day" aria-pressed="false">Every day</button></div>
+    <p class="small" style="margin-top:14px">Every day the top score wins the day. Every week (Monday to Sunday) is a season: whoever wins the most days takes the season, and it stays on their profile for good.</p>
     <div id="newme">
-      <div class="step"><span>4</span><b>Your name</b></div>
+      <div class="step"><span>3</span><b>Your name</b></div>
       <input type="text" id="nm1" maxlength="24" placeholder="What friends see on the standings">
       <label class="check"><input type="checkbox" id="age1"> I'm 13 or older</label>
     </div>
@@ -223,6 +232,7 @@ section[hidden],[hidden]{display:none!important}
     <div id="t-standings"></div>
     <div id="t-scoreboard" class="stack"></div>
     <div id="t-members"></div>
+    <div id="t-player"></div>
   </section>
 
   <section id="v-about" hidden>
@@ -239,7 +249,7 @@ section[hidden],[hidden]{display:none!important}
       <li><b>The Mini:</b> 30s or less 100, 1 min 80, 1:30 60, 2:30 40, slower 20.</li>
       <li><b>Games a league adds:</b> your score out of the best possible, as a percent.</li>
     </ul>
-    <p>Each league picks its games when it's built, and only those count there. A league crowns a winner every day or every week (Monday to Sunday).</p>
+    <p>Each league picks its games when it's built, and only those count there. Every day, the highest score wins the day, and winning days in a row builds a win streak. Every week (Monday to Sunday) is a season: whoever wins the most days takes the season. If that ties, the most points that week breaks it, and if it still ties, both share it. Season wins stay on your profile in that league for good.</p>
     <h2>What we check, and what we can't</h2>
     <p>Share text is plain text, so only the game's maker could prove it's real. We check that it's today's puzzle by your time zone, that the score matches the grid, and that each game is entered once a day. A good paste locks in right away and can't be changed. Games a league adds itself only get their score read. We can't tell if someone looked up answers or typed a fake share. It's a friends league, so it runs on trust.</p>
     <h2>Privacy</h2>
@@ -433,14 +443,68 @@ const MULTS = [0.5, 1, 1.5, 2];
 const gameInfo = (l, id) => GAME[id] || (l?.custom?.[id] ? {id, custom:true, ...l.custom[id]} : null);
 const multOf = (l, id) => +(l?.mult?.[id] ?? 1) || 1;
 const lp = (l, id, r) => Math.round((r?.pts || 0) * multOf(l, id));
-const isDaily = l => l?.period === 'day';
+let dataV = 0, histCache = null;
+// Daily winners, win streaks and weekly seasons, worked out from every saved result.
+function histOf(l) {
+  if (histCache && histCache.code === l.code && histCache.v === dataV && histCache.today === today) return histCache.h;
+  const mem = membersOf(l.code);
+  let start = l.created || today;
+  for (const id of mem) for (const k of Object.keys(days[id] || {})) if (k < start) start = k;
+  const won = {};
+  for (let k = start; k < today; k = addDays(k, 1)) {
+    const rows = tally(l, [k]).filter(r => r.tot > 0); if (!rows.length) continue;
+    won[k] = {ids:rows.filter(r => r.tot === rows[0].tot).map(r => r.id), tot:rows[0].tot};
+  }
+  const seasons = [];
+  for (let w = mondayOf(start); addDays(w, 6) < today; w = addDays(w, 7)) {
+    const s = seasonOf(l, w, won); if (s.winners.length) seasons.push(s);
+  }
+  const h = {won, seasons, start};
+  histCache = {code:l.code, v:dataV, today, h};
+  return h;
+}
+function seasonOf(l, w, won) {
+  const ks = weekKeys(w), wins = {};
+  for (const k of ks) for (const id of won[k]?.ids || []) wins[id] = (wins[id] || 0) + 1;
+  const pts = Object.fromEntries(tally(l, ks.filter(k => k <= today)).map(r => [r.id, r.tot]));
+  const ids = Object.keys(wins);
+  const max = ids.length ? Math.max(...ids.map(i => wins[i])) : 0;
+  let top = ids.filter(i => wins[i] === max);
+  if (top.length > 1) { const mp = Math.max(...top.map(i => pts[i] || 0)); top = top.filter(i => (pts[i] || 0) === mp); }
+  return {week:w, winners:top, wins, pts, max};
+}
+function winStreak(h, id) {
+  const ks = Object.keys(h.won).sort();
+  let best = 0, run = 0;
+  for (const k of ks) { if (h.won[k].ids.includes(id)) { run++; best = Math.max(best, run); } else run = 0; }
+  return {cur:run, best};
+}
+function statsOf(l, id) {
+  const h = histOf(l), dd = days[id] || {}, per = {};
+  let played = 0, total = 0, bestDay = null, perfect = 0, wins = 0;
+  for (const [k, d] of Object.entries(dd)) {
+    if (k > today) continue;
+    const r = d.results || {}, gs = l.games.filter(g => r[g]); if (!gs.length) continue;
+    played++;
+    let t = 0;
+    for (const g of gs) { const v = lp(l, g, r[g]); t += v; const s = (per[g] = per[g] || {n:0, sum:0, best:0}); s.n++; s.sum += v; s.best = Math.max(s.best, v); }
+    total += t;
+    if (!bestDay || t > bestDay.tot) bestDay = {k, tot:t};
+    if (l.games.length > 1 && l.games.every(g => r[g]?.pts === 100)) perfect++;
+  }
+  const decided = Object.keys(h.won).filter(k => dd[k] && l.games.some(g => dd[k].results?.[g])).length;
+  for (const v of Object.values(h.won)) if (v.ids.includes(id)) wins++;
+  const ws = winStreak(h, id);
+  const seasons = h.seasons.filter(s => s.winners.includes(id)).map(s => s.week);
+  return {played, total, avg:played ? Math.round(total / played) : 0, bestDay, perfect, wins, rate:decided ? Math.round(100 * wins / decided) : 0, streak:ws.cur, bestStreak:ws.best, seasons, per};
+}
 
 let db = null, myId = null, loaded = false;
 let today = keyOf(new Date()), week = mondayOf(today), lastWeek = addDays(week, -7);
 let players = {}, days = {}, daySubs = {};
 let cur = null; try { cur = localStorage.getItem('dl-league'); } catch {}
 let pend = {}, busy = {}, open = {}, lastInvite = null;
-let build = null, period = 'week';
+let build = null, profId = null;
 
 const allLeagues = () => { const o = {}; for (const [id, p] of Object.entries(players)) for (const [c, l] of Object.entries(p.owned || {})) o[c] = {...l, code:c, owner:id}; return o; };
 const myLeagues = () => { const a = allLeagues(); return (players[myId]?.leagues || []).filter(c => a[c]).map(c => a[c]); };
@@ -462,7 +526,7 @@ function tally(l, keys) {
 const rankOf = (rows, id) => { const i = rows.findIndex(r => r.id === id); if (i < 0) return '–'; return rows.findIndex(r => r.tot === rows[i].tot) + 1; };
 const ord = n => typeof n !== 'number' ? n : n + (['th', 'st', 'nd', 'rd'][(n % 100 - 20) % 10] || ['th', 'st', 'nd', 'rd'][n % 100] || 'th');
 
-const LEAGUE_TABS = ['play', 'feed', 'standings', 'scoreboard', 'members'];
+const LEAGUE_TABS = ['play', 'feed', 'standings', 'scoreboard', 'members', 'player'];
 let joinCode = null;
 function route() {
   if (recovering) { showReset(); return; }
@@ -501,11 +565,11 @@ function renderWho() {
 function renderHome() {
   const ls = myLeagues();
   $('lglist').innerHTML = ls.map(l => {
-    const rows = tally(l, isDaily(l) ? [today] : weekKeys(week)), me = rows.find(r => r.id === myId);
+    const rows = tally(l, [today]), me = rows.find(r => r.id === myId);
     return `<a class="lcard" href="#play" data-lg="${esc(l.code)}"><div><div class="nm">${esc(l.name)}</div>
       <div class="meta">${membersOf(l.code).length} ${membersOf(l.code).length === 1 ? 'player' : 'players'}</div>
       <div class="icons">${l.games.map(id => icon(id, l)).join('')}</div></div>
-      <div class="rk"><b>${ord(rankOf(rows, myId))}</b><span class="small">${me?.tot || 0} pts ${isDaily(l) ? 'today' : 'this week'}</span></div></a>`;
+      <div class="rk"><b>${ord(rankOf(rows, myId))}</b><span class="small">${me?.tot || 0} pts today</span></div></a>`;
   }).join('') || '<p class="small">You are not in a league yet.</p>';
 }
 
@@ -515,7 +579,6 @@ function renderPicker() {
   const html = all.map(g => `<div class="prow"><label class="pick"><input type="checkbox" data-pk="${g.id}"${build.on[g.id] ? ' checked' : ''}>${icon(g.id, build)}<span>${esc(g.name)}</span><span class="ck"></span></label>
     <select data-mu="${g.id}" aria-label="${esc(g.name)} points worth"${build.on[g.id] ? '' : ' disabled'}>${MULTS.map(x => `<option value="${x}"${(build.mult[g.id] ?? 1) == x ? ' selected' : ''}>${x}×</option>`).join('')}</select></div>`).join('');
   if ($('lgpick').dataset.h !== html) { $('lgpick').innerHTML = html; $('lgpick').dataset.h = html; }
-  for (const b of document.querySelectorAll('[data-per]')) b.setAttribute('aria-pressed', b.dataset.per === period);
 }
 function addCustom() {
   const msg = $('cmsg'), name = $('cname').value.trim().slice(0, 24), url = $('curl').value.trim(), max = Math.round(+$('cmax').value);
@@ -530,14 +593,15 @@ function addCustom() {
 
 function renderLeague() {
   const l = curLeague(); if (!l) return;
-  const wk = tally(l, weekKeys(week)), td = tally(l, [today]);
-  const main = isDaily(l) ? td : wk, me = main.find(r => r.id === myId);
+  const td = tally(l, [today]), me = td.find(r => r.id === myId), h = histOf(l);
+  const wkWins = seasonOf(l, week, h.won).wins[myId] || 0;
   $('lname').textContent = l.name;
-  $('lmeta').textContent = isDaily(l) ? `${dayName(today)} · daily winner` : `${dayName(today)} · Week of ${shortD(week)}`;
+  $('lmeta').textContent = `${dayName(today)} · Season: week of ${shortD(week)}`;
   const played = l.games.filter(g => days[myId]?.[today]?.results?.[g]).length;
-  $('kpis').innerHTML = `<div class="kpi"><b>${ord(rankOf(main, myId))}</b><span>${isDaily(l) ? 'today' : 'this week'}</span></div><div class="kpi"><b>${me?.tot || 0}</b><span>${isDaily(l) ? "today's points" : 'week points'}</span></div><div class="kpi"><b>${played}/${l.games.length}</b><span>played today</span></div>`;
-  renderPlay(l); renderDone(l, td); if (!document.activeElement?.dataset?.cm) renderFeed(l); (isDaily(l) ? renderDailyStandings : renderStandings)(l, wk); $('t-standings').insertAdjacentHTML('beforeend', recordsHTML(l)); renderScoreboard(l, td);
+  $('kpis').innerHTML = `<div class="kpi"><b>${ord(rankOf(td, myId))}</b><span>today · ${me?.tot || 0} pts</span></div><div class="kpi"><b>${wkWins}</b><span>days won this season</span></div><div class="kpi"><b>${played}/${l.games.length}</b><span>played today</span></div>`;
+  renderPlay(l); renderDone(l, td); if (!document.activeElement?.dataset?.cm) renderFeed(l); renderStandings(l, td); $('t-standings').insertAdjacentHTML('beforeend', recordsHTML(l)); renderScoreboard(l, td);
   if (!['rn'].includes(document.activeElement?.id) && !document.activeElement?.dataset?.smu) renderMembers(l);
+  renderProfile(l);
 }
 
 function renderPlay(l) {
@@ -575,32 +639,30 @@ function renderPlay(l) {
   for (const c of [...el.children]) if (!l.games.includes(c.dataset.g)) c.remove();
 }
 
-function renderStandings(l, wk) {
-  const lw = tally(l, weekKeys(lastWeek)).filter(r => r.tot > 0);
-  const top = lw.length ? lw.filter(r => r.tot === lw[0].tot) : [];
-  const sunday = addDays(week, 6);
-  const td = tally(l, [today]);
-  $('t-standings').innerHTML = (top.length ? `<div class="champ"><div class="small">Champion, week of ${esc(shortD(lastWeek))}</div><div class="big">${top.map(r => esc(nm(r.id))).join(' & ')}</div><div class="small">${top[0].tot} points</div></div>` : '') +
-    `<table><thead><tr><th class="pos">#</th><th>Player</th><th class="n">Today</th><th class="n">Week</th></tr></thead><tbody>${
-      wk.map(r => `<tr class="${r.id === myId ? 'me' : ''}"><td class="pos">${rankOf(wk, r.id)}</td><td>${esc(nm(r.id))}<span class="sub">${streakOf(players[r.id])} day streak</span></td><td class="n">${td.find(x => x.id === r.id)?.tot || 0}</td><td class="n"><b>${r.tot}</b></td></tr>`).join('')
-    }</tbody></table><p class="small">${today === sunday ? 'Last day of the week. The champion is crowned tonight at midnight.' : `The champion is crowned when Sunday, ${esc(shortD(sunday))} ends.`}</p>`;
-}
-
-function renderDailyStandings(l) {
-  const past = weekKeys(week).filter(k => k < today), wins = {};
-  let yWin = null;
-  for (const k of past) {
-    const rows = tally(l, [k]).filter(r => r.tot > 0); if (!rows.length) continue;
-    const top = rows.filter(r => r.tot === rows[0].tot);
-    for (const r of top) wins[r.id] = (wins[r.id] || 0) + 1;
-    if (k === addDays(today, -1)) yWin = top;
-  }
-  if (!yWin) { const rows = tally(l, [addDays(today, -1)]).filter(r => r.tot > 0); if (rows.length) yWin = rows.filter(r => r.tot === rows[0].tot); }
-  const td = tally(l, [today]);
-  $('t-standings').innerHTML = (yWin ? `<div class="champ"><div class="small">Yesterday's winner</div><div class="big">${yWin.map(r => esc(nm(r.id))).join(' & ')}</div><div class="small">${yWin[0].tot} points</div></div>` : '') +
-    `<table><thead><tr><th class="pos">#</th><th>Player</th><th class="n">Wins this week</th><th class="n">Today</th></tr></thead><tbody>${
-      td.map(r => `<tr class="${r.id === myId ? 'me' : ''}"><td class="pos">${rankOf(td, r.id)}</td><td>${esc(nm(r.id))}<span class="sub">${streakOf(players[r.id])} day streak</span></td><td class="n">${wins[r.id] || 0}</td><td class="n"><b>${r.tot}</b></td></tr>`).join('')
-    }</tbody></table><p class="small">Today's winner is crowned at midnight.</p>`;
+const pl = id => `<a class="pl" href="#player" data-prof="${esc(id)}">${esc(nm(id))}</a>`;
+const names = ids => ids.map(id => esc(nm(id))).join(' & ');
+function renderStandings(l, td) {
+  const h = histOf(l), y = addDays(today, -1), yw = h.won[y];
+  const cur = seasonOf(l, week, h.won), last = h.seasons.find(s => s.week === lastWeek);
+  const sunday = addDays(week, 6), mem = membersOf(l.code);
+  const rows = mem.map(id => ({id, w:cur.wins[id] || 0, p:cur.pts[id] || 0, t:td.find(r => r.id === id)?.tot || 0, s:winStreak(h, id).cur}))
+    .sort((a, b) => b.w - a.w || b.p - a.p || nm(a.id).localeCompare(nm(b.id)));
+  const pos = r => rows.findIndex(x => x.w === r.w && x.p === r.p) + 1;
+  const strip = weekKeys(week).map(k => {
+    const d = new Date(...k.split('-').map((v, i) => i === 1 ? v - 1 : +v)).toLocaleDateString(undefined, {weekday:'short'});
+    const w = h.won[k];
+    return `<div class="${k === today ? 'now' : ''}">${esc(d)}<b>${k > today ? '' : k === today ? 'Today' : w ? names(w.ids) : '–'}</b></div>`;
+  }).join('');
+  let streakLine = '';
+  if (yw) { const s = Math.max(...yw.ids.map(id => winStreak(h, id).cur)); if (s >= 2) streakLine = ` · 🔥 ${s} days in a row`; }
+  $('t-standings').innerHTML =
+    (yw ? `<div class="champ"><div class="small">Yesterday's winner</div><div class="big">${names(yw.ids)}</div><div class="small">${yw.tot} points${streakLine}</div></div>` : '') +
+    `<h2 style="margin-top:0">This season · week of ${esc(shortD(week))}</h2><div class="days7">${strip}</div>
+    <table><thead><tr><th class="pos">#</th><th>Player</th><th class="n">Days won</th><th class="n">Today</th></tr></thead><tbody>${
+      rows.map(r => `<tr class="${r.id === myId ? 'me' : ''}"><td class="pos">${pos(r)}</td><td>${pl(r.id)}<span class="sub">${r.s >= 2 ? `🔥 ${r.s}-day win streak · ` : ''}${r.p} pts this week</span></td><td class="n"><b>${r.w}</b></td><td class="n">${r.t}</td></tr>`).join('')
+    }</tbody></table>
+    <p class="small">Today's winner is decided at midnight. ${today === sunday ? 'The season ends tonight.' : `The season ends when Sunday, ${esc(shortD(sunday))} ends.`} Most days won takes the season. A tie goes to the most points this week.</p>` +
+    (last ? `<div class="champ"><div class="small">Last season's champion · week of ${esc(shortD(last.week))}</div><div class="big">🏆 ${names(last.winners)}</div><div class="small">${last.max} ${last.max === 1 ? 'day' : 'days'} won</div></div>` : '');
 }
 
 function renderScoreboard(l, td) {
@@ -617,8 +679,9 @@ function renderMembers(l) {
   $('t-members').innerHTML = `<h2 style="margin-top:0">Invite friends</h2><div class="code">${esc(l.code)}</div>
     <div class="stack" style="margin-top:12px"><button class="btn full" data-copy="${esc(l.code)}">Copy invite message</button></div>
     <h2>Games in this league</h2><div class="stack">${gamesOf(l).map(g => `<div class="gtop">${icon(g.id, l)}<div class="nm">${esc(g.name)}</div><div class="score">${l.owner === myId ? `<select data-smu="${g.id}" aria-label="${esc(g.name)} points worth">${MULTS.map(x => `<option value="${x}"${multOf(l, g.id) == x ? ' selected' : ''}>${x}×</option>`).join('')}</select>` : `<b>${multOf(l, g.id)}×</b>`}</div></div>`).join('')}</div>
-    <h2>Winner</h2>${l.owner === myId ? `<div class="seg"><button class="btn ghost" data-sper="week" aria-pressed="${!isDaily(l)}">Every week</button><button class="btn ghost" data-sper="day" aria-pressed="${isDaily(l)}">Every day</button></div><p class="small">As commissioner you can change how much each game is worth and how often a winner is crowned. Changes apply to the whole current week.</p>` : `<p>${isDaily(l) ? 'A winner is crowned every day.' : 'A champion is crowned every week (Monday to Sunday).'}</p>`}
-    <h2>Players</h2><ul class="plain">${membersOf(l.code).map(id => `<li><span>${esc(nm(id))}${id === l.owner ? ' <span class="small">· commissioner</span>' : ''}</span><span class="small">${streakOf(players[id])} day streak</span></li>`).join('')}</ul>
+    ${l.owner === myId ? '<p class="small">As commissioner you can change how much each game is worth. Changing it recalculates past days and seasons too, so it is best to settle it in the first week.</p>' : ''}
+    <h2>Winners</h2><p>Every day the top score wins the day. Every week (Monday to Sunday) is a season: most days won takes it, and season wins stay on your profile.</p>
+    <h2>Players</h2><ul class="plain">${membersOf(l.code).map(id => `<li><span>${pl(id)}${id === l.owner ? ' <span class="small">· commissioner</span>' : ''}</span><span class="small">${streakOf(players[id])} day streak</span></li>`).join('')}</ul>
     <h2>Your name</h2><div class="row"><input type="text" id="rn" maxlength="24" value="${esc(players[myId]?.name || '')}"><button class="btn sm ghost" id="rename">Save</button></div><p class="msg" id="rnmsg"></p>
     <div style="margin-top:28px"><button class="btn ghost full" data-leave="${esc(l.code)}">Leave this league</button></div>`;
 }
@@ -701,28 +764,47 @@ function badgesOf(l, id) {
   if (deep) out.push('🦐 Deep diver');
   if (flaw) out.push('✨ Flawless');
   if (perfect) out.push('💯 Perfect day');
-  const t = titlesOf(l)[id]; if (t) out.push('🏆 Champion' + (t > 1 ? ' ×' + t : ''));
+  const t = statsOf(l, id).seasons.length; if (t) out.push('🏆 Season champ' + (t > 1 ? ' ×' + t : ''));
   return out;
-}
-function titlesOf(l) {
-  const t = {};
-  for (let i = 1; i <= 11; i++) { const w = addDays(week, -7 * i), rows = tally(l, weekKeys(w)).filter(r => r.tot > 0);
-    if (rows.length) for (const r of rows.filter(r => r.tot === rows[0].tot)) t[r.id] = (t[r.id] || 0) + 1; }
-  return t;
 }
 function recordsHTML(l) {
   const mem = membersOf(l.code); if (!mem.length) return '';
-  let bestDay = null;
-  for (const id of mem) for (const k of Object.keys(days[id] || {})) { const r = tally({...l, code:l.code}, [k]).find(x => x.id === id); if (r && (!bestDay || r.tot > bestDay.tot)) bestDay = {id, k, tot:r.tot}; }
-  const streak = mem.map(id => ({id, v:players[id]?.best || 0})).sort((a, b) => b.v - a.v)[0];
-  const titles = Object.entries(titlesOf(l)).sort((a, b) => b[1] - a[1])[0];
+  const S = Object.fromEntries(mem.map(id => [id, statsOf(l, id)]));
+  const top = f => { const r = mem.map(id => ({id, v:f(S[id])})).filter(x => x.v).sort((a, b) => b.v - a.v); return r[0] && {v:r[0].v, n:r.filter(x => x.v === r[0].v).map(x => nm(x.id)).join(' & ')}; };
+  const dd = mem.map(id => ({id, d:S[id].bestDay})).filter(x => x.d).sort((a, b) => b.d.tot - a.d.tot || a.d.k.localeCompare(b.d.k));
+  const day = dd[0] && {...dd[0], n:dd.filter(x => x.d.tot === dd[0].d.tot).map(x => nm(x.id)).filter((v, i, s) => s.indexOf(v) === i).join(' & ')};
+  const sw = top(s => s.seasons.length), dw = top(s => s.wins), ws = top(s => s.bestStreak);
   const rec = [
-    streak?.v ? ['Longest streak', `${nm(streak.id)} · ${streak.v} ${streak.v === 1 ? 'day' : 'days'}`] : null,
-    bestDay?.tot ? ['Best single day', `${nm(bestDay.id)} · ${bestDay.tot} pts on ${shortD(bestDay.k)}`] : null,
-    titles ? ['Most titles', `${nm(titles[0])} · ${titles[1]}`] : null].filter(Boolean);
+    sw ? ['Most season wins', `${sw.n} · ${sw.v}`] : null,
+    dw ? ['Most daily wins', `${dw.n} · ${dw.v}`] : null,
+    ws ? ['Longest win streak', `${ws.n} · ${ws.v} ${ws.v === 1 ? 'day' : 'days'}`] : null,
+    day ? ['Best single day', `${day.n} · ${day.d.tot} pts${day.n.includes('&') ? '' : ' on ' + shortD(day.d.k)}`] : null].filter(Boolean);
   const badges = mem.map(id => [id, badgesOf(l, id)]).filter(x => x[1].length);
   return `<h2>League records</h2>${rec.length ? `<ul class="plain">${rec.map(([a, b]) => `<li><span>${esc(a)}</span><b>${esc(b)}</b></li>`).join('')}</ul>` : '<p class="small">Records show up once people start playing.</p>'}
-    ${badges.length ? `<h2>Badges</h2><ul class="plain">${badges.map(([id, b]) => `<li><span>${esc(nm(id))}</span><span>${b.map(x => `<span class="tag">${esc(x)}</span>`).join(' ')}</span></li>`).join('')}</ul>` : ''}`;
+    ${badges.length ? `<h2>Badges</h2><ul class="plain">${badges.map(([id, b]) => `<li><span>${pl(id)}</span><span>${b.map(x => `<span class="tag">${esc(x)}</span>`).join(' ')}</span></li>`).join('')}</ul>` : ''}
+    <p class="small">Tap a name to see their stats.</p>`;
+}
+function renderProfile(l) {
+  const mem = membersOf(l.code);
+  const id = mem.includes(profId) ? profId : myId;
+  if (!mem.includes(id)) { $('t-player').innerHTML = ''; return; }
+  const s = statsOf(l, id), p = players[id] || {};
+  const box = (v, t) => `<div><b>${esc(v)}</b><span>${esc(t)}</span></div>`;
+  const games = gamesOf(l).map(g => ({g, x:s.per[g.id]})).filter(r => r.x);
+  $('t-player').innerHTML = `<p><a href="#standings" class="small">← Standings</a></p>
+    <h2 style="margin-top:0">${esc(nm(id))}${id === myId ? ' <span class="small">· you</span>' : ''}${id === l.owner ? ' <span class="small">· commissioner</span>' : ''}</h2>
+    <div class="champ"><div class="small">Season wins in ${esc(l.name)}</div><div class="big">🏆 ${s.seasons.length}</div>
+      <div class="small">${s.seasons.length ? s.seasons.map(w => 'Week of ' + esc(shortD(w))).join(' · ') : 'No seasons yet. Win the most days in a week to take one.'}</div></div>
+    <div class="stats">
+      ${box(s.wins, 'daily wins')}${box(s.streak, 'current win streak')}${box(s.bestStreak, 'best win streak')}
+      ${box(s.rate + '%', 'win rate')}${box(s.bestDay ? s.bestDay.tot : 0, s.bestDay ? 'best day · ' + shortD(s.bestDay.k) : 'best day')}${box(s.avg, 'average day')}
+      ${box(s.played, 'days played')}${box(streakOf(p), 'day play streak')}${box(p.best || 0, 'best play streak')}
+      ${box(s.perfect, 'perfect days')}${box(s.total.toLocaleString(), 'total points')}
+    </div>
+    ${games.length ? `<h2>By game</h2><table><thead><tr><th>Game</th><th class="n">Played</th><th class="n">Avg</th><th class="n">Best</th></tr></thead><tbody>${
+      games.map(({g, x}) => `<tr><td>${esc(g.name)}</td><td class="n">${x.n}</td><td class="n">${Math.round(x.sum / x.n)}</td><td class="n"><b>${x.best}</b></td></tr>`).join('')}</tbody></table>` : ''}
+    ${badgesOf(l, id).length ? `<h2>Badges</h2><p>${badgesOf(l, id).map(x => `<span class="tag">${esc(x)}</span>`).join(' ')}</p>` : ''}
+    <p class="small">Points use this league's games and multipliers. Daily wins count finished days only.</p>`;
 }
 
 function render() {
@@ -734,6 +816,15 @@ function render() {
 
 // ---- Supabase data layer: builds the same in-memory shapes the views use
 let sb = null, loading = false, again = false;
+async function allRows(q) {
+  let out = [];
+  for (let from = 0; ; from += 1000) {
+    const {data, error} = await q().range(from, from + 999);
+    if (error) return {error};
+    out = out.concat(data || []);
+    if (!data || data.length < 1000) return {data:out};
+  }
+}
 async function load() {
   if (!sb || !myId) return;
   if (loading) { again = true; return; }
@@ -742,7 +833,7 @@ async function load() {
     const since = addDays(week, -77), sinceSocial = addDays(today, -8);
     const q = await Promise.all([
       sb.from('profiles').select('*'), sb.from('leagues').select('*'), sb.from('members').select('league,player'),
-      sb.from('results').select('*').gte('date', since).limit(5000),
+      allRows(() => sb.from('results').select('*').order('date').order('player').order('game')),
       sb.from('reactions').select('*').gte('date', sinceSocial).limit(5000), sb.from('comments').select('*').gte('date', sinceSocial).order('at').limit(2000)]);
     const err = q.find(x => x.error); if (err) throw err.error;
     const [pr, lg, mb, rs, rx, cm] = q.map(x => x.data);
@@ -752,7 +843,7 @@ async function load() {
     for (const x of mb) P[x.player]?.leagues.push(x.league);
     const D = {};
     for (const r of rs) { const d = ((D[r.player] = D[r.player] || {})[r.date] = D[r.player][r.date] || {date:r.date, results:{}}); d.results[r.game] = {label:r.label, pts:r.pts, rank:+r.rank, num:r.num, grid:r.grid, solved:r.solved, at:Date.parse(r.at)}; }
-    players = P; days = D; social = {reacts:rx, notes:cm}; loaded = true; setStatus('');
+    players = P; days = D; social = {reacts:rx, notes:cm}; loaded = true; dataV++; setStatus('');
   } catch (e) { console.warn(e); setStatus("Couldn't load Dailies. Check your connection; it will retry."); }
   loading = false; render();
   if (again) { again = false; load(); }
@@ -790,10 +881,10 @@ async function makeLeague() {
   try {
     if (await ensureMe('nm1', 'age1', msg)) {
       const code = genCode();
-      let r = await sb.from('leagues').insert({code, name, owner:myId, games, mult, custom, period, created:today}); if (r.error) throw r.error;
+      let r = await sb.from('leagues').insert({code, name, owner:myId, games, mult, custom, period:'day', created:today}); if (r.error) throw r.error;
       r = await sb.from('members').insert({league:code, player:myId}); if (r.error) throw r.error;
       await load();
-      setCur(code); lastInvite = code; $('lgname').value = ''; build = null; period = 'week'; $('lgpick').dataset.h = '';
+      setCur(code); lastInvite = code; $('lgname').value = ''; build = null; $('lgpick').dataset.h = '';
       $('invh').textContent = `${name} is ready`; $('invcode').textContent = code;
       location.hash = '#invite';
     }
@@ -868,11 +959,11 @@ document.addEventListener('keydown', e => {
 });
 document.addEventListener('click', async e => {
   const a = e.target.closest('[data-lg]'); if (a) setCur(a.dataset.lg);
+  const pf = e.target.closest('[data-prof]'); if (pf) { profId = pf.dataset.prof; render(); }
   const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.rx) { react(b.dataset.rx, b.dataset.e); return; }
   if (b.dataset.share) { shareToday(b); return; }
-  if (b.dataset.per) { period = b.dataset.per; renderPicker(); }
-  else if (b.dataset.sper) { const l = curLeague(); try { const {error} = await sb.from('leagues').update({period:b.dataset.sper}).eq('code', l.code); if (error) throw error; await load(); } catch (er) { setStatus(writeErr(er)); } }
+  if (b.dataset.sper) { const l = curLeague(); try { const {error} = await sb.from('leagues').update({period:b.dataset.sper}).eq('code', l.code); if (error) throw error; await load(); } catch (er) { setStatus(writeErr(er)); } }
   else if (b.id === 'more') { $('morebox').hidden = !$('morebox').hidden; if (!$('morebox').hidden) $('cname').focus(); }
   else if (b.id === 'cadd') addCustom();
   else if (b.dataset.paste) { const g = b.dataset.paste; open[g] = !open[g]; render(); if (open[g]) $('ta-' + g)?.focus(); }
