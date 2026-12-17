@@ -251,3 +251,40 @@ alter table public.profiles add constraint profiles_hats_check check (hats <@ ar
 alter table public.profiles add column if not exists freezes int not null default 0;
 alter table public.profiles drop constraint if exists profiles_freezes_check;
 alter table public.profiles add constraint profiles_freezes_check check (freezes between 0 and 2);
+
+-- v10: league chat (ready-made messages only) and a weekly vote for next season's new game.
+create table if not exists public.chat (
+  id bigint generated always as identity primary key,
+  league text not null references public.leagues(code) on delete cascade,
+  player uuid not null default auth.uid() references public.profiles(id) on delete cascade,
+  msg text not null check (msg in ('gl','gg','first','hard','easy','lead','coming','streak','nice','close','rematch','lucky','wow','bless','hi')),
+  at timestamptz not null default now()
+);
+create index if not exists chat_league_at on public.chat (league, at);
+create table if not exists public.votes (
+  league text not null references public.leagues(code) on delete cascade,
+  week date not null check (extract(isodow from week) = 1),
+  player uuid not null default auth.uid() references public.profiles(id) on delete cascade,
+  game text not null check (char_length(game) between 1 and 40),
+  at timestamptz not null default now(),
+  primary key (league, week, player)
+);
+alter table public.chat enable row level security;
+alter table public.votes enable row level security;
+grant select, insert, update, delete on public.chat, public.votes to authenticated;
+drop policy if exists "read chat" on public.chat;
+create policy "read chat" on public.chat for select to authenticated using (league = any (coalesce((select public.my_leagues()), '{}')));
+drop policy if exists "send chat" on public.chat;
+create policy "send chat" on public.chat for insert to authenticated with check (player = auth.uid() and league = any (coalesce((select public.my_leagues()), '{}')));
+drop policy if exists "delete own chat" on public.chat;
+create policy "delete own chat" on public.chat for delete to authenticated using (player = auth.uid());
+drop policy if exists "read votes" on public.votes;
+create policy "read votes" on public.votes for select to authenticated using (league = any (coalesce((select public.my_leagues()), '{}')));
+drop policy if exists "vote" on public.votes;
+create policy "vote" on public.votes for insert to authenticated with check (player = auth.uid() and league = any (coalesce((select public.my_leagues()), '{}')));
+drop policy if exists "change vote" on public.votes;
+create policy "change vote" on public.votes for update to authenticated using (player = auth.uid()) with check (player = auth.uid() and league = any (coalesce((select public.my_leagues()), '{}')));
+do $$ begin
+  begin alter publication supabase_realtime add table public.chat; exception when duplicate_object then null; end;
+  begin alter publication supabase_realtime add table public.votes; exception when duplicate_object then null; end;
+end $$;

@@ -418,6 +418,25 @@ section[hidden],[hidden]{display:none!important}
 .hats .lock{font:700 20px 'Space Mono',monospace;color:#5d5890;height:30px;display:grid;place-items:center}
 .hats small{font-size:10px;color:#8c89ad;line-height:1.2}
 .frz{font-size:12px;white-space:nowrap}
+
+/* v10: league chat (ready-made messages) and next-season game vote */
+.chatbox,.votebox{padding:14px;display:grid;gap:10px}
+.chatbox h3,.votebox h3{margin:0;font-size:16px}.chatbox .sub,.votebox .sub{font-size:13px;color:var(--mut);margin-top:-6px}
+.chatlog{display:grid;gap:10px;max-height:320px;overflow:auto;padding:14px 10px 6px}
+.cmsg{display:flex;gap:8px;align-items:flex-end}.cmsg.me{flex-direction:row-reverse}
+.cmsg .bub{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);padding:7px 11px;border-radius:14px 14px 14px 4px;max-width:78%;font-size:14.5px}
+.cmsg.me .bub{background:rgba(255,204,77,.14);border-color:rgba(255,204,77,.35);border-radius:14px 14px 4px 14px}
+.cmsg .bub small{display:block;font-size:11px;color:var(--mut);margin-bottom:1px}
+.qmsgs{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}.qmsgs::-webkit-scrollbar{display:none}
+.qmsgs button{flex:none;border-radius:999px;padding:7px 12px;font:600 13px 'Space Grotesk',sans-serif;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.16);color:#fff;cursor:pointer;white-space:nowrap}
+.qmsgs button:hover{background:rgba(255,255,255,.12)}.qmsgs button:disabled{opacity:.45;cursor:default}
+.vopts{display:grid;gap:6px}
+.vopt{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);color:inherit;cursor:pointer;text-align:left;font:inherit;width:100%}
+.vopt[aria-pressed=true]{border-color:#ffcc4d;background:rgba(255,204,77,.1)}
+.vopt .vn{flex:1;min-width:0}.vopt .vn b{display:block;font-size:14.5px}.vopt .vn span{font-size:12px;color:var(--mut)}
+.vopt .vc{display:flex;align-items:center;gap:2px}.vopt .vc .av2{margin-left:-6px}.vopt .cnt{font:700 14px 'Space Mono',monospace;color:#ffcc4d;min-width:18px;text-align:right}
+.vopt .vbar{height:4px;border-radius:2px;background:#ffcc4d;margin-top:4px}
+.votebox select{width:100%}
 </style>
 </head>
 <body>
@@ -576,10 +595,10 @@ section[hidden],[hidden]{display:none!important}
       <div class="meta" id="lmeta"></div>
     </div>
     <nav class="tabs" id="tabs">
-      <a href="#play">Today</a><a href="#standings">Standings</a><a href="#feed">Feed</a><a href="#members">League</a>
+      <a href="#play">Today</a><a href="#standings">Standings</a><a href="#feed">Chat</a><a href="#members">League</a>
     </nav>
     <div id="t-play"><div id="lgtoday"></div></div>
-    <div id="t-feed" class="stack"></div>
+    <div id="t-feed" class="stack"><div id="lgchat"></div><div id="lgvote"></div><h2 style="margin:10px 0 0;font-size:17px">This week's scores</h2><div id="feedlist" class="stack"></div></div>
     <div id="t-standings"></div>
     <div id="t-members"></div>
     <div id="t-player"></div>
@@ -888,6 +907,7 @@ function statsOf(l, id) {
 }
 
 let db = null, myId = null, loaded = false;
+let chat = [], votes = [];
 let today = keyOf(new Date()), week = mondayOf(today), lastWeek = addDays(week, -7);
 let players = {}, days = {}, daySubs = {};
 let cur = null; try { cur = localStorage.getItem('dl-league'); } catch {}
@@ -1400,7 +1420,8 @@ function renderFeed(l) {
   for (const id of mem) for (const [k, d] of Object.entries(days[id] || {})) if (k >= since) for (const g of l.games) { const r = d.results?.[g]; if (r) items.push({id, k, g, r}); }
   items.sort((a, b) => (b.r.at || 0) - (a.r.at || 0));
   const {reacts, notes} = socialIndex();
-  $('t-feed').innerHTML = items.slice(0, 60).map(({id, k, g, r}) => {
+  renderChat(l); renderVote(l);
+  $('feedlist').innerHTML = items.slice(0, 60).map(({id, k, g, r}) => {
     const key = fkey(id, k, g), rx = reacts[key] || {}, counts = {};
     for (const e of Object.values(rx)) counts[e] = (counts[e] || 0) + 1;
     const ns = (notes[key] || []).sort((a, b) => a.at - b.at);
@@ -1626,6 +1647,75 @@ const tierOf = best => TIERS.reduce((t, x, i) => best >= x.at ? i : t, 0);
 const FLAMES = '<svg class="flames" viewBox="0 0 28 28" aria-hidden="true"><use class="u1" href="#flm1"/><use class="u2" href="#flm2"/></svg>';
 // the flame frames live once in the page (see #flamedefs) and every Legend avatar reuses them
 
+
+// ---- league chat: ready-made messages only, so it stays friendly and needs no moderation
+const CHAT = {
+  gl:'Good luck today! 🍀', gg:'GG everyone 🤝', first:"Who's playing first? ☕", hard:'That one was HARD 😵', easy:'Too easy 😎',
+  lead:'Nobody touch my lead 👑', coming:"I'm coming for you 🔥", streak:"Don't break your streaks! ⏰", nice:'Nice one! 👏', close:'So close 😩',
+  rematch:'Rematch tomorrow 🔁', lucky:'Pure luck today 🍀', wow:'How?! 🤯', bless:'Have a blessed day 🙏', hi:'Hey all 👋'
+};
+const CHAT_KEYS = Object.keys(CHAT);
+let chatWait = 0;
+function renderChat(l) {
+  const msgs = chat.filter(c => c.league === l.code && CHAT[c.msg]).slice(-40);
+  const log = msgs.length ? msgs.map(c => `<div class="cmsg${c.player === myId ? ' me' : ''}">${av(c.player, 28)}<div class="bub"><small>${c.player === myId ? 'You' : esc(nm(c.player))} · ${ago(Date.parse(c.at))}</small>${esc(CHAT[c.msg])}</div></div>`).join('')
+    : '<p class="small" style="margin:0">No messages yet. Say hi to your league.</p>';
+  const wait = Date.now() < chatWait;
+  const html = `<div class="chatbox gcard"><h3>League chat</h3><div class="sub">Tap a message to send it.</div><div class="chatlog" id="chatlog">${log}</div>
+    <div class="qmsgs">${CHAT_KEYS.map(k => `<button data-chat="${k}"${wait ? ' disabled' : ''}>${esc(CHAT[k])}</button>`).join('')}</div></div>`;
+  const el = $('lgchat');
+  if (el.dataset.h !== html) { const lg = $('chatlog'), atEnd = !lg || lg.scrollTop + lg.clientHeight >= lg.scrollHeight - 30; el.innerHTML = html; el.dataset.h = html; if (atEnd) { const n = $('chatlog'); n.scrollTop = n.scrollHeight; } }
+}
+async function sendChat(k, b) {
+  const l = curLeague(); if (!l || !CHAT[k] || Date.now() < chatWait) return;
+  chatWait = Date.now() + 8000; b.disabled = true;
+  const {error} = await sb.from('chat').insert({league:l.code, player:myId, msg:k});
+  if (error) { chatWait = 0; setStatus(writeErr(error)); }
+  await load(); setTimeout(() => { if (curLeague()) renderChat(curLeague()); }, 8100);
+}
+
+// ---- vote on a game to add for next week's season
+function voteChoices(l) {
+  const out = GAMES.filter(g => !l.games.includes(g.id)).map(g => ({id:g.id, name:g.name, tag:'Built in · scores read for you'}));
+  for (const d of DISCOVER) if (!l.games.includes(discId(d.k))) out.push({id:discId(d.k), name:d.name, tag:`${d.tag} · honor system`, d});
+  return out;
+}
+const voteName = (l, id) => GAME[id]?.name || DISCOVER.find(d => discId(d.k) === id)?.name || l.custom?.[id]?.name || id;
+function voteTally(l, wk) {
+  const t = {};
+  for (const v of votes.filter(v => v.league === l.code && v.week === wk)) (t[v.game] = t[v.game] || []).push(v);
+  return Object.entries(t).map(([game, vs]) => ({game, vs:vs.sort((a, b) => Date.parse(a.at) - Date.parse(b.at))}))
+    .sort((a, b) => b.vs.length - a.vs.length || Date.parse(a.vs[0].at) - Date.parse(b.vs[0].at));
+}
+function renderVote(l) {
+  const el = $('lgvote'), tally = voteTally(l, week), mine = votes.find(v => v.league === l.code && v.week === week && v.player === myId)?.game;
+  const full = l.games.length >= 12, choices = voteChoices(l), max = Math.max(1, ...tally.map(t => t.vs.length));
+  const owner = nm(l.owner) || 'the commissioner';
+  const html = full ? '' : `<div class="votebox gcard"><h3>🗳️ Pick next season's new game</h3><div class="sub">Everyone gets one vote. The top game joins the league on Monday${l.owner === myId ? ' when you open Dailies' : ` when ${esc(owner)} opens Dailies`}.</div>
+    ${tally.length ? `<div class="vopts">${tally.map(t => `<button class="vopt" data-vote="${esc(t.game)}" aria-pressed="${t.game === mine}"><span class="vn"><b>${esc(voteName(l, t.game))}</b><span>${t.game === mine ? 'Your vote' : 'Tap to vote for this'}</span><div class="vbar" style="width:${Math.round(t.vs.length / max * 100)}%"></div></span><span class="vc">${t.vs.slice(0, 4).map(v => av(v.player, 22)).join('')}</span><span class="cnt">${t.vs.length}</span></button>`).join('')}</div>` : '<p class="small" style="margin:0">No votes yet this week.</p>'}
+    <select id="votepick" aria-label="Suggest a game"><option value="">${mine ? 'Change your vote…' : 'Suggest a game…'}</option>${choices.filter(c => !tally.some(t => t.game === c.id)).map(c => `<option value="${esc(c.id)}">${esc(c.name)} · ${esc(c.tag)}</option>`).join('')}</select></div>`;
+  if (el.dataset.h !== html && document.activeElement?.id !== 'votepick') { el.innerHTML = html; el.dataset.h = html; }
+}
+async function castVote(game) {
+  const l = curLeague(); if (!l || !game) return;
+  const {error} = await sb.from('votes').upsert({league:l.code, week, player:myId, game, at:new Date().toISOString()}, {onConflict:'league,week,player'});
+  if (error) { setStatus(writeErr(error)); return; }
+  await load();
+}
+// The commissioner's Dailies adds last week's winning game when the new season starts.
+let votesDone = {};
+async function addVotedGames() {
+  for (const l of myLeagues()) {
+    if (l.owner !== myId || votesDone[l.code + lastWeek] || l.games.length >= 12) continue;
+    votesDone[l.code + lastWeek] = true;
+    const top = voteTally(l, lastWeek)[0]; if (!top || l.games.includes(top.game)) continue;
+    const d = DISCOVER.find(x => discId(x.k) === top.game), c = d ? {name:d.name, url:d.url, max:d.max, lower:d.lower} : null;
+    if (!GAME[top.game] && !c) continue;
+    const {error} = await sb.from('leagues').update({games:[...l.games, top.game], custom:c ? {...l.custom, [top.game]:c} : l.custom, added:{...(l.added || {}), [top.game]:week}, mult:{...l.mult, [top.game]:1}}).eq('code', l.code);
+    if (!error) { popToast({icon:'trophy', big:true, title:`${voteName(l, top.game)} joins ${l.name}`, sub:`Voted in for this season with ${top.vs.length} ${top.vs.length === 1 ? 'vote' : 'votes'}`}); await load(); }
+  }
+}
+
 // ---- hats: presents you unlock one at a time, each a bit harder than the last
 const HATS = [
   {k:'party', name:'Party hat', v:'played', need:1, goal:'Play your first game', p:{P:'#ff5f9e', Y:'#ffcc4d', W:'#ffffff'}, r:['.....YY.....', '.....PP.....', '....PWWP....', '....PPPP....', '...PWPPWP...', '...PPPPPP...']},
@@ -1848,9 +1938,10 @@ async function load() {
       sb.from('profiles').select('*'), sb.from('leagues').select('*'), sb.from('members').select('league,player'),
       allRows(() => sb.from('results').select('*').order('date').order('player').order('game')),
       sb.from('reactions').select('*').gte('date', sinceSocial).limit(5000), sb.from('comments').select('*').gte('date', sinceSocial).order('at').limit(2000),
-      allRows(() => sb.from('seasons').select('*').order('league').order('week'))]);
+      allRows(() => sb.from('seasons').select('*').order('league').order('week')),
+      sb.from('chat').select('*').gte('at', addDays(today, -14)).order('at').limit(2000), sb.from('votes').select('*').gte('week', addDays(week, -7))]);
     const err = q.find(x => x.error); if (err) throw err.error;
-    const [pr, lg, mb, rs, rx, cm, ss] = q.map(x => x.data);
+    const [pr, lg, mb, rs, rx, cm, ss, ch, vt] = q.map(x => x.data);
     const P = {};
     for (const p of pr) P[p.id] = {avatar:p.avatar || null, picks:p.games || [], custom:p.custom || {}, hat:p.hat || null, opened:p.opened || 0, hats:p.hats || [], freezes:p.freezes || 0, name:p.name, tz:p.tz, streak:p.streak, best:p.best, lastDate:p.last_date || '', joined:p.joined, leagues:[], owned:{}};
     const LG = {}; for (const l of lg) LG[l.code] = {code:l.code, owner:l.owner, name:l.name, games:l.games, mult:l.mult || {}, custom:l.custom || {}, added:l.added || {}, period:l.period, created:l.created};
@@ -1858,11 +1949,11 @@ async function load() {
     const D = {};
     for (const r of rs) { const d = ((D[r.player] = D[r.player] || {})[r.date] = D[r.player][r.date] || {date:r.date, results:{}}); d.results[r.game] = {label:r.label, pts:r.pts, rank:+r.rank, num:r.num, grid:r.grid, solved:r.solved, at:Date.parse(r.at)}; }
     const L = {}; for (const s of ss) (L[s.league] = L[s.league] || {})[s.week] = s;
-    leagueMap = LG; players = P; days = D; social = {reacts:rx, notes:cm}; locked = L; loaded = true; dataV++; setStatus('');
+    leagueMap = LG; players = P; days = D; social = {reacts:rx, notes:cm}; chat = ch || []; votes = vt || []; locked = L; loaded = true; dataV++; setStatus('');
   } catch (e) { console.warn(e); setStatus("Couldn't load Dailies. Check your connection; it will retry."); }
   loading = false; render();
   if (again) { again = false; load(); }
-  else if (loaded) lockWeeks();
+  else if (loaded) { lockWeeks(); addVotedGames(); }
 }
 let reloadT = null;
 const soon = () => { clearTimeout(reloadT); reloadT = setTimeout(load, 400); };
@@ -2008,6 +2099,7 @@ document.addEventListener('pointermove', e => {
   const on = !e.target.closest(POKE_SKIP) && !!window.DL_POKE(e.clientX, e.clientY, true);
   document.documentElement.style.cursor = on ? 'pointer' : '';
 }, {passive:true});
+document.addEventListener('change', e => { if (e.target.id === 'votepick' && e.target.value) { const v = e.target.value; e.target.blur(); castVote(v); } });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('gmodal').hidden) { $('gmodal').hidden = true; giftStage = null; } });
 document.addEventListener('keydown', e => {
   const t = e.target; if (e.key !== 'Enter' || !t.dataset?.cm) return;
@@ -2022,6 +2114,8 @@ document.addEventListener('click', async e => {
   if (e.target.id === 'gmodal' || e.target.closest('[data-gclose]')) { $('gmodal').hidden = true; giftStage = null; return; }
   const b = e.target.closest('button'); if (!b) return;
   if (b.id === 'giftopen') { openGift(b); return; }
+  if (b.dataset.chat) { sendChat(b.dataset.chat, b); return; }
+  if (b.dataset.vote) { castVote(b.dataset.vote); return; }
   if (b.dataset.wear !== undefined && !b.disabled) { wearHat(b.dataset.wear); return; }
   if (b.dataset.lb) { const l = curLeague(); if (l) { const k = l.code + b.dataset.lb; lbOpen[k] = !lbOpen[k]; renderLeague(); } return; }
   if (b.id === 'padd') { addMine(); return; }
