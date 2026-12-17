@@ -233,3 +233,11 @@ alter table public.profiles add constraint profiles_avatar_ok check (avatar is n
 -- More animals
 alter table public.profiles drop constraint if exists profiles_avatar_ok;
 alter table public.profiles add constraint profiles_avatar_ok check (avatar is null or avatar in ('fox','cat','owl','frog','bunny','bear','penguin','raccoon','axolotl','duck','panda','tiger','octopus','shark'));
+
+-- v7: presents and hats. opened = how many presents you've opened, hat = the one you wear.
+alter table public.profiles add column if not exists opened int not null default 0;
+alter table public.profiles add column if not exists hat text;
+alter table public.profiles drop constraint if exists profiles_hat_check;
+alter table public.profiles add constraint profiles_hat_check check (hat is null or hat in ('party','beanie','cap','bow','phones','flowers','cowboy','tophat','viking','wizard','astro','laurel'));
+alter table public.profiles drop constraint if exists profiles_opened_check;
+alter table public.profiles add constraint profiles_opened_check check (opened between 0 and 12);
