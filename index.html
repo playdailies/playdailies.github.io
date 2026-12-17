@@ -1,12 +1,20 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-style="deep">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#0c0a1f">
+<link rel="icon" href="/favicon.png" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Dailies">
 <title>Dailies</title>
 <meta name="claude:search" content="A home base for daily web games like Wordle, Krillion and Draw the Plot, set up like a fantasy sports league. Players build a league, pick which games count, paste each game's share text on its card, and the page reads the score and ranks the league on standings and a daily scoreboard with streaks. Simple single-column layout.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;800&family=Silkscreen:wght@400;700&family=IBM+Plex+Mono:wght@500;600&family=Oswald:wght@500;600;700&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#111);--ink:light-dark(#111,#f1f1f1);--mut:light-dark(#6b6b6b,#9a9a9a);--line:light-dark(#e7e7e7,#2a2a2a);--card:light-dark(#f5f5f5,#1b1b1b);--acc:light-dark(#111,#f1f1f1);--ok:light-dark(#18794e,#4cc38a);--bad:light-dark(#b42318,#ff8a80)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -103,71 +111,38 @@ a.pl:hover{text-decoration:underline}
 .chip i{font-style:normal;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--acc);color:var(--bg);font-size:12px}
 .chip.ok{opacity:.55}
 .champ{background:var(--card);border-radius:16px;padding:16px;margin-bottom:16px}
-/* ===== STYLE A: Deep Dive (night arcade) ===== */
-:root[data-style=dive]{color-scheme:dark;--bg:#081028;--ink:#e6f3ff;--mut:#8fa6c8;--line:#24407a;--card:rgba(18,38,84,.62);--acc:#5ce1ff;--ok:#7dffb0;--bad:#ff8aa8;--pink:#ff7ab6}
-[data-style=dive] body{background:radial-gradient(1px 1px at 12% 8%,#fff8 50%,#0000) ,radial-gradient(1px 1px at 78% 14%,#fff6 50%,#0000),radial-gradient(1.5px 1.5px at 40% 4%,#fff9 50%,#0000),radial-gradient(1px 1px at 90% 30%,#fff5 50%,#0000),linear-gradient(#0d1c44 0,#081028 380px,#050b1c 100%) fixed}
-[data-style=dive] .bar{background:#0a1534e6;backdrop-filter:blur(6px);border-color:var(--line)}
-[data-style=dive] .mark{font-family:Silkscreen,monospace;font-weight:700;color:#ffd6ea;text-shadow:2px 0 #ff4f9a,-2px 0 #3fd8ff;letter-spacing:.06em}
-[data-style=dive] h1,[data-style=dive] h2,[data-style=dive] .champ .big,[data-style=dive] .donecard .big{font-family:Silkscreen,monospace;font-weight:400;letter-spacing:.02em}
-[data-style=dive] h1{color:#ffd6ea;text-shadow:2px 0 #ff4f9a88,-2px 0 #3fd8ff88}
-[data-style=dive] .small,[data-style=dive] .kpi span,[data-style=dive] .stats span,[data-style=dive] th,[data-style=dive] .tabs a,[data-style=dive] .lhead .meta{font-family:'IBM Plex Mono',monospace}
-[data-style=dive] .gcard,[data-style=dive] .kpi,[data-style=dive] .champ,[data-style=dive] .stats div,[data-style=dive] .post,[data-style=dive] .wait,[data-style=dive] .donecard,[data-style=dive] .lcard,[data-style=dive] .days7 div,[data-style=dive] .pick{border:1.5px solid #3a6fb4;border-radius:6px;background:var(--card)}
-[data-style=dive] .gcard.done{border-color:var(--acc);box-shadow:0 0 18px #5ce1ff33}
-[data-style=dive] .champ{border-color:var(--pink);box-shadow:0 0 22px #ff7ab633}
-[data-style=dive] .btn{border-radius:4px;background:#0b1838;color:var(--acc);box-shadow:inset 0 0 0 2px var(--acc);font-family:'IBM Plex Mono',monospace;letter-spacing:.06em;text-transform:uppercase}
-[data-style=dive] .btn.ghost{color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line)}
-[data-style=dive] .tabs a[aria-current]{color:var(--acc);border-color:var(--acc)}
-[data-style=dive] .ico{background:#06102a;border-radius:4px;color:var(--acc)}
-[data-style=dive] .chip{background:#06102a}[data-style=dive] .chip i{background:var(--pink);color:#160822}
-[data-style=dive] .kpi b,[data-style=dive] .stats b,[data-style=dive] .score b{font-family:Silkscreen,monospace;font-weight:400;color:var(--acc)}
-[data-style=dive] tr.me td{color:var(--acc)}
-[data-style=dive] input[type=text],[data-style=dive] textarea,[data-style=dive] select{background:#06102a;border-color:var(--line);border-radius:4px}
+/* ===== Look: Deep Space, with a live pixel sky up top ===== */
+:root[data-style=deep]{color-scheme:dark;--bg:#0c0a1f;--ink:#efeaff;--mut:#9d95c9;--line:#2a2552;--card:#15122e;--acc:#ffcc4d;--ok:#8ff0c0;--bad:#ff8f8f}
+[data-style=deep] body{font-family:'Space Grotesk',system-ui,sans-serif;background:#0c0a1f}
+[data-style=deep] .bar{background:#0c0a1fe6;border-color:#2a2552}
+[data-style=deep] .mark{font-family:'Space Mono',monospace;font-weight:700;letter-spacing:.18em}
+[data-style=deep] .mark::before{content:"◉ ";color:#ffcc4d}
+[data-style=deep] h1,[data-style=deep] h2,[data-style=deep] .champ .big,[data-style=deep] .donecard .big{font-family:'Space Grotesk';font-weight:700;letter-spacing:-.01em}
+[data-style=deep] .small,[data-style=deep] .kpi span,[data-style=deep] .stats span,[data-style=deep] th,[data-style=deep] .lhead .meta,[data-style=deep] .tabs a{font-family:'Space Mono',monospace;font-size:12.5px}
+[data-style=deep] .tabs a{font-size:13.5px}
+[data-style=deep] .kpi,[data-style=deep] .gcard,[data-style=deep] .post,[data-style=deep] .wait,[data-style=deep] .stats div,[data-style=deep] .days7 div,[data-style=deep] .lcard{background:var(--card);border:1px solid #2a2552;border-radius:10px}
+[data-style=deep] .kpi{background:#0c0a1fcc}
+[data-style=deep] .kpi b,[data-style=deep] .stats b,[data-style=deep] .score b{font-family:'Space Mono';font-weight:700;color:#ffcc4d}
+[data-style=deep] .gcard.done{border-color:#8ff0c0}[data-style=deep] .gcard.done .st::before{content:"● ";color:#8ff0c0}
+[data-style=deep] .champ{background:radial-gradient(circle at 100% 0,#4a3aa866,#0000 55%),#15122e;border:1px solid #ffcc4d66;border-radius:10px}
+[data-style=deep] .champ .big{color:#ffcc4d}
+[data-style=deep] .btn{border-radius:8px;background:#ffcc4d;color:#1a1400;font-family:'Space Mono';font-weight:700;font-size:14px}
+[data-style=deep] .btn.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1px #4a4380}
+[data-style=deep] .tabs{border-color:#2a2552}[data-style=deep] .tabs a[aria-current]{color:#ffcc4d;border-color:#ffcc4d}
+[data-style=deep] .ico{background:#0c0a1f;color:#b9a8ff;border-radius:50%;box-shadow:inset 0 0 0 1px #4a4380}
+[data-style=deep] .chip{background:#0c0a1f}[data-style=deep] .chip i{background:#b9a8ff;color:#140f33}
+[data-style=deep] tr.me td{color:#ffcc4d}
 
-/* ===== STYLE B: Clubhouse (sports league) ===== */
-:root[data-style=club]{color-scheme:light;--bg:#ffffff;--ink:#10231a;--mut:#5f6f66;--line:#e2e7e3;--card:#f3f6f4;--acc:#12402c;--ok:#12402c;--bad:#c0392b;--gold:#e3a82b}
-[data-style=club] .bar{background:#12402c;border:0}
-[data-style=club] .bar .mark{color:#fff;font-family:Oswald,sans-serif;font-weight:700;letter-spacing:.08em}
-[data-style=club] .bar .who,[data-style=club] .bar .who b{color:#e8efe9}
-[data-style=club] .lhead{background:#12402c;color:#fff;margin:-24px -16px 0;padding:18px 16px 20px;border-radius:0 0 22px 22px}
-[data-style=club] .lhead .meta{color:#b9d0c2}
-[data-style=club] .lhead h1{color:#fff}
-[data-style=club] .lhead .kpi{background:#ffffff14;color:#fff}[data-style=club] .lhead .kpi span{color:#b9d0c2}
-[data-style=club] h1,[data-style=club] h2,[data-style=club] .champ .big,[data-style=club] .donecard .big{font-family:Oswald,sans-serif;font-weight:600;letter-spacing:.01em}
-[data-style=club] .kpi b,[data-style=club] .stats b,[data-style=club] .score b,[data-style=club] td.n b{font-family:Oswald,sans-serif;font-weight:600}
-[data-style=club] .kpi b{font-size:32px;color:var(--gold)}
-[data-style=club] .champ{background:linear-gradient(135deg,#12402c,#1d5a3f);color:#fff;position:relative;overflow:hidden}
-[data-style=club] .champ .small{color:#b9d0c2}[data-style=club] .champ .big{color:var(--gold);font-size:30px}
-[data-style=club] .btn{border-radius:999px;background:#12402c;color:#fff}
-[data-style=club] .btn.ghost{background:#fff;color:var(--ink)}
-[data-style=club] .tabs a[aria-current]{color:var(--ink);border-color:var(--gold);border-bottom-width:3px}
-[data-style=club] .gcard,[data-style=club] .post,[data-style=club] .wait,[data-style=club] .stats div,[data-style=club] .days7 div{background:#fff;box-shadow:0 1px 0 var(--line),0 0 0 1px var(--line)}
-[data-style=club] .gcard.done{box-shadow:0 0 0 2px #12402c}
-[data-style=club] .chip{background:var(--card)}[data-style=club] .chip i{background:var(--gold);color:#10231a}
-[data-style=club] tr.me td{background:#fbf3df}
-[data-style=club] .ico{background:var(--card)}
+#sky{position:absolute;top:0;left:0;width:100%;height:calc(178px + env(safe-area-inset-top));image-rendering:pixelated;image-rendering:crisp-edges;z-index:0;pointer-events:none;display:block}
+[data-style=deep] .bar{background:transparent;border-color:transparent;transition:background .2s,border-color .2s}
+[data-style=deep] .bar.solid{background:#0c0a1fee;border-color:#2a2552;backdrop-filter:blur(8px)}
+[data-style=deep] .bar .mark,[data-style=deep] .bar .who,[data-style=deep] .bar .who b{color:#fff;text-shadow:0 1px 0 #0008,0 0 6px #0006}
+[data-style=deep] .bar .who{color:#ffffffd0}
+main{position:relative;z-index:1}
+[data-style=deep] main{padding-top:calc(132px + env(safe-area-inset-top))}
+.bar{padding-top:env(safe-area-inset-top)}
+[data-style=deep] .lhead h1{font-size:clamp(30px,7vw,40px)}
 
-/* ===== STYLE C: Tiles (bright and playful) ===== */
-:root[data-style=tiles]{color-scheme:light;--bg:#ffffff;--ink:#1a1a2e;--mut:#6b6b80;--line:#e6e6ef;--card:#f4f4f9;--acc:#5b3df5;--ok:#1a9e5c;--bad:#e5484d}
-[data-style=tiles] body{font-family:Nunito,system-ui,sans-serif;font-weight:600}
-[data-style=tiles] .mark{font-family:Nunito;font-weight:900;letter-spacing:0}
-[data-style=tiles] .mark::before{content:"";display:inline-block;width:18px;height:18px;margin-right:8px;border-radius:5px;background:conic-gradient(#6aaa64 0 25%,#f6b73c 0 50%,#5b3df5 0 75%,#2ec4d6 0);vertical-align:-2px}
-[data-style=tiles] h1,[data-style=tiles] h2,[data-style=tiles] .champ .big,[data-style=tiles] .donecard .big,[data-style=tiles] .kpi b,[data-style=tiles] .stats b,[data-style=tiles] .score b{font-weight:900}
-[data-style=tiles] .btn{border-radius:14px;background:var(--acc);color:#fff;box-shadow:0 4px 0 #3b23c4;transform:translateY(-2px);font-weight:800}
-[data-style=tiles] .btn:active{transform:none;box-shadow:0 1px 0 #3b23c4}
-[data-style=tiles] .btn.ghost{background:#fff;color:var(--ink);box-shadow:0 0 0 2px var(--line),0 4px 0 var(--line)}
-[data-style=tiles] .gcard,[data-style=tiles] .post,[data-style=tiles] .wait,[data-style=tiles] .stats div,[data-style=tiles] .kpi,[data-style=tiles] .days7 div,[data-style=tiles] .lcard{background:#fff;border:2px solid var(--line);border-radius:18px}
-[data-style=tiles] .gcard.done{border-color:var(--ok);background:#f0faf4}
-[data-style=tiles] .champ{background:#fff4d6;border:2px solid #f6b73c;border-radius:18px}
-[data-style=tiles] .tabs{border:0;gap:6px;background:var(--card);padding:5px;border-radius:14px}
-[data-style=tiles] .tabs a{border:0;border-radius:10px;padding:9px 12px;min-height:0}
-[data-style=tiles] .tabs a[aria-current]{background:#fff;color:var(--ink);box-shadow:0 2px 0 var(--line)}
-[data-style=tiles] .ico{border-radius:12px;color:#fff}
-[data-style=tiles] .g-wordle{background:#6aaa64}[data-style=tiles] .g-krillion{background:#2ec4d6}[data-style=tiles] .g-plot{background:#f58a3c}
-[data-style=tiles] .g-connections{background:#a06cd5}[data-style=tiles] .g-strands{background:#1fa39a}[data-style=tiles] .g-mini{background:#4f7cff}
-[data-style=tiles] .chip{background:var(--card)}[data-style=tiles] .chip i{background:var(--acc)}
-[data-style=tiles] tr.me td{color:var(--acc)}
-[data-style=tiles] .kpi b{color:var(--acc)}
-[data-style=tiles] input[type=text],[data-style=tiles] textarea,[data-style=tiles] select{border-width:2px;border-radius:14px}
 
 .champ .big{font-size:24px;font-weight:800}
 .small{font-size:14px;color:var(--mut)}
@@ -197,6 +172,7 @@ section[hidden],[hidden]{display:none!important}
 </style>
 </head>
 <body>
+<canvas id="sky" aria-hidden="true"></canvas>
 <div class="bar"><div class="col">
   <a class="mark" href="#home">DAILIES</a>
   <div class="who" id="who"></div>
@@ -1196,6 +1172,106 @@ $('resetgo').addEventListener('click', async () => {
 })();
 }
 
+</script>
+<script>
+// Pixel sky: follows the viewer's local time of day (dawn, day, dusk, night).
+(() => {
+const cv = document.getElementById('sky'); if (!cv || !cv.getContext) return;
+const cx = cv.getContext('2d');
+const BG = [12, 10, 31];
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const qh = parseFloat(new URLSearchParams(location.search).get('hour'));
+const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+const mix = (a, b, t) => a.map((v, i) => Math.round(v + (b[i] - v) * t));
+const rgb = (c, a = 1) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
+// sky top and bottom colour through the day (hour, top, horizon)
+const KEYS = [[0, '#0b0a24', '#1c1640'], [4.5, '#0f0d2e', '#2a1f4e'], [5.75, '#2b2a6a', '#c0607a'], [6.75, '#3d64b8', '#f7a65c'],
+  [8, '#4a8ae0', '#a9d6ff'], [12, '#3d84e6', '#9ed2ff'], [16.5, '#4a82d4', '#b9dcff'], [18, '#3b4a9e', '#ff9a58'],
+  [19.25, '#2a2266', '#c4567c'], [20.5, '#120f34', '#2e2154'], [24, '#0b0a24', '#1c1640']].map(([h, a, b]) => [h, hex(a), hex(b)]);
+const skyAt = h => { for (let i = 0; i < KEYS.length - 1; i++) { const [h0, a0, b0] = KEYS[i], [h1, a1, b1] = KEYS[i + 1]; if (h >= h0 && h <= h1) { const t = (h - h0) / (h1 - h0); return [mix(a0, a1, t), mix(b0, b1, t)]; } } return [KEYS[0][1], KEYS[0][2]]; };
+const nightOf = h => h < 5 || h >= 20.5 ? 1 : h < 7 ? 1 - (h - 5) / 2 : h >= 18.5 ? (h - 18.5) / 2 : 0;
+const hourNow = () => { if (qh >= 0 && qh < 24) return qh; const d = new Date(); return d.getHours() + d.getMinutes() / 60 + d.getSeconds() / 3600; };
+
+let W = 0, H = 0, TOP = 0, stars = [], clouds = [], far = [], near = [], trees = [], tower = 0, shoot = null, seed = 7;
+const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const SUN = ['..###..', '.#####.', '#######', '#######', '#######', '.#####.', '..###..'];
+const MOON = ['..###..', '.##....', '##.....', '##.....', '##.....', '.##....', '..###..'];
+
+function setup() {
+  const w = cv.clientWidth, h = cv.clientHeight; if (!w || !h) return false;
+  const s = Math.max(2, Math.round(w / 210));
+  W = Math.ceil(w / s); H = Math.ceil(h / s); cv.width = W; cv.height = H; TOP = Math.ceil(((document.querySelector('.bar')?.offsetHeight || 60) + 6) / s);
+  seed = 7;
+  stars = Array.from({length:Math.round(W * H / 55)}, () => ({x:rnd() * W | 0, y:(rnd() < .2 ? rnd() * TOP : TOP + rnd() * (H - 22 - TOP)) | 0, p:rnd() * 6.3, s:.6 + rnd() * 1.6, b:rnd() < .12}));
+  clouds = Array.from({length:Math.max(4, W / 34 | 0)}, (_, i) => ({x:rnd() * W, y:TOP - 6 + rnd() * (H * .38) | 0, w:10 + rnd() * 16 | 0, v:.5 + rnd() * .9}));
+  far = Array.from({length:W}, (_, x) => H - 17 - Math.round(4 * Math.sin(x / 13) + 3 * Math.sin(x / 5.3 + 1) + 2 * Math.sin(x / 2.7)));
+  near = Array.from({length:W}, (_, x) => H - 8 - Math.round(2.5 * Math.sin(x / 9 + 2) + 1.5 * Math.sin(x / 4.1)));
+  trees = []; for (let x = 3; x < W - 3; x += 5 + (rnd() * 9 | 0)) trees.push({x, h:3 + (rnd() * 4 | 0)});
+  tower = Math.round(W * .8);
+  return true;
+}
+const px = (x, y, w = 1, h = 1) => cx.fillRect(x | 0, y | 0, w, h);
+function sprite(rows, x, y) { rows.forEach((r, j) => { for (let i = 0; i < r.length; i++) if (r[i] === '#') px(x + i, y + j); }); }
+
+function draw(t) {
+  const h = hourNow(), [top, bot] = skyAt(h), n = nightOf(h);
+  // banded sky, like old games
+  const bands = 9;
+  for (let b = 0; b < bands; b++) { cx.fillStyle = rgb(mix(top, bot, b / (bands - 1))); px(0, Math.floor(b * H / bands), W, Math.ceil(H / bands) + 1); }
+  // stars
+  if (n > 0) for (const s of stars) { const a = n * (.35 + .65 * (.5 + .5 * Math.sin(t / 1000 * s.s + s.p))); cx.fillStyle = `rgba(255,255,255,${a.toFixed(2)})`; px(s.x, s.y); if (s.b && a > .7 * n) { px(s.x - 1, s.y); px(s.x + 1, s.y); px(s.x, s.y - 1); px(s.x, s.y + 1); } }
+  // ringed planet at night (a nod to Mission Control)
+  if (n > .05) { const x = Math.round(W * .2), y = TOP + 3; cx.globalAlpha = n; cx.fillStyle = '#7a63d6'; px(x - 2, y - 3, 5, 7); px(x - 3, y - 2, 7, 5); cx.fillStyle = '#b9a8ff'; px(x - 2, y - 2, 2, 2); cx.fillStyle = '#ffcc4d'; px(x - 6, y + 1, 4, 1); px(x + 3, y - 1, 4, 1); px(x - 3, y, 7, 1); cx.globalAlpha = 1; }
+  // sun: crosses the sky from 6:15 to 19:00, drifting and flickering a little
+  if (h > 6 && h < 19.25) {
+    const k = (h - 6.25) / (19 - 6.25), x = Math.round(-4 + k * (W + 8)) - 3, arc = Math.sin(Math.PI * Math.min(1, Math.max(0, k)));
+    const y = Math.round(H - 20 - arc * (H - 24 - TOP) + Math.sin(t / 900) * .9) - 3;
+    const col = mix([255, 140, 70], [255, 228, 110], Math.min(1, arc * 1.6));
+    cx.fillStyle = rgb(col, .25); px(x - 2, y + 1, 11, 5); px(x + 1, y - 2, 5, 11);
+    cx.fillStyle = rgb(col); sprite(SUN, x, y);
+    cx.fillStyle = rgb([255, 255, 220], .9); px(x + 2, y + 1, 2, 1); px(x + 1, y + 2);
+    const on = Math.floor(t / 450) % 2; cx.fillStyle = rgb(col, .8);
+    if (on) { px(x + 3, y - 3); px(x + 3, y + 9); px(x - 3, y + 3); px(x + 9, y + 3); } else { px(x - 2, y - 2); px(x + 8, y - 2); px(x - 2, y + 8); px(x + 8, y + 8); }
+  }
+  // moon: rises at dusk, sets at dawn
+  if (h >= 19 || h < 7) {
+    const k = ((h >= 19 ? h - 19 : h + 5) / 12), x = Math.round(-4 + k * (W + 8)) - 3, y = Math.round(H - 20 - Math.sin(Math.PI * k) * (H - 24 - TOP)) - 3;
+    cx.fillStyle = 'rgba(235,232,255,.18)'; px(x - 1, y - 1, 9, 9); cx.fillStyle = '#ebe8ff'; sprite(MOON, x, y);
+  }
+  // shooting stars at night
+  if (n > .6 && !shoot && Math.random() < .004) shoot = {x:Math.random() * W * .7, y:2 + Math.random() * 10, l:0};
+  if (shoot) { cx.fillStyle = 'rgba(255,255,255,.9)'; for (let i = 0; i < 5; i++) { cx.globalAlpha = 1 - i / 5; px(shoot.x - i * 2, shoot.y - i); } cx.globalAlpha = 1; shoot.x += 3; shoot.y += 1.5; if (++shoot.l > 18) shoot = null; }
+  // clouds drift slowly
+  const cc = n > .5 ? mix(top, [255, 255, 255], .18) : mix([255, 255, 255], bot, (1 - Math.abs(h - 12.5) / 6.5 < .35) ? .35 : .05);
+  cx.fillStyle = rgb(cc, n > .5 ? .5 : .92);
+  for (const c of clouds) { const x = Math.round(c.x); px(x, c.y + 2, c.w, 2); px(x + 2, c.y + 1, c.w - 5, 1); px(x + 4, c.y, Math.max(3, c.w / 3 | 0), 1); px(x + c.w - 7, c.y, 3, 1); }
+  // far hills, tinted by the sky
+  cx.fillStyle = rgb(mix(bot, BG, .62 + n * .2)); for (let x = 0; x < W; x++) px(x, far[x], 1, H - far[x]);
+  // near hills, trees and a launch tower, in the page's own colour so the sky melts into it
+  cx.fillStyle = rgb(BG);
+  for (let x = 0; x < W; x++) px(x, near[x], 1, H - near[x]);
+  for (const tr of trees) { const g = near[tr.x]; px(tr.x, g - tr.h, 1, tr.h); px(tr.x - 1, g - tr.h + 2, 3, tr.h - 3); if (tr.h > 4) px(tr.x - 2, g - 2, 5, 1); }
+  const g = near[tower]; px(tower, g - 16, 1, 16); px(tower + 3, g - 16, 1, 16); for (let y = g - 16; y < g; y += 3) px(tower, y, 4, 1); px(tower - 1, g - 17, 6, 1);
+  px(tower + 6, g - 11, 3, 11); px(tower + 7, g - 13, 1, 2); px(tower + 5, g - 3, 1, 3); px(tower + 9, g - 3, 1, 3);
+  if (n > .3) { cx.fillStyle = Math.floor(t / 700) % 2 ? '#ff4d4d' : '#7a1f1f'; px(tower + 1, g - 18); }
+  cx.fillStyle = rgb(BG); px(0, H - 3, W, 3);
+}
+
+let lastT = 0, lastStep = 0, ok = false;
+function frame(t) {
+  requestAnimationFrame(frame);
+  if (document.hidden) return;
+  if (!ok) { ok = setup(); if (!ok) return; }
+  if (t - lastT < (still ? 60000 : 83)) return;
+  const dt = lastStep ? Math.min(1, (t - lastStep) / 1000) : 0; lastStep = t; lastT = t;
+  if (!still) for (const c of clouds) { c.x += c.v * dt; if (c.x > W + 2) c.x = -c.w - 2; }
+  draw(t);
+}
+addEventListener('resize', () => { ok = false; lastT = 0; });
+requestAnimationFrame(frame);
+})();
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
+{ const b = document.querySelector('.bar'); const f = () => b && b.classList.toggle('solid', scrollY > 8); addEventListener('scroll', f, {passive:true}); f(); }
 </script>
 </body>
 </html>
